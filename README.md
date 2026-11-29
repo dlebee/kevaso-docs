@@ -3,12 +3,35 @@
 Documentation for [Kevaso](https://github.com/dlebee/kevaso), live at
 https://dlebee.github.io/kevaso-docs/.
 
-These are the docs for people *using* Kevaso (`use/`, the `kvo` side) and *running* it (`admin/`,
-the `kvoadm` side); docs for people working on Kevaso live in the core repo's `docs/`.
+A small Vite + TypeScript app. Every lesson is a short explanation, a picture that moves and the
+real commands with their output, playing together. Three parts are kept apart:
 
-Plain Markdown served by GitHub Pages (built-in Jekyll, no theme, no build step). Add a page by
-creating a `.md` file with a `title` and `permalink`, then add it to a section of the sidebar
-(`parts`, then `sections`, in `_config.yml`; each part is a collapsible menu). A page that moves keeps its old address with `redirect_from`
-(the `jekyll-redirect-from` plugin GitHub Pages ships). Link between pages with `{{ '/path/' | relative_url }}`; a
-` ```mermaid ` block becomes a diagram. Wrap literal `{{ … }}` in `{% raw %}…{% endraw %}`, or Jekyll
-empties it.
+| Part | Tool | Folder |
+|---|---|---|
+| Use | `kvo` | `src/lessons/use/` |
+| Administer | `kvoadm` | `src/lessons/admin/` |
+| Providers | plugins | `src/lessons/providers/` |
+
+Use and Administer name no provider. Docs for people working on Kevaso live in the core repo's
+`docs/`.
+
+## Work on it
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+Read [STYLE_GUIDE.md](STYLE_GUIDE.md) before writing a lesson. A lesson is one file in
+`src/lessons/<part>/`, added to its group's file in `src/nav/`. Every command, flag and output
+line in a lesson must be real: take it from core's source.
+
+`public/` holds one small redirect page for each address the old site had, so old links still
+open the right lesson. A push to `main` builds and publishes the site.
