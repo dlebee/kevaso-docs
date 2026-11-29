@@ -39,7 +39,8 @@ The day-two tasks, and where to look when something isn't right.
 | `~/.kevaso/clusters/CLUSTER/cluster.yaml` | `kvoadm`'s shared file for the cluster: API, CA, hosts and their addresses, admins' public keys |
 | `~/.kevaso/clusters/CLUSTER/local.yaml` | `kvoadm`'s file for this computer: who you are, your SSH key, your admin certificate |
 | `~/.kevaso/clusters/CLUSTER/signing.key` | The key `kvoadm` signs `kevasod` and plugins with before installing them. Hosts pin it |
-| macOS Keychain, `com.kevaso.kvo` | Your sign-in tokens |
+| macOS: the Keychain, `com.kevaso.kvo` | Your sign-in tokens |
+| Linux, Windows: `~/.kevaso/tokens/` (0600) | Your sign-in tokens (`KVO_TOKEN_STORE` picks `keychain` or `file`) |
 
 ---
 
@@ -113,9 +114,9 @@ restart anything.
 - **Done**: it never runs again, even if `store.db.migrated` is still there.
 - **A `store.db` next to an etcd that already has its own history** is refused, so one can't
   overwrite the other.
-- **There is no switch back.** Take a [backup]({{ '/admin/operations/backup/' | relative_url }}) first. A backup restores onto
-  the SQLite store, which is how you go back. Restoring onto a machine that runs etcd moves the
-  restored store into etcd on its first start.
+- **There is no switch back.** Take a [backup]({{ '/admin/operations/backup/' | relative_url }}) first. Restoring it with
+  `kvoadm init --restore … --store sqlite` puts it on the SQLite store, which is how you go back.
+  Without `--store`, a restore uses the store the backed-up host had.
 
 ### How it's protected
 

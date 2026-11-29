@@ -71,7 +71,7 @@ chmod 600 linode-token.txt
 The plugin reads the key `token` of the cluster secret `linode`:
 
 ```bash
-kvo create clustersecret linode --from-file token=linode-token.txt
+bin/kvoadm kvo create clustersecret linode --from-file token=linode-token.txt
 ```
 
 Save this as `linode-secrets.yaml`. `resourceNames` lists exactly this secret.
@@ -94,7 +94,7 @@ subjects:
 ```
 
 ```bash
-kvo apply -f linode-secrets.yaml
+bin/kvoadm kvo apply -f linode-secrets.yaml
 ```
 
 On the control plane:
@@ -122,7 +122,7 @@ Install creates the service account `plugin-linode` in the namespace `kevaso-sys
 To replace the token:
 
 ```bash
-kvo set clustersecret linode --from-file token=linode-token.txt
+bin/kvoadm kvo set clustersecret linode --from-file token=linode-token.txt
 ```
 
 The control plane writes the new copy and restarts the plugin. The same bytes again leave the plugin running.
@@ -134,10 +134,10 @@ bin/kvoadm kvo describe host hv2
 ```
 
 ```text
-Internal IP:  192.168.129.74 (the provider's private address)
-External IP:  172.105.99.247
+Internal IP:  192.168.130.10 (the provider's private address)
+External IP:  198.51.100.20
 Region:       ca-central
-Provider:     linode (#110903030 in ca-central, private 192.168.129.74)
+Provider:     linode (#12345678 in ca-central, private 192.168.130.10)
 …
 ```
 
@@ -244,7 +244,7 @@ leave it.
 ```text
 Volumes:
   NAME  CLASS         SIZE  MOUNT                      WHERE              STATE
-  data  linode-block  20Gi  /var/lib/postgresql/data   ca-central #19072311  mounted on hv2
+  data  linode-block  20Gi  /var/lib/postgresql/data   ca-central #1234567   mounted on hv2
 ```
 
 Volumes are 10 GiB at least (Linode's minimum). **Deleting the silo deletes the volume**: Kevaso
@@ -263,7 +263,7 @@ the address moves with it. One silo holds it at a time, and it stays when the si
 IPv4 only ([IPv6 on Linode](#ipv6)).
 
 ```bash
-kvo create ip edge -n shop --type Provider --provider linode --region ca-central
+bin/kvoadm kvo create ip edge -n shop --type Provider --provider linode --region ca-central
 ```
 
 > **Check your IPv4 limit first.** So that a move takes only seconds, each Provider IP is shared
@@ -315,7 +315,7 @@ echo '{"region": "ca-central"}' > linode-node.json
 ```
 
 ```bash
-bin/kvoadm plugin install root@172.105.99.247 \
+bin/kvoadm plugin install root@198.51.100.20 \
     --name linode --side node \
     --binary kevaso-provider-linode/bin/kevaso-provider-linode-linux-amd64 \
     --config linode-node.json
@@ -442,7 +442,7 @@ bin/kvoadm plugin remove root@203.0.113.10 --name linode
 This removes the unit on that host, and the program, the copy of the token and the service account once no side is left there. The cluster secret and the role stay until you delete them:
 
 ```bash
-kvo delete clustersecret linode
+bin/kvoadm kvo delete clustersecret linode
 ```
 
 Delete the silos and services using it, and its IPs, first. Their NodeBalancers, IPs and volumes are deleted with them, and nothing deletes them once the plugin is gone.

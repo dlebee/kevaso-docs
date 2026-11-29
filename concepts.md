@@ -47,7 +47,7 @@ flowchart LR
 |---|---|
 | **Host** | A machine Kevaso manages. It runs `kevasod` with one or both **components**: the *control plane* and the *worker*. |
 | **kevasod** | The one program on every host. It is the API server, the controllers, the worker agent. Nothing of Kevaso's is installed inside a silo. |
-| **Silo** | One isolated machine: a microVM or a container, with its own disk or volumes and its own address (the **silo IP**). It starts from a `container:` or a `vm:` block. Silos live in a namespace. |
+| **Silo** | One isolated machine: a microVM, a container, an OpenShell sandbox or a macOS VM, with its own disk or volumes and its own address (the **silo IP**). It starts from a `container:` or a `vm:` block. Silos live in a namespace. |
 | **Port** | A silo *declares* the ports it has in `spec.ports`. Nothing can reach one that isn't declared. |
 | **Service** | One way in to some of a silo's declared ports, with a name: `Internal` (to the silos in `allowFrom`, over the mesh; the default), `HostPort` (at the worker running the silo, on its address or an IP you keep) or `LoadBalancer` (behind a provider's balancer). A silo lists its services; one with none has no name. A standalone `Service` object puts one stable address and name in front of several silos. [Networking]({{ '/use/networking/' | relative_url }}). |
 | **Internal IP, external IP** | A host's address on its own network, and its address reachable from outside that network. You set them when you add the host; a host has at least one. |
@@ -61,7 +61,7 @@ flowchart LR
 | **VMImage** | A versioned disk image a microVM silo can start from. Container silos name a registry image instead. |
 | **Ingress** | A hostname and path routed to a service, through a stock proxy Kevaso drives. [HTTPS sites]({{ '/use/ingress/' | relative_url }}). |
 | **Plugin** | A program that adds to Kevaso: a provider on a host, an operator for a kind you define, or a command for `kvo` ([Plugins for kvo]({{ '/use/kvo-plugins/' | relative_url }})). |
-| **Runtime** | What a silo is made of: `cloud-hypervisor` (microVM), `openshell` / `openshell-container` (OpenShell sandboxes), `docker` / `podman` (containers). See [Runtimes]({{ '/use/silos/runtimes/' | relative_url }}). |
+| **Runtime** | What a silo is made of: `cloud-hypervisor` (microVM), `openshell` / `openshell-container` (OpenShell sandboxes), `docker` / `podman` (containers), `tart` (macOS VMs on a [Mac worker]({{ '/admin/workers/mac/' | relative_url }})). See [Runtimes]({{ '/use/silos/runtimes/' | relative_url }}). |
 | **Namespace** | A folder for silos and the things they use (secrets, grants, OpenShell policies, roles). Access is given per namespace. |
 | **Init steps** | Optional. Scripts that run inside a silo before it counts as Ready: install tools, clone a repo. They run on its first boot. With `everyBoot` they also run after a crash restart. `timeout` limits the steps of one start together. A silo with none is fine. |
 | **Grant** | What a silo may reach outside the cluster and which secrets it gets, and how. Nothing outside is reachable without a Grant. An OpenShell sandbox can also reach what an OpenShellPolicy allows. A name is not followed to a private, mesh, link-local or loopback address unless the grant names that address. |

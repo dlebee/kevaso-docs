@@ -28,25 +28,31 @@ Built in:
 
 You can add your own on the control-plane host: see [Other tools](#other-tools-certbot-and-friends).
 
-### The internal CA
+### Which names a Certificate may have
 
-`internal-ca` signs with its own CA, the files `internal-ca.crt` and `internal-ca.key` in
-`/var/lib/kevaso/pki/`. It is not the cluster CA. A client that pins the cluster CA does not trust
-it. The public certificate is served at `/internal-ca.crt`.
-
-An API server's name is never signed: the host's name, its addresses, and the host of its API URL.
+A Certificate, from any Issuer, never signs a name of a host in the cluster: a host's name, its
+internal and external IP, and the host of its API URL.
 
 ```text
 host "203.0.113.10" is a name of this cluster's API server and is not signed
 ```
 
-Any other name on a Certificate is kept only when an IngressClass assigns it to that namespace, or
-it is one of the namespace's own service names (`NAME.payments.kevaso`, or with `.mesh`,
-`.internal` or `.external` before the suffix). Otherwise:
+Any other name is kept only when an IngressClass assigns it to that namespace, or it is one of the
+namespace's own service names (`NAME.payments.kevaso`, or with `.mesh`, `.internal` or `.external`
+before the suffix). Otherwise the API refuses the Certificate:
 
 ```text
-host "api.example.com" is not assigned to namespace payments on an ingress class, and is not one of its service names (NAME.payments.kevaso): ask a cluster admin to assign it
+Certificate api-tls: host "api.example.com" is not assigned to namespace payments on an ingress class, and is not one of its service names (NAME.payments.kevaso): ask a cluster admin to assign it
 ```
+
+A Certificate that is already stored, and whose name is no longer allowed, is not issued: it has
+`Ready` false, with the reason `HostNotAllowed` and the same message.
+
+### The internal CA
+
+`internal-ca` signs with its own CA, the files `internal-ca.crt` and `internal-ca.key` in
+`/var/lib/kevaso/pki/`. It is not the cluster CA. A client that pins the cluster CA does not trust
+it. The public certificate is served at `/internal-ca.crt`.
 
 A worker reads `/internal-ca.crt`. A system node's own worker already has the certificate.
 

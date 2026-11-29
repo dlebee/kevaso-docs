@@ -11,8 +11,8 @@ worker, and a microVM silo inside it. The [Running locally]({{ '/admin/setup/loc
 page explains every step in more depth.
 
 > **This quick start is for a Mac:** it runs the cluster in a Lima VM on Apple's own hypervisor.
-> **On Linux or Windows,** use any Ubuntu 24.04 or Debian 12 machine you can reach over SSH (a VM, a
-> spare computer, a cloud machine): [prepare it]({{ '/admin/setup/prepare/' | relative_url }}), then install a
+> **On Linux or Windows,** use any Ubuntu 24.04, Ubuntu 26.04 or Debian 12 machine you can reach over SSH (a VM, a
+> spare computer, a cloud machine; Debian 12 on x86_64 for microVMs: see [its caveats]({{ '/admin/setup/prepare/#supported-operating-systems' | relative_url }})): [prepare it]({{ '/admin/setup/prepare/' | relative_url }}), then install a
 > [single system node]({{ '/admin/setup/single-node/' | relative_url }}) on it. The tools for your
 > computer are in [Install kvoadm]({{ '/admin/install/' | relative_url }}).
 

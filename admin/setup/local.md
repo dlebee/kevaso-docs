@@ -25,7 +25,7 @@ The [quick start]({{ '/quickstart/' | relative_url }}) has every command in orde
 explains what each one is for.
 
 > **On a Mac only.** This uses Lima on Apple's hypervisor. On Linux or Windows, run Kevaso on any
-> Ubuntu 24.04 or Debian 12 machine or VM you can reach over SSH:
+> Ubuntu 24.04, Ubuntu 26.04 or Debian 12 machine or VM you can reach over SSH (Debian 12 on x86_64 for microVMs: see [its caveats]({{ '/admin/setup/prepare/#supported-operating-systems' | relative_url }})):
 > [Prepare a machine]({{ '/admin/setup/prepare/' | relative_url }}), then
 > [Single system node]({{ '/admin/setup/single-node/' | relative_url }}).
 

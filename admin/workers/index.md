@@ -216,17 +216,20 @@ are refused: `--kevasod isn't a reset flag`.
 ### What it removes
 
 - `kevasod`, the fence and every `kevaso-*` unit, and anything of Kevaso's still running (`kevasod`,
-  `cloud-hypervisor`, `ch-remote`, `virtiofsd`).
+  `cloud-hypervisor`, `ch-remote`, `virtiofsd`, `openshell-gateway`).
 - Kevaso's containers and their volumes, found by the label `kevaso.com/uid`, on Docker and on podman.
 - Kevaso's network: links named `kvbr*`, `kvt*` and `kevaso*`, addresses labelled `:kv`, and the
-  nftables tables Kevaso added.
+  nftables tables Kevaso added. If Kevaso installed Docker, also `docker0` and Docker's `DOCKER*`
+  iptables chains (IPv4 and IPv6), with the rules that jump to them or name `docker0`. Other chains
+  and rules stay, and a Docker that was there before keeps its own.
 - Kevaso's files: `/usr/local/bin/kevasod`, `/usr/local/bin/kevaso-plugin-*`, `/usr/local/lib/kevaso`,
   `/etc/kevaso`, `/etc/kevaso-silos.nft`, `/etc/profile.d/kevaso-secrets.sh`, its systemd units,
   `/opt/kevaso`, `/var/lib/kevaso` and `/var/lib/kevaso-*`, `/var/cache/kevaso`, `/run/kevaso` and
   `/run/kevaso-*`. Anything mounted under them is unmounted first.
 - The `kevaso-*` users and groups.
 - From the [install record](#the-install-record): the packages Kevaso's runtimes installed, and
-  the setting `net.ipv4.ip_forward` back to what it was. If Kevaso installed Docker, every
+  the settings `net.ipv4.ip_forward` and `net.ipv6.conf.all.forwarding` back to what they were
+  (IPv6 forwarding is left on when an older install record doesn't say). If Kevaso installed Docker, every
   container, volume and image goes, then Docker, `/var/lib/docker`, `/var/lib/containerd` and
   `/etc/docker`. If it installed podman, the same for podman and `/var/lib/containers`. If Docker was
   already there, it stays and its `daemon.json` is put back as it was (or removed, if there was none).
@@ -241,7 +244,7 @@ another file system.
 A step that fails does not stop the later removal steps. The install record is kept when any step
 failed, so the next `kvoadm reset` still knows what to undo. When the steps are done, `reset` runs a
 checklist (no Kevaso unit, process, file, mount, link, address, nftables table, container, loop
-device, user or volume group left; nothing listening on 2379, 2380 or 6443) and names anything it
+device, user or volume group left, and no `DOCKER*` iptables chain when reset removed Docker; nothing listening on 2379, 2380 or 6443) and names anything it
 finds. If a step failed, the command fails, even when the checklist is clean, and prints
 `Steps that failed`. When every step and the checklist pass, it prints
 `→ ADDRESS is clean: every checklist item passed. kvoadm init or host add can set it up again.`
@@ -273,7 +276,7 @@ the loop file too. Where the table removes volumes, the silos' data on them is g
 
 Before `kvoadm init` or `kvoadm host add` installs anything, it writes `/var/lib/kevaso-install/record`
 on the machine (root only). It holds the machine as it was: its installed packages, its nftables
-tables, `net.ipv4.ip_forward`, whether the `kevaso` volume group already existed, and a copy of
+tables, `net.ipv4.ip_forward` and `net.ipv6.conf.all.forwarding`, whether the `kevaso` volume group already existed, and a copy of
 Docker's `daemon.json` if there was one. `reset` reads it to remove what Kevaso added and nothing
 else, and deletes it with the rest.
 

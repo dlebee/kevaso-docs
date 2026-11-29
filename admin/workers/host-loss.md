@@ -99,7 +99,7 @@ bin/kvoadm host remove hv2 --confirm-off
 how many silos are still there:
 
 ```bash
-kvo delete host hv2 --confirm-off
+bin/kvoadm kvo delete host hv2 --confirm-off
 ```
 
 While a restore is still waiting on a host, removing it is refused until you confirm it off the

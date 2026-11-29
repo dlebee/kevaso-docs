@@ -89,7 +89,7 @@ service api: hostPort takes exactly one of worker, ip and own (two ways in insid
 | `type` | Traffic arrives | On the address | Where the silo can run |
 |---|---|---|---|
 | `Internal` (the default) | Over the mesh, from the silos in `allowFrom` | The silo IP | Anywhere |
-| `HostPort`, `hostPort: { worker: external }` (the default) or `{ worker: internal }` | At the worker running the silo | That worker's main external or internal IP | Any worker that has that address. It changes when the silo moves |
+| `HostPort`, `hostPort: { worker: external }` (the default) or `{ worker: internal }` | At the worker running the silo | That worker's main external or internal IP | Any worker that has that address (for `worker: external`, its IPv6 address is enough when no port has `sources`). It changes when the silo moves |
 | `HostPort`, `hostPort: { ip: NAME }` | At the worker holding the IP | An [`IP`]({{ '/use/networking/ips/' | relative_url }}) you keep | Type `Host`: on that host only. Type `Provider`: within the provider's reach (Linode: its region, on Linode workers) |
 | `HostPort`, `hostPort: { own: true }` | At the worker holding the instance's address | A SiloSet instance's member of its [`IPSet`]({{ '/use/networking/ips/#ip-sets' | relative_url }}) | As for that member's IP |
 | `LoadBalancer`, `loadBalancer: { provider: NAME }` | At a balancer the provider makes, in front of the worker | The balancer's address | Within the provider's reach |
@@ -232,7 +232,7 @@ several ways in runs where all of them can:
 
 | Way in | Where |
 |---|---|
-| `Internal`, `worker: external`, `worker: internal` | Any worker with that address. The address is the worker's, so it changes when the silo moves |
+| `Internal`, `worker: external`, `worker: internal` | Any worker with that address (for `worker: external`, an IPv6 address is enough when no port has `sources`). The address is the worker's, so it changes when the silo moves |
 | An `IP` of type `Host` (`ip`, or an `own` member that is a host's address) | On that host only |
 | An `IP` of type `Provider` | Within the provider's reach (Linode: workers that are Linodes, in the IP's region). After a move, the new worker announces the address |
 | A `LoadBalancer` | Within the provider's reach |
@@ -263,7 +263,7 @@ Kevaso tells "can never work" from "could work later":
 | Kind | Examples | What happens |
 |---|---|---|
 | **Can never work** | An `ip` in a SiloSet's template; `own` outside a SiloSet; two ways in inside one service; a `Dynamic` IP set with a host's address; two `Host` IPs on different hosts in one silo; a misspelled provider annotation; an IP whose `type` doesn't match its fields | Refused when you apply, with the fix |
-| **Could work later** | No free member in the IP set; the provider's quota; an IP held by another silo; no worker with an external IP; a Mac with no public IP | The silo waits, unscheduled, and says why. It goes ahead by itself when that changes |
+| **Could work later** | No free member in the IP set; the provider's quota; an IP held by another silo; no worker with an external IP (or an IPv6 address, for a port without `sources`); a Mac with no public IP | The silo waits, unscheduled, and says why. It goes ahead by itself when that changes |
 | **Ambiguous** | Two regions, two provider accounts | Refused, naming the word to add. Kevaso never guesses |
 
 For example, a SiloSet's template naming one IP:

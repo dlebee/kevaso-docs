@@ -36,11 +36,11 @@ kvo get silos -o wide
 ```
 
 ```text
-NAME     RUNTIME            PHASE     READY   HOST      MOVABLE               ON-CP-LOSS   AGE
-api      cloud-hypervisor   Running   yes     hv1       Pinned (hv1)          -            3d
-db-1     docker             Running   yes     cloud-1   Region (ca-central)   -            3d
-runner   cloud-hypervisor   Running   yes     hv1       Recreate              -            1d
-dev      cloud-hypervisor   Running   yes     hv1       Anywhere              -            2h
+NAME     RUNTIME            PHASE     READY   HOST      SILO IP     SILO IPV6   MOVABLE               ON-CP-LOSS   AGE
+api      cloud-hypervisor   Running   yes     hv1       10.64.1.2   -           Pinned (hv1)          -            3d
+db-1     docker             Running   yes     cloud-1   10.64.2.4   -           Region (ca-central)   -            3d
+runner   cloud-hypervisor   Running   yes     hv1       10.64.1.3   -           Recreate              -            1d
+dev      cloud-hypervisor   Running   yes     hv1       10.64.1.4   -           Anywhere              -            2h
 ```
 
 ---
@@ -85,12 +85,25 @@ kvo move silo db-1 --to cloud-2
 The old host stops the silo and lets go of its volumes first, then the new host starts it.
 `kvo describe silo db-1` shows `Moving from` while the old host is still letting go.
 
+The silo's `Moved` condition has reason `Moving` while the move is under way. It ends with reason
+`Moved` once the silo runs again: `moved … from hv1 to cloud-2` on the target, or
+`move ended: running on HOST` if it came up somewhere else (back on the old host, say).
+
 | Flag | Meaning |
 |---|---|
 | `--to HOST` | Where to |
 | `--recreate` | A fresh copy from its image instead of its data (only for `onHostLoss: Recreate` silos). A container (`docker`, `podman`, `openshell-container`) needs this: a plain `kvo move` is refused, because its own files are never kept |
 | `--confirm-fenced` | Its host is lost, and you've made sure the old copy is stopped (powered off, or force-stopped at the provider) |
 | `--insist` | With `--confirm-fenced` only. Move even though that host claimed a start of this silo less than 30 seconds ago. Only when you know the old copy is off |
+
+A plain move of a container is refused, and the message names only what is missing:
+
+```text
+kvo: Invalid (422): move shop/web: can't move with its data: its root (a docker container's own files) is never kept: not movable; a fresh copy needs onHostLoss: Recreate and --recreate
+```
+
+When the silo already has `onHostLoss: Recreate`, the end is
+`a fresh copy needs --recreate (it has onHostLoss: Recreate)`.
 
 An administrator [draining a host]({{ '/admin/workers/host-loss/#maintenance-draining' | relative_url }}) hands silos off the same way (the old host stops the silo first, and the new host starts it only after that). It does this only for silos with `onHostLoss: Recreate`, as a fresh copy from the image. Silos with `Wait` or `Move` stay where they are, and drain says so for each, naming the policy. A drain does not take `--confirm-fenced`: it is for a host that is still up.
 
@@ -117,8 +130,6 @@ flag gets `403 Forbidden`:
 
 ```text
 kvo: Forbidden (403): saying the old copy is off (--confirm-fenced, and --insist with it) needs create on hosts/confirm-off. That permission is cluster-scoped and only cluster-admin has it by default. editor and admin keep plain moves (create on silos/move)
-
-saying the old copy is off (--confirm-fenced, and --insist with it) needs create on hosts/confirm-off. That permission is cluster-scoped and only cluster-admin has it by default. editor and admin keep plain moves (create on silos/move)
 ```
 
 So a move off a lost host is usually the cluster admin's, run as `kvoadm kvo move …`. Ask them

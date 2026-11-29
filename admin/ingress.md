@@ -59,7 +59,7 @@ The silo is in the namespace `kevaso-system`, named `ingress-CLASS`, with 1 CPU 
 | `--host NAME=NAMESPACE[,NAMESPACE]` | Assign that host name to those namespaces. Repeat the flag for another name. `NAME` may be a one-label suffix, `*.example.com` | none: the class assigns no host, and an Ingress is refused until one is |
 | `--cluster NAME` | The cluster folder to act from | The only one, or `$KVOADM_CLUSTER` |
 
-The host that runs it needs the runtime and, with `--host-port external`, an external IP.
+The host that runs it needs the runtime and, with `--host-port external`, an external IP. An IPv6 address alone is enough too: the proxy then answers on IPv6 only.
 
 ### The drivers
 

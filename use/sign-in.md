@@ -27,14 +27,14 @@ sequenceDiagram
   You->>CP: kvo login … (checks the CA fingerprint)
   Note over You: browser opens, you paste the code
   CP-->>You: 15-minute access token + refresh token
-  Note over You: tokens go to the OS keychain
+  Note over You: tokens go to the macOS Keychain (elsewhere a 0600 file)
 ```
 
 | | Lives | Where |
 |---|---|---|
 | Invite code | 15 minutes, used once | Sent to you by the admin |
 | Access token | 15 minutes | Memory, sent with each request |
-| Refresh token | Rotates on every use. Idle limit 30 days | macOS Keychain (or a 0600 file on Linux) |
+| Refresh token | Rotates on every use. Idle limit 30 days | macOS Keychain; on Linux and Windows a 0600 file under `~/.kevaso/tokens` |
 
 A refresh token is used once. Two `kvo` commands that refresh at the same moment can both present
 the token that was just replaced. Within **60 seconds** that is a race: the session stays, and the

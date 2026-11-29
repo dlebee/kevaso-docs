@@ -96,7 +96,7 @@ kvo create ip api-edge -n payments --type Provider --provider linode --region us
 `kvo create ip` has no family: make an IPv6 IP with YAML and `kvo apply -f`.
 
 ```text
-ip/api-edge created: its address shows in kvo get ips once reserved
+ip/api-edge created: its address shows in kvo get ips once reserved; a silo uses it with hostPort: { ip: api-edge }
 ```
 
 Making, changing and deleting an IP is a namespace `admin`'s. Naming one from a silo needs `use` on
@@ -155,6 +155,9 @@ it, whether that silo sends from it too.
 - A `Provider` IP follows its silo: after a move within the provider's reach, the new worker
   announces the address, and it answers there once the provider has moved it (on Linode, about a
   minute). A move out of its reach is refused, naming the IP.
+- On Linode, each Provider IP is shared with every Linode in its region, and counts against each
+  one's IPv4 limit: that limit must be at least 1 plus the region's Provider IPs, or the IP waits
+  with Linode's reason ([Linode]({{ '/admin/providers/linode/#an-ip-that-follows-the-silo' | relative_url }})).
 - Deleting the namespace releases its `Provider` IPs, after the silos and balancers using them
   ([Namespaces]({{ '/use/namespaces/' | relative_url }})).
 

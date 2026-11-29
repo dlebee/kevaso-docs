@@ -93,8 +93,8 @@ uses each:
 ```text
 Addresses:
   NAME    KIND      FAMILY  ADDRESS          RESERVED BY
-  (main)  external  IPv4    203.0.113.10     used by mail/webmail (worker: external)
-  (main)  external  IPv6    2001:db8:10::5   used by mail/webmail (worker: external)
+  (main)  external  IPv4    203.0.113.10     used by mail/webmail (webmail) (worker: external)
+  (main)  external  IPv6    2001:db8:10::5   used by mail/webmail (webmail) (worker: external)
   (main)  internal  IPv4    10.0.0.5         -
   mail    external  IPv4    203.0.113.21     ip mail/mail, used by silo/mail (25/TCP)
   mail6   external  IPv6    2001:db8:20::21  ip mail/mail6
@@ -117,10 +117,18 @@ host` says so:
 ```text
 External IP:        203.0.113.20
 External IPv6:      none: IPv4 only (no global IPv6 address; set spec.externalIPv6 if it has one)
-Silo subnets:       10.64.3.0/24 (no IPv6)
 ```
 
-With one, the host also gets an IPv6 subnet for its silos, beside its IPv4 one:
+It is the host's worker that finds the address, and it records it in the host's status;
+`spec.externalIPv6`, when set, wins. A host that runs no worker (a control plane only) has nothing
+looking, so it says:
+
+```text
+External IPv6:      not detected: this host runs no worker, which is what finds it (set spec.externalIPv6 if it has one)
+```
+
+Every host has a private IPv6 subnet for its silos; only a host with an external IPv6 address gives
+its silos addresses in it:
 
 ```text
 External IPv6:      2001:db8:10::5

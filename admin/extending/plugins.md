@@ -23,15 +23,17 @@ A plugin reads its secrets from its credential directory. You store them as a cl
 
 Each side of a plugin has its own service account in the namespace `kevaso-system`: `plugin-NAME` for the controller side, on the control plane, and `plugin-NAME-node` for the node side, on the workers. A host fetches a value for a plugin's side only when that side's account may read the name, and a worker only ever fetches for the node side. So bind a secret to the side that uses it: a cloud API token only the controller needs goes to `plugin-NAME` and never reaches a worker. A secret both sides need is bound to both accounts.
 
-Save the value in a file only you can read, in the folder you run `kvo` from:
+Save the value in a file only you can read, in the folder you run `kvoadm` from:
 
 ```bash
 chmod 600 cloud-token.txt
 ```
 
 ```bash
-kvo create clustersecret cloud --from-file token=cloud-token.txt
+kvoadm kvo create clustersecret cloud --from-file token=cloud-token.txt
 ```
+
+Cluster secrets, and the role below, are a cluster admin's, so these steps run as `kvoadm kvo …` (or plain `kvo` if you signed in as a cluster admin).
 
 `--from-file KEY=FILE` names a key; repeat it for each key (`KEY=-` reads one from stdin). A `--from-file` without a key is refused: every key is named.
 
@@ -55,7 +57,7 @@ subjects:
 ```
 
 ```bash
-kvo apply -f cloud-secrets.yaml
+kvoadm kvo apply -f cloud-secrets.yaml
 ```
 
 ```bash
@@ -67,13 +69,13 @@ Install creates the service account `plugin-cloud` in the namespace `kevaso-syst
 To replace one key, keeping the others:
 
 ```bash
-kvo set clustersecret cloud --from-file token=cloud-token.txt
+kvoadm kvo set clustersecret cloud --from-file token=cloud-token.txt
 ```
 
 To remove a key:
 
 ```bash
-kvo set clustersecret cloud --remove-key old-token
+kvoadm kvo set clustersecret cloud --remove-key old-token
 ```
 
 Each host writes the new copy and restarts the plugin. The same bytes again leave the plugin running.
@@ -97,7 +99,7 @@ kvoadm plugin remove root@203.0.113.10 --name cloud
 Removing the last side on a host deletes the service account. The cluster secret and the role stay until you delete them.
 
 ```bash
-kvo delete clustersecret cloud
+kvoadm kvo delete clustersecret cloud
 ```
 
 ### The default is small
@@ -127,6 +129,12 @@ A plugin that has to mount file systems can't live in that. Its package carries 
 | `hostMounts` | The host's own mount namespace, so what it mounts is seen by `kevasod`, the container runtime and `virtiofsd`. Needs `root`. **It costs the read-only system and the private `/tmp`**, since those need a namespace of their own |
 | `writePaths` | Folders it may write; the rest of the system stays read-only. Not with `hostMounts`. A write path on its own is a privilege: install shows it and waits for `--yes`, or for `y` on a terminal |
 | `socket` | `plugin.sock` or `node.sock`: the only two `kevasod` looks for |
+
+One field sits at the top level, beside `name`, for the whole plugin:
+
+| Field | Means |
+|---|---|
+| `devicePrefixes` | Where its attached volumes' devices appear: the start of a name under `/dev/disk/by-id/` (for example `/dev/disk/by-id/scsi-0Example_Volume_`). `kevasod` refuses any device answer outside them, and a plugin that declares none can attach no volume |
 
 A plugin may ask to write only its own folder, one level under one of four roots. Anything else is refused, so a plugin cannot be given `/var/lib/kevaso`, another plugin's folder, or a folder inside its own. For a plugin named `db`:
 
@@ -391,7 +399,7 @@ Use `sdk/operator` on top of `sdk/controller` ([Defining your own kind]({{ '/adm
 
 | | |
 |---|---|
-| `operator.FromEnv()` | The credentials the install put in the service's environment |
+| `operator.FromEnv()` | The credentials systemd hands the service in its credential directory (`$CREDENTIALS_DIRECTORY`) |
 | `creds.Client(ctx)` | An API client that signs in with the token and renews it |
 | `operator.Heartbeat(ctx, c, name, version)` | Reports every 30 seconds, so `plugin list` can say `running` |
 

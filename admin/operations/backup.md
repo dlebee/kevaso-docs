@@ -70,14 +70,47 @@ recovery key.
 
 ### Every day, automatically
 
+<div class="os-tabs" markdown="1">
+<div class="os-tab" data-os="macos" data-label="macOS" markdown="1">
+
 A line in your computer's crontab (`crontab -e`) takes one at 03:00:
 
 ```
 0 3 * * * cd ~/kevaso && bin/kvoadm backup root@203.0.113.10 --ssh-key ~/.ssh/kevaso_ed25519 --host-key SHA256:kVvp5Yv9fNU4r4yX2P7+O99SU45jwdxC60ylimGFta4 --output ~/backups/home-$(date +\%F).kvb
 ```
 
-cron can't type a passphrase, so the key must be in `ssh-agent`, or be a key of its own without
-one, kept just for this.
+</div>
+<div class="os-tab" data-os="linux" data-label="Linux" markdown="1">
+
+A line in your computer's crontab (`crontab -e`) takes one at 03:00:
+
+```
+0 3 * * * cd ~/kevaso && bin/kvoadm backup root@203.0.113.10 --ssh-key ~/.ssh/kevaso_ed25519 --host-key SHA256:kVvp5Yv9fNU4r4yX2P7+O99SU45jwdxC60ylimGFta4 --output ~/backups/home-$(date +\%F).kvb
+```
+
+</div>
+<div class="os-tab" data-os="windows" data-label="Windows" markdown="1">
+
+Windows has no crontab: Task Scheduler runs it. Each backup needs a new file name, so the date goes
+in it, which takes a small script. Save this as `backup.ps1` in your home folder:
+
+```powershell
+kvoadm backup root@203.0.113.10 --ssh-key "$HOME\.ssh\kevaso_ed25519" --host-key SHA256:kVvp5Yv9fNU4r4yX2P7+O99SU45jwdxC60ylimGFta4 --output "$HOME\backups\home-$(Get-Date -Format yyyy-MM-dd).kvb"
+```
+
+Then, in PowerShell, have it run at 03:00 every day:
+
+```powershell
+schtasks /Create /SC DAILY /ST 03:00 /TN "Kevaso backup" /TR "powershell -NoProfile -File $HOME\backup.ps1"
+```
+
+The task runs while you are signed in to Windows.
+
+</div>
+</div>
+
+The scheduled run can't type a passphrase, so the key must be in `ssh-agent`, or be a key of its
+own without one, kept just for this.
 
 ---
 
@@ -339,7 +372,8 @@ bin/kvoadm host reconnect root@198.51.100.23 \
 → host hv3 reports to https://198.51.100.7:6443 again
 ```
 
-Without `--server`, it uses the control plane of your current `kvo` context. The host key is
+Without `--server`, it asks the cluster (through the cluster folder's admin certificate) for its
+control-plane host and uses that host's address on port 6443. The host key is
 checked against the one recorded when the worker was added.
 
 The WireGuard mesh between hosts heals by itself: the restored control plane gets new mesh keys,
@@ -510,8 +544,10 @@ way, running, with its disk, and listed here. The journal says
 It logs each kept silo once:
 
 ```text
-keeping … on hv2: the control plane doesn't know it and no delete of it was seen here; it keeps running with its disk and volumes (nothing is removed without a delete)
+keeping … on cloud-hypervisor: the control plane doesn't know it and no delete of it was seen here; it keeps running with its disk and volumes (nothing is removed without a delete)
 ```
+
+`on` names the runtime that holds the copy.
 
 List them from your computer:
 
@@ -535,9 +571,9 @@ Backups look the same with the SQLite store and with [the etcd store]({{ '/admin
 the same command, the same file, sealed to the same key. With etcd, `kevasod` writes the objects out
 in SQLite's format for the backup (every object, with its revision).
 
-A restore always starts the restored cluster on SQLite, because `kvoadm init --restore` installs
-the default service. To go back to etcd, add `--store etcd` to it again. The first start moves the
-restored store into etcd, once.
+A restore starts the restored cluster on the store the backed-up host used: `kvoadm init --restore`
+reads that host from the backup and installs `--store etcd` when it ran etcd. Pass `--store sqlite`
+to restore onto SQLite instead. On etcd, the first start moves the restored store into etcd, once.
 
 ---
 

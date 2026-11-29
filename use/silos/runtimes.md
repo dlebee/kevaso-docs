@@ -31,6 +31,16 @@ range, for example).
 
 A Mac worker has one more runtime, `tart`: macOS silos ([below](#tart-macos-silos)).
 
+Some runtimes need more of the host's operating system:
+
+| Runtime | Needs |
+|---|---|
+| `cloud-hypervisor` | On Debian 12, an x86_64 host. Debian 12 has no `virtiofsd` package, so the host fetches a pinned upstream build, and upstream builds only x86_64 |
+| `openshell-container` | Docker Engine 28 or later and Linux 6.2 or later, on any distribution ([below](#openshell-container)) |
+
+The operating systems Kevaso supports, and their caveats, are on
+[Prepare a machine]({{ '/admin/setup/prepare/#supported-operating-systems' | relative_url }}).
+
 What a silo starts from depends on the runtime: `vm:` for `cloud-hypervisor`, `container:` for
 the rest ([what a silo starts from]({{ '/use/silos/sets/#what-a-silo-starts-from' | relative_url }})).
 
@@ -109,6 +119,7 @@ with the real one.
 | Init steps | Run as the sandbox's user, not root |
 | `kvo exec` stdin | At most 4 MiB (compress bigger files) |
 | Gateways | One per namespace by default (`--openshell-gateway-scope host \| namespace \| silo` on the worker): sandboxes of one gateway share its user, so the scope is how far an escape reaches. Each gateway runs as its own user, locked down. |
+| `container.command`, `container.pull` | Refused: the sandbox runs the image's own, and OpenShell's gateway pulls with no credential (use a public image) |
 | `onControlPlaneLoss: Stop` | Refused, on `openshell` and `openshell-container`. The gateway brings the sandbox back by itself, so nothing keeps it stopped. `onControlPlaneLoss: Stop isn't available on openshell: its gateway brings its sandboxes back by itself (a restart of the gateway, a reboot), so nothing keeps it stopped without the control plane` |
 
 ## openshell-container
@@ -116,6 +127,18 @@ with the real one.
 The same as `openshell`, on OpenShell's Docker driver: for hosts without KVM. The workload has no
 network; a supervisor container makes the allowed calls. It lists [OpenShell policies](#openshell-policies)
 the same way.
+
+A host runs `openshell-container` only with Linux 6.2 or later (Landlock ABI v3, which OpenShell's
+sandbox needs) and Docker Engine 28 or later. On an older kernel or Docker the runtime is not Ready,
+and the host says why (`kvo describe host HOST`), for example:
+
+```text
+openshell-container needs Docker Engine 28.0 or later, and this host runs Docker 20.10.24 …
+```
+
+Kevaso tries again every minute. Until a host meets both, silos on this runtime stay `Pending`:
+`Scheduled` is false with reason `Unschedulable` (`runtime openshell-container not Ready`). On a
+host with KVM, the `openshell` runtime has neither requirement.
 
 ---
 

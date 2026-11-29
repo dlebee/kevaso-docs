@@ -111,7 +111,7 @@ The class must already assign `api.example.com` to `payments`. Otherwise the API
 with status 422:
 
 ```text
-host "api.example.com" is not assigned to namespace payments on ingress class public: set IngressClass.spec.hosts, or add one with: kvoadm ingress assign public --host api.example.com=payments
+Ingress api: host "api.example.com" is not assigned to namespace payments on ingress class public: set IngressClass.spec.hosts, or add one with: kvoadm ingress assign public --host api.example.com=payments
 ```
 
 The fix is the admin's: [assign the name]({{ '/admin/ingress/#2--the-class' | relative_url }}).
@@ -135,8 +135,11 @@ NAME   CLASS    HOSTS             ADDRESS        READY
 api    public   api.example.com   203.0.113.10   no (CertificatePending)
 ```
 
-The address is the controller's load-balancer address, else its host's external IP, else its internal
-IP. Make an `A` record `api.example.com → 203.0.113.10` at your DNS provider, or set `dns` on the class
+The address is the controller's load-balancer address, else its external address, else its internal
+IP, else its worker's IPv6 address (then use an `AAAA` record). A controller on `worker: external`
+also answers on its worker's IPv6 address, so you can add an `AAAA` record for it yourself.
+
+Make an `A` record `api.example.com → 203.0.113.10` at your DNS provider, or set `dns` on the class
 and a provider plugin does it.
 
 ## 3 · The certificate

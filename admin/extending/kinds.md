@@ -50,10 +50,11 @@ spec:
 ```
 
 ```bash
-kvo apply -f database-kind.yaml
+kvoadm kvo apply -f database-kind.yaml
 ```
 
-Defining a kind needs a role that can write `kinddefinitions` (cluster admins have it). Now people
+Defining a kind needs a role that can write `kinddefinitions` (cluster admins have it), so this
+runs as `kvoadm kvo …` (or plain `kvo` if you signed in as a cluster admin). Now people
 use it:
 
 ```yaml

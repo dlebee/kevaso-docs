@@ -18,7 +18,7 @@ service) are defined on [Addresses, ports and names]({{ '/use/networking/model/'
 
 | Way in | On IPv6 |
 |---|---|
-| `HostPort`, `worker: external` (the default) | **Yes**, on the worker's own IPv6 address (`externalIPv6`), when it has one. The same ports as on its IPv4 address |
+| `HostPort`, `worker: external` (the default) | **Yes**, on the worker's own IPv6 address (`externalIPv6`), when it has one. The same ports as on its IPv4 address, except a port with `sources` (IPv4 only, so closed on IPv6) |
 | `HostPort`, `worker: internal` | No: the internal IP is IPv4 |
 | `HostPort`, `ip: NAME`, an IP of `family: IPv6` | **Yes**, on that address. An IP of `family: IPv4` answers on IPv4 only |
 | `HostPort`, `own: true` | As the instance's member: an IP set is [one family](#one-ip-is-one-family) |
@@ -43,10 +43,10 @@ Egress IP:              -
 Egress IPv6:            2001:db8:10::5
 ```
 
-On a worker without IPv6, it says why there is none:
+On a worker without IPv6, there is none:
 
 ```text
-Silo IPv6:              none: host baremetal-1 has no IPv6 subnet (IPv4 only)
+Silo IPv6:              -
 Egress IPv6:            none (no IPv6 out on its worker)
 ```
 
@@ -67,9 +67,21 @@ External IP:        203.0.113.20
 External IPv6:      none: IPv4 only (no global IPv6 address; set spec.externalIPv6 if it has one)
 ```
 
+It is the host's worker that finds the address, and it records it in the host's status;
+`spec.externalIPv6`, when set, wins. A host that runs no worker (a control plane only) has nothing
+looking, so it says:
+
+```text
+External IPv6:      not detected: this host runs no worker, which is what finds it (set spec.externalIPv6 if it has one)
+```
+
 A silo that asks for `worker: external` is placed on workers with or without IPv6: IPv6 is given
 where the worker has it, and a worker without it is not refused. A service on a kept IPv6 address
 runs where that address is, as for IPv4 ([below](#a-kept-address-on-both-families)).
+
+A worker with no external IPv4 address but with an IPv6 one also takes a `worker: external`
+service, as long as none of its ports has `sources` (sources are IPv4 only). The service then
+answers on IPv6 only.
 
 What a machine needs for IPv6 is on [Prepare a machine]({{ '/admin/setup/prepare/#ipv6' | relative_url }}).
 

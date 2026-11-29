@@ -10,6 +10,8 @@ Every `kvo` command on one page. `kvo` uses your current context (`kvo ctx`); `-
 namespace (default: the context's). What each one needs is your role: `kvo auth can-i` tells you
 ([What you may do]({{ '/use/sign-in/#what-you-may-do' | relative_url }})). A few here are an
 admin's, such as namespaces, hosts and IPs; the cluster admin runs them as `kvoadm kvo …`.
+`--context NAME` uses another context for one command; `--server URL` (or `$KVO_SERVER`) talks to a
+plain-HTTP server.
 
 The administrator's commands are on [kvoadm and kevasod commands]({{ '/reference/kvoadm/' | relative_url }}).
 
@@ -23,6 +25,7 @@ The administrator's commands are on [kvoadm and kevasod commands]({{ '/reference
 | `kvo get KIND [NAME] [-n NS \| -A] [-o yaml\|json]` | List or show objects |
 | `kvo describe KIND NAME` | Everything about one object, for people |
 | `kvo delete KIND NAME` | Delete it. `DELETE` on a `/status` path is refused (405) |
+| `kvo delete KIND NAME --uid UID [--resource-version V]` | Delete only that object as you saw it: another object under the name, or one changed since, is refused (409) |
 | `kvo delete namespace NAME [--yes]` | Delete the namespace and everything in it, in order (silos, balancers, IPs, the rest, secrets and access), after one question listing what it holds; `--yes` answers it. A step that stops leaves it `Terminating`: run it again to carry on. Cluster admin. [Namespaces]({{ '/use/namespaces/' | relative_url }}) |
 | `kvo delete all [-n NS] [--yes]` | Delete everything in the namespace, secrets included, in the same order; the namespace stays. Asks once; refuses, deleting nothing, if you may not delete something in it |
 | `kvo delete host NAME --confirm-off` | Delete a Host that still has silos, confirming the machine is off or wiped. Refused without the flag. [Removing a host]({{ '/admin/workers/host-loss/#removing-a-host' | relative_url }}) |
@@ -163,3 +166,4 @@ A plugin never takes the name of a `kvo` command. See [Plugins for kvo]({{ '/use
 | `KVO_CONFIG` | The config file (default `~/.kevaso/config.yaml`). `kvoadm` doesn't read it |
 | `KVO_TOKEN`, `KVO_CA_FILE` | A service-account token and the cluster CA, for CI |
 | `KVO_SERVER` | A plain-HTTP server (`kevasod dev`, local experiments) |
+| `KVO_TOKEN_STORE` | Where sign-in tokens are kept: `keychain` (the macOS default) or `file` (`~/.kevaso/tokens/`, 0600; the default on Linux and Windows) |
