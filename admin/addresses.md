@@ -127,12 +127,18 @@ looking, so it says:
 External IPv6:      not detected: this host runs no worker, which is what finds it (set spec.externalIPv6 if it has one)
 ```
 
-Every host has a private IPv6 subnet for its silos; only a host with an external IPv6 address gives
-its silos addresses in it:
+Only a host with an external IPv6 address gives its silos IPv6 addresses, from a private subnet of
+the cluster's:
 
 ```text
 External IPv6:      2001:db8:10::5
 Silo subnets:       10.64.2.0/24, fd12:3456:789a:2::/64
+```
+
+On an IPv4-only host the line says so:
+
+```text
+Silo subnets:       10.64.3.0/24 (no IPv6)
 ```
 
 - `externalIPv6` takes one global IPv6 address only. A unique local (`fd00::/8`), link-local or
