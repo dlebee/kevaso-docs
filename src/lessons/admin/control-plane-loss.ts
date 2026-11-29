@@ -47,9 +47,9 @@ const cutBeats: Beat[] = [
     cmd: 'bin/kvoadm kvo get silos -n payments -o wide',
     admin: true,
     out: [
-      'NAME     RUNTIME            PHASE     READY   HOST   SILO IP     SILO IPV6   MOVABLE        ON-CP-LOSS       AGE',
-      'warn:api      cloud-hypervisor   Unknown   yes     hv1    10.64.1.5   -           Pinned (hv1)   -                3d',
-      'warn:signer   docker             Unknown   yes     hv1    10.64.1.6   -           Anywhere       stops after 2m   3d',
+      'NAME     RUNTIME            PHASE     READY   HOST   SILO IP     SILO IPV6   MOVABLE                                    ON-CP-LOSS       AGE',
+      'warn:api      cloud-hypervisor   Unknown   yes     hv1    10.64.1.5   -           no: pinned to hv1 (its disks stay there)   -                3d',
+      'warn:signer   docker             Unknown   yes     hv1    10.64.1.6   -           yes: any worker                            stops after 2m   3d',
     ],
     draw: (s) => cls(s, '#cp-s', '', 'hide'),
     hold: 2600,

@@ -138,7 +138,7 @@ export const workers: Lesson = {
         <tr><td><code>--install worker</code></td><td>This host only runs silos</td></tr>
         <tr><td><code>--runtime</code></td><td>Which runtimes to install. Repeat it for several</td></tr>
         <tr><td><code>--region</code>, <code>--zone</code></td><td>Where it is, for <code>placement.region</code> and <code>placement.zone</code> on a silo</td></tr>
-        <tr><td><code>--label k=v</code></td><td>Any label, for <code>placement.hostSelector</code></td></tr>
+        <tr><td><code>--label k=v</code></td><td>A label, for <code>placement.hostSelector</code>. Repeat it for more. Change labels later with <code>kvoadm host label</code> (<a href="#labels">below</a>)</td></tr>
         <tr><td><code>--internal-ip</code>, <code>--external-ip</code></td><td>The machine's addresses, as for <code>kvoadm init</code>. With neither, the SSH address is the internal IP</td></tr>
         <tr><td><code>--behind-nat</code></td><td>Nothing can reach it from outside: it reaches the other hosts through a relay</td></tr>
         <tr><td><code>--server URL</code></td><td>The API address as this host reaches it, if it differs from the one in your context</td></tr>
@@ -183,6 +183,33 @@ export const workers: Lesson = {
       <p><code>… isn't empty (wipefs found: …): Kevaso never writes over a disk with anything on it</code>: pick another
       disk, or empty this one yourself.</p>
       <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p></div>
+
+      <h2 id="labels"><span class="step">5</span>Label workers</h2>
+      <p>A <strong>label</strong> is a <code>KEY=VALUE</code> you put on a worker, such as <code>gpu=true</code> or
+      <code>disk=ssd</code>. A silo's <code>placement.hostSelector</code> then picks workers by them
+      (<a href="#/use/placement">Where a silo runs</a>). Set labels at <code>host add</code> with <code>--label</code>,
+      or at any time after:</p>
+      <pre><span class="cm"># set two labels</span>
+bin/kvoadm host label hv2 disk=ssd gpu=true
+→ hv2 is labelled disk=ssd, gpu=true
+→ silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed
+
+<span class="cm"># remove one: KEY-</span>
+bin/kvoadm host label hv2 gpu-
+→ hv2 is labelled disk=ssd
+→ silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed
+
+<span class="cm"># list them</span>
+bin/kvoadm host label hv2
+→ hv2 is labelled disk=ssd</pre>
+      <ul>
+        <li><code>bin/kvoadm host list</code> has a <code>LABELS</code> column, and <code>kvo describe host</code> shows <code>Worker labels</code>.</li>
+        <li>Changing labels never moves a silo that is already placed. They count the next time it is placed.</li>
+        <li>Only a worker has labels: on a control-plane host the command answers
+        <code>isn't a worker: labels choose where silos run, and only workers run them</code>.</li>
+        <li>Keys and values are 1 to 63 letters and digits, with <code>- _ . /</code> between them.</li>
+      </ul>
+      <p><code>kvoadm host label</code>, and the <code>LABELS</code> column, come with the release after v0.1.0-rc.15.</p>
 
       <p>Next: <a href="#/admin/mac">a Mac as a worker</a>, for macOS silos.</p>`
     return runLab(root, 'lab-workers', beats)

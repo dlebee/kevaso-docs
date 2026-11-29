@@ -27,11 +27,11 @@ const beats: Beat[] = [
     draw: (s) => on(s, '#silo'),
   },
   {
-    say: 'hv1 is labelled disk=hdd, so it is skipped. The reason names the label.',
+    say: 'hv1 is labelled disk=hdd, so it is skipped. The reason names the label and its value.',
     draw: (s) => {
       on(s, '#to1')
       cls(s, '#h1', 'bad')
-      text(s, '#why1', 'label disk=nvme missing')
+      text(s, '#why1', 'has disk=hdd, not nvme')
     },
     hold: 2200,
   },
@@ -46,9 +46,9 @@ const beats: Beat[] = [
     hold: 2200,
   },
   {
-    say: 'describe shows what the silo asked for.',
+    say: 'describe shows what the silo asked for, and where it could go.',
     cmd: 'kvo describe silo db -n demo',
-    out: ['Host selector:  disk=nvme'],
+    out: ['Host selector:  disk=nvme', 'Can move:       yes: workers labelled disk=nvme'],
     hold: 2800,
   },
 ]
@@ -80,7 +80,12 @@ export const placement: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The scheduler checked each worker in turn. A worker without the label is not a candidate, however much room it
-      has. Labels are put on a worker by an administrator, when the worker is added.</p></div>
+      has. An administrator puts labels on a worker, when it is added or later
+      (<a href="#/admin/workers">Add a worker</a>).</p></div>
+
+      <div class="callout"><strong class="t">Needs the release after v0.1.0-rc.15</strong>
+      <p>The selector itself works in rc.15. The messages on this page, the selector in <code>MOVABLE</code> and
+      <code>Can move</code>, and the check on label names come with the next release.</p></div>
 
       <h2 id="fields"><span class="step">2</span>Everything placement takes</h2>
       <div class="table"><table>
@@ -91,11 +96,32 @@ export const placement: Lesson = {
         <tr><td><code>spread</code></td><td>Prefer workers (or zones, or regions) with fewer of the silos it selects: <code>by: host | zone | region</code> and a <code>selector</code> of silo labels. It is a preference, never a reason to wait</td></tr>
       </table></div>
 
-      <div class="callout warn"><strong class="t">When no worker matches</strong>
+      <p>A worker must pass every rule: the selector, the region, the zone, and room for the silo. A SiloSet takes the
+      same block at <code>spec.template.placement</code>.</p>
+
+      <h2 id="nomatch"><span class="step">3</span>When no worker matches</h2>
       <p>The silo stays <code>Pending</code>. Its <code>Scheduled</code> condition is false with reason
-      <code>Unschedulable</code>, and the message says why each host was skipped, for example
-      <code>label disk=nvme missing</code>, or <code>in region region-1, not region-2</code>. It goes ahead by itself
-      once a worker fits.</p></div>
+      <code>Unschedulable</code>, and the message says what each worker lacks and how to fix it:</p>
+      <pre>no worker has the labels its hostSelector asks for (disk=ssd, gpu=true): hv1 lacks disk=ssd and lacks gpu=true; hv2 lacks disk=ssd. Label a worker (kvoadm host label HOST disk=ssd gpu=true) or change spec.placement.hostSelector: it goes ahead once one matches</pre>
+      <p>It goes ahead by itself as soon as a worker matches. <code>kvo get silos -o wide</code> shows the selector under
+      <code>MOVABLE</code>:</p>
+      <pre>NAME    RUNTIME   PHASE     READY   HOST   SILO IP     SILO IPV6   MOVABLE                                    ON-CP-LOSS   AGE
+fast    docker    Pending   -       -      -           -           yes: workers labelled disk=ssd, gpu=true   -            46s
+train   docker    Running   yes     hv2    10.64.2.2   -           yes: workers labelled gpu=true             -            46s</pre>
+
+      <h2 id="later"><span class="step">4</span>Moves, and labels that change</h2>
+      <ul>
+        <li>A move to a worker that doesn't match is refused, and the refusal names the label:
+        <code>hv2 can't take it: hostSelector: lacks disk=ssd</code>.</li>
+        <li>If a worker's labels change after the silo is placed, <strong>the silo stays</strong>. The labels count the
+        next time it is placed: a move, a failover or a drain.</li>
+        <li>A selector doesn't reserve a worker for you. Other silos can still land there.</li>
+      </ul>
+
+      <div class="callout warn"><strong class="t">A bad selector is refused when you apply it</strong>
+      <p>Keys and values are 1 to 63 letters and digits, with <code>- _ . /</code> between them:
+      <code>placement.hostSelector: key "gpu model": want 1 to 63 letters and digits, with - _ . / between them (e.g. gpu=true, site=lan-1)</code>.
+      Quote a value like <code>"true"</code> in YAML, so it stays text.</p></div>
 
       <p>Placement decides where a silo starts. Whether it can go elsewhere later is the next lesson: moves.</p>`
     return runLab(root, 'lab-place', beats)

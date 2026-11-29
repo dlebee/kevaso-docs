@@ -48,7 +48,11 @@ const hosts: Row[] = [
     'kvoadm host confirm-off NAME [--yes|--confirm-off]',
     `Say a host the restored history is waiting on is off or wiped. Asks ${c('Is NAME off or wiped? [y/N]')} unless ${c('--yes')} or ${c('--confirm-off')}. The name does not have to be a Host object. <a href="#/admin/restore">Restore</a>`,
   ],
-  ['kvoadm host list', 'Hosts, both of their IPs, and their state'],
+  ['kvoadm host list', 'Hosts, both of their IPs, their region, zone and labels, and their state'],
+  [
+    'kvoadm host label HOST [KEY=VALUE]… [KEY-]… [--cluster NAME]',
+    "Set a worker's labels, remove one (<code>KEY-</code>) or, with none given, list them. A silo's <code>placement.hostSelector</code> picks workers by them. Silos already placed stay; a waiting silo that matches now is placed. Refused on a host that isn't a worker. After v0.1.0-rc.15",
+  ],
   [
     'kvoadm host drain NAME',
     `Stop new silos landing on the host, and start a fresh copy elsewhere of each silo with ${c('onHostLoss: Recreate')}. The others are listed and stay`,

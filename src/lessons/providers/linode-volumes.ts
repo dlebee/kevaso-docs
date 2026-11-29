@@ -68,7 +68,7 @@ const beats: Beat[] = [
     hold: 2400,
   },
   {
-    say: 'The same volume attaches to hv3 with its files. It is not formatted again. MOVABLE for this silo says Region (ca-central).',
+    say: 'The same volume attaches to hv3 with its files. It is not formatted again. MOVABLE for this silo says yes: within region ca-central (its volumes).',
     draw: (s) => {
       cls(s, '#vol', 'on', 'warn')
       cls(s, '#s2', 'on', 'warn')

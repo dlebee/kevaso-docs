@@ -38,11 +38,11 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="The s
 
 const beats: Beat[] = [
   {
-    say: 'dev keeps its disk and its volume on a class every host can mount. The MOVABLE column says Anywhere.',
+    say: 'dev keeps its disk and its volume on a class every host can mount. The MOVABLE column says yes: any worker.',
     cmd: 'kvo get silos -o wide -n demo',
     out: [
       row(WIDE, 'NAME', 'RUNTIME', 'PHASE', 'READY', 'HOST', 'SILO IP', 'SILO IPV6', 'MOVABLE', 'ON-CP-LOSS', 'AGE'),
-      row(WIDE, 'dev', 'cloud-hypervisor', 'Running', 'yes', 'hv1', '10.64.1.4', '-', 'Anywhere', '-', '2h'),
+      row(WIDE, 'dev', 'cloud-hypervisor', 'Running', 'yes', 'hv1', '10.64.1.4', '-', 'yes: any worker', '-', '2h'),
     ],
     draw: (s) => {
       on(s, '#h1', '#sa', '#st', '#wa')
@@ -125,9 +125,9 @@ export const moves: Lesson = {
       <code>MOVABLE</code> column.</p>
       <div class="table"><table>
         <tr><th>What the silo keeps</th><th>Where it can go</th><th><code>MOVABLE</code></th></tr>
-        <tr><td>A microVM's own disk, or a volume, on <code>local</code> (the default)</td><td>Nowhere</td><td><code>Pinned (hv1)</code></td></tr>
-        <tr><td>A volume on a provider's volume class</td><td>Another host in the same region</td><td><code>Region (region-1)</code></td></tr>
-        <tr><td>Its disk and volumes on a class every host can mount</td><td>Any host that runs the class</td><td><code>Anywhere</code></td></tr>
+        <tr><td>A microVM's own disk, or a volume, on <code>local</code> (the default)</td><td>Nowhere</td><td><code>no: pinned to hv1 (its disks stay there)</code></td></tr>
+        <tr><td>A volume on a provider's volume class</td><td>Another host in the same region</td><td><code>yes: within region region-1 (its volumes)</code></td></tr>
+        <tr><td>Its disk and volumes on a class every host can mount</td><td>Any host that runs the class</td><td><code>yes: any worker</code></td></tr>
         <tr><td>A container (<code>docker</code>, <code>podman</code>, <code>openshell-container</code>)</td><td>Its own files are not kept. Only a fresh copy can start elsewhere</td><td></td></tr>
       </table></div>
 

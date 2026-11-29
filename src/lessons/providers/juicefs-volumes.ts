@@ -35,11 +35,11 @@ const beats: Beat[] = [
     },
   },
   {
-    say: 'The node side on the silo\'s worker mounts only that folder, and the silo sees it at /data. MOVABLE says Anywhere.',
+    say: 'The node side on the silo\'s worker mounts only that folder, and the silo sees it at /data. MOVABLE says yes: any worker.',
     cmd: 'kvo get silos -n payments -o wide',
     out: [
-      'NAME   RUNTIME  PHASE    READY  HOST  MOVABLE   ON-CP-LOSS  AGE',
-      'db-1   docker   Running  yes    hv2   Anywhere  -           3m',
+      'NAME   RUNTIME   PHASE     READY   HOST   SILO IP     SILO IPV6   MOVABLE           ON-CP-LOSS   AGE',
+      'db-1   docker    Running   yes     hv2    10.64.2.4   -           yes: any worker   -            3m',
     ],
     draw: (s) => {
       cls(s, '#s1', 'on', 'warn')
