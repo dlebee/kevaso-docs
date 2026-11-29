@@ -199,9 +199,9 @@ is set up once: a run that names none keeps what the machine has.
 
 | Runtime | Needs |
 |---|---|
-| `cloud-hypervisor` | KVM, and a volume group named `kevaso` for silo disks: name an empty disk with `--storage-device /dev/DISK` at setup, or create it yourself ([Where silo disks live]({{ '/admin/workers/#where-silo-disks-live' | relative_url }})). `--loop-storage 40G` uses a file instead, for trying things out |
-| `openshell`, `openshell-container` | KVM for the first; Docker for the second (installed for you) |
-| `docker`, `podman` | Nothing special (installed for you) |
+| `cloud-hypervisor` | KVM, and a volume group named `kevaso` for silo disks: name an empty disk with `--storage-device /dev/DISK` at setup, or create it yourself ([Where silo disks live]({{ '/admin/workers/#where-silo-disks-live' | relative_url }})). `--loop-storage 40G` uses a file instead, for trying things out. On a system with no `virtiofsd` package (Debian 12), a pinned upstream virtiofsd 1.13.3 is fetched, on x86_64 only ([Debian 12 caveats]({{ '/admin/setup/prepare/#supported-operating-systems' | relative_url }})) |
+| `openshell`, `openshell-container` | KVM for `openshell`. `openshell-container` needs Docker Engine 28 or later (Kevaso installs the distribution's `docker.io` only when it is 28 or later, and keeps a `docker-ce` already there) and Linux 6.2 or later (Landlock ABI v3). It is refused otherwise, for example on a stock Debian 12 |
+| `docker`, `podman` | Nothing special (installed for you; a `docker-ce` already on the machine is kept, not replaced by `docker.io`) |
 
 The worker installs its runtimes in the background (packages, Cloud Hypervisor, the Ubuntu image).
 Watch it, as the admin (hosts are the admin's):

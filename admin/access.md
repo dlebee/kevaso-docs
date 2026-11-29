@@ -32,7 +32,7 @@ sequenceDiagram
   Bob->>CP: kvo login … (checks the CA fingerprint)
   Note over Bob: browser opens, Bob pastes the code
   CP-->>Bob: 15-minute access token + refresh token
-  Note over Bob: tokens go to the OS keychain
+  Note over Bob: tokens go to the macOS Keychain, or a file only Bob can read elsewhere
 ```
 
 - **The code works once**, and only for 15 minutes unless you give it longer (`--ttl`, at most

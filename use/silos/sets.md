@@ -41,7 +41,7 @@ spec:
 | Field | Means |
 |---|---|
 | `image` | A registry reference, or the built-in `ubuntu-24.04` (which is `docker.io/library/ubuntu:24.04`). It can't be the name of a VMImage. On `openshell` and `openshell-container` a rootfs archive (`.tar`, `.tar.gz`, `.tgz`) is refused |
-| `command` | The main process. Default: the image's own |
+| `command` | The main process. Default: the image's own. Docker and podman only: `openshell` and `openshell-container` refuse it (`command is for container silos (docker, podman); openshell boots its image`) |
 | `pull.secretRef` | A `registry` secret in the silo's namespace. Default: the namespace's default pull secret for the image's registry, if there is one. That default is used only for the spec image, or a status reference on the same registry. Docker and podman only: the OpenShell runtimes refuse it |
 
 Pin the image by digest (`…@sha256:…`) if it must never change under you: a tag can move.
@@ -102,9 +102,10 @@ GET 169.254.169.254: link-local
 ```
 
 An address in `10.0.0.0/8` that is outside those cluster ranges says
-`a private address: the mesh, silos and services are in it`. The silo's `Ready` condition is false,
-reason `StartFailed`, and the message is `image URL: ` plus one of these, then
-`(trying again in …)`.
+`a private address: the mesh, silos and services are in it`. The silo's phase is `Failed` and its
+`Ready` condition is false, reason `CreateFailed`. The message is `image https://…: ` plus one of
+these, then `(trying again in …)`. A reset onto such a disk fails the same way, under `Updated`
+with reason `ResetFailed`.
 
 ### VMImage: a named disk with versions
 

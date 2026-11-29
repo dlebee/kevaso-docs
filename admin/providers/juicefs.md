@@ -35,7 +35,7 @@ flowchart LR
 | **MicroVM silos** (`cloud-hypervisor`) | A volume is shared into the VM over virtiofs, and a root disk can be an image file on a volume, so the VM moves ([Volumes]({{ '/use/silos/volumes/' | relative_url }})). |
 | **Volume sizes** | `size` is required. It is a directory quota on the volume's folder (whole GiB, rounded up): writes past it fail, and growing `size` in the spec raises it with the silo running. A volume with no `size` is refused: `volume … needs a size: give it one in the silo's volumes[].size (e.g. 10Gi)`. |
 | **The metadata database** | Bring your own. Kevaso doesn't run it for you yet. |
-| **Silos that don't run as root** | Not handled: a volume's folder is owned by root with mode `0700`, so a program running as another user can't write to it. |
+| **Silos that don't run as root** | Not handled: a volume's folder is owned by root with mode `0711`, so a program running as another user can't write to it. |
 | **Volumes shared by several silos** | Not possible: the API has no such field. |
 | **Removing the plugin while volumes use it** | Not refused. The data stays in the bucket and database, the node side's mounts keep serving the running silos, and the silo says `VolumesPending` until the plugin is back. Nothing unmounts those mounts later. |
 
@@ -48,7 +48,9 @@ flowchart LR
   a file, never in the config.
 - The `juicefs` program (version 1.4 or later) on the control plane and on every worker that will
   take silos with these volumes.
-- Container workers (`--runtime docker` or `podman`).
+- Workers with `--runtime docker`, `podman` or `cloud-hypervisor`. MicroVMs get the volume over
+  virtiofs, so on Debian 12 they need x86_64: see
+  [Debian 12 caveats]({{ '/admin/setup/prepare/#supported-operating-systems' | relative_url }}).
 
 **The metadata database is the part to look after.** Every host using the class talks to it all the
 time. While it's down, reads and writes on the volumes **wait**, and carry on by themselves if it
@@ -123,7 +125,7 @@ chmod 600 bucket-access-key.txt bucket-secret-key.txt metadata-password.txt
 Create one cluster secret holding the three as keys, named as the config's `credentials` say:
 
 ```bash
-kvo create clustersecret juicefs --from-file access-key=bucket-access-key.txt --from-file secret-key=bucket-secret-key.txt --from-file metadata-password=metadata-password.txt
+bin/kvoadm kvo create clustersecret juicefs --from-file access-key=bucket-access-key.txt --from-file secret-key=bucket-secret-key.txt --from-file metadata-password=metadata-password.txt
 ```
 
 Save this as `juicefs-secrets.yaml`. `resourceNames` lists exactly that name: it allows all three keys. Both sides of JuiceFS need it, so the binding names both service accounts in the namespace `kevaso-system`: `plugin-juicefs` for the controller side and `plugin-juicefs-node` for the node side. A host fetches a value for a side only when that side's account may read the name.
@@ -147,7 +149,7 @@ subjects:
 ```
 
 ```bash
-kvo apply -f juicefs-secrets.yaml
+bin/kvoadm kvo apply -f juicefs-secrets.yaml
 ```
 
 The **controller side** runs on the control plane. It formats the file system once, and creates and
@@ -182,7 +184,7 @@ Install creates the service account of the side it installs (`plugin-juicefs`, o
 To replace one key (the others stay):
 
 ```bash
-kvo set clustersecret juicefs --from-file secret-key=bucket-secret-key.txt
+bin/kvoadm kvo set clustersecret juicefs --from-file secret-key=bucket-secret-key.txt
 ```
 
 Each host writes the new copy and restarts the plugin. The same bytes again leave the plugin running.
@@ -191,7 +193,7 @@ Kevaso only puts a silo with a JuiceFS volume on a host whose node side is runni
 the classes it can mount in its status:
 
 ```bash
-kvo get host hv2 -o yaml
+bin/kvoadm kvo get host hv2 -o yaml
 ```
 
 Look for `mountClasses: [juicefs]` under `status`. (`kvoadm kvo describe host` doesn't print it.)
@@ -227,7 +229,7 @@ fresh container. The JuiceFS folder is mounted again on the new host, so the fil
 come with it.
 
 ```bash
-kvo move silo db-1 --to hv3 --recreate
+kvo move silo db-1 -n payments --to hv3 --recreate
 ```
 
 When the host is lost, add `--confirm-fenced` once you know the old copy is off. Two hosts never

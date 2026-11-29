@@ -36,6 +36,20 @@ Then: [install the control plane]({{ '/admin/setup/single-node/' | relative_url 
 
 On the machine, `kevasod platforms` prints the list (`ubuntu 24.04, ubuntu 26.04, debian 12, macos 26`).
 
+> **Debian 12 caveats.**
+> - `cloud-hypervisor`: Debian 12 has no `virtiofsd` package, so on x86_64 Kevaso fetches a pinned
+>   upstream virtiofsd 1.13.3 (checked against a pinned SHA-256) into
+>   `/opt/kevaso/cloud-hypervisor/virtiofsd`. On ARM (aarch64) there is no upstream build: the
+>   runtime is refused until you install virtiofsd 1.10 or later as `/usr/libexec/virtiofsd`.
+>   QEMU's old C virtiofsd is never used.
+> - `openshell-container`: refused on a stock Debian 12. It needs Docker Engine 28 or later
+>   (Debian's `docker.io` is 20.10: install Docker's own `docker-ce`) and Linux 6.2 or later with
+>   Landlock ABI v3 (Debian 12's kernel is 6.1: boot `linux-image-amd64` or
+>   `linux-image-cloud-amd64` from bookworm-backports). Or use the `openshell` runtime, whose
+>   microVMs don't use the host's kernel.
+>
+> A refused runtime shows as Failed with the reason, and Kevaso tries again every minute.
+
 `kvoadm` reads the list out of the `kevasod` binary you give it with `--kevasod`, so the list it
 judges by is the list of the binary it is about to install. If that binary has no list, `kvoadm`
 uses the one built into itself.
@@ -235,6 +249,9 @@ ip -6 route show default
 - Kevaso finds the address by itself when the worker starts, and shows it as `External IPv6` in
   `kvo describe host`. An address starting with `fd` or `fe80` isn't global: such a host is IPv4
   only.
+- A host that runs no worker (a control plane only) doesn't look: `kvo describe host` says
+  `not detected: this host runs no worker, which is what finds it`. Set `spec.externalIPv6` on
+  such a host if it has one.
 - Kevaso turns IPv6 forwarding on for the host. If the uplink takes its route from router
   advertisements, Kevaso keeps accepting them while forwarding, so the route stays.
   `kvoadm reset` puts IPv6 forwarding back as it was before the install. On a machine installed

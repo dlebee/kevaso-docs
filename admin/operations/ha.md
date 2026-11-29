@@ -120,7 +120,7 @@ kvoadm host list
 ```
 
 ```bash
-kvo get host sys2 -o yaml
+kvoadm kvo get host sys2 -o yaml
 ```
 
 `status.controlPlane` says whether the node is a `learner` or a `voter` (`member`), and whether it leads (`leader: true`). `kvoadm host list` and `kvoadm kvo describe host` don't show it.

@@ -39,8 +39,10 @@ spec:
 ```
 
 ```bash
-kvo apply -f policy.yaml
+kvoadm kvo apply -f policy.yaml
 ```
+
+Policies are a cluster admin's, so this runs as `kvoadm kvo …` (or plain `kvo` if you signed in as a cluster admin).
 
 From now on, a silo in `prod` without it is refused, with the `message`.
 

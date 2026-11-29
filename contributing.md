@@ -10,7 +10,7 @@ Sign off every commit (`git commit -s`); CI checks the DCO. There is no CLA.
 
 ## Build and test
 
-The core repository's `CONTRIBUTING.md` lists what to install first. Then:
+You need Go (the version in core's `go.mod`) and, for `make e2e` on macOS, Lima. Then:
 
 ```bash
 make vet

@@ -122,7 +122,11 @@ A microVM can have volumes too. How one reaches the guest depends on where it li
   device nodes, and once it is serving it sees nothing but that folder. It runs as root but holds
   only the capabilities it needs to act for the guest's users; it can't create device nodes, set-uid
   files or file capabilities. Installing the `cloud-hypervisor` runtime on a host adds the
-  `virtiofsd` package.
+  distribution's `virtiofsd` package where there is one. Where there isn't (Debian 12), it fetches a
+  pinned upstream build (v1.13.3, checked against its SHA-256) into
+  `/opt/kevaso/cloud-hypervisor/virtiofsd`. It refuses anything but the Rust virtiofsd 1.10 or
+  later, such as QEMU's old C daemon. Upstream builds x86_64 only: on another CPU without the
+  package, install virtiofsd 1.10 or later as `/usr/libexec/virtiofsd`.
 - **Changing the volume list restarts the microVM.** There is no adding a disk to a running one.
 - **A volume taken out of the spec keeps its data** until the silo is deleted: put it back and the
   same data is there. A provider volume is detached only after this host has unmounted it, and the

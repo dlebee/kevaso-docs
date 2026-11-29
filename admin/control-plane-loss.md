@@ -36,16 +36,16 @@ secret. Silos keep what they already have.
 ## What you see
 
 A silent host's silos stay assigned to it. In `kvo get silos -o wide` their phase is `Unknown`, and
-the new `ON-CP-LOSS` column shows which silos would stop themselves:
+the `ON-CP-LOSS` column shows which silos would stop themselves:
 
 ```bash
 kvo get silos -o wide
 ```
 
 ```text
-NAME     RUNTIME            PHASE     READY   HOST   MOVABLE        ON-CP-LOSS       AGE
-api      cloud-hypervisor   Unknown   yes     hv1    Pinned (hv1)   -                3d
-signer   docker             Unknown   yes     hv1    Anywhere       stops after 2m   3d
+NAME     RUNTIME            PHASE     READY   HOST   SILO IP      SILO IPV6   MOVABLE        ON-CP-LOSS       AGE
+api      cloud-hypervisor   Unknown   yes     hv1    10.244.1.5   -           Pinned (hv1)   -                3d
+signer   docker             Unknown   yes     hv1    10.244.1.6   -           Anywhere       stops after 2m   3d
 ```
 
 `READY` is what the host last reported, so it can still say `yes`. Go by `PHASE` and by the
@@ -307,7 +307,7 @@ the data directory, a system node serving old data), the worker does not trust i
 | New desired state | None applied from that control plane |
 | Heartbeats | Keeps sending them |
 | Where you see it | The host's `ControlPlaneBehind` condition, status `True`, reason `Held`, in `kvoadm kvo describe host`. The worker's journal says `HOLD: the control plane is older than what this worker saw (kept: history … revision … epoch …; seen: history … revision … epoch …): keeping everything as it is`. `kvoadm kvo get hosts` and `kvoadm host list` show nothing for it |
-| The condition's message | `the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm init --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host` |
+| The condition's message | `the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm init --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host (K-107: it doesn't end by itself)` |
 | The local endpoint (`169.254.42.1`) | Answers 503: `this host is held (its control plane is older than what it saw): nothing is asked of it until that ends` |
 | Injected secrets | A secret this host was given before the hold keeps being injected for up to one hour, including a grant revoked or a secret rotated while the host is cut off. After that, and for a secret it was not given before the hold, injection is refused until the hold ends. A file or env value already in the silo stays |
 
@@ -385,9 +385,10 @@ kvoadm host trust-control-plane root@baremetal-1
 | Unreadable | Prints the lines below, keeps the file as `PATH.unreadable-TIME`, restarts `kevasod`, and prints `→ set aside; kevasod restarted on baremetal-1: it trusts the control plane it reaches next` |
 
 ```text
-/var/lib/kevaso/control-plane-watermark.json on baremetal-1 is unreadable (it names no cluster).
+/var/lib/kevaso/control-plane-watermark.json on baremetal-1: it names no cluster.
 kvoadm will keep it as /var/lib/kevaso/control-plane-watermark.json.unreadable-TIME and restart kevasod: the worker then trusts the control plane it reaches next as its own.
 Do this only once you know that control plane is the newest of this cluster (not one restored from an older backup outside kvoadm init --restore), and that every silo this host runs is placed here in it.
+If another worker still holds, trust the host the silo is placed on now before this one.
 Type yes to go on:
 ```
 

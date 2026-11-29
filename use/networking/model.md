@@ -120,10 +120,10 @@ spec:
 can connect to. That is a normal silo: a worker that only calls out needs nothing more.
 
 **Where a silo can run** follows from its services. A `HostPort` service on `worker: external` needs
-a worker that has an external IP, and where no other silo already holds that address, number and
+a worker that has an external IP, or an IPv6 address when none of its ports has `sources`, and where no other silo already holds that address, number and
 protocol. An IP pins the silo to its host, or keeps it within its provider's reach. The same number
 on the same address twice in one silo is refused when you apply it. `kvo describe silo` says which
-rule excluded each host, for example `no external IP, which port 443/TCP asks for (worker: external)`.
+rule excluded each host, for example `no external IP, which port 443/TCP asks for (hostPort: [external])`.
 
 ---
 
@@ -136,9 +136,10 @@ apply, and writes it in one form before storing it:
 - a single address is written without `/32`;
 - the list is sorted, and a range that another entry already holds is dropped.
 
-So a list never has a duplicate or an overlap that the host's firewall would choke on. The same check
-applies to the destinations of a `Grant`'s `egress` and to a host's extra addresses. An entry that is not an
-address or a range is refused:
+So a list never has a duplicate or an overlap that the host's firewall would choke on. A host's
+extra addresses are written the same way. A `Grant`'s `egress` destinations are checked too, but they
+take IPv6 ([Networking]({{ '/use/networking/#what-a-silo-may-reach-outside' | relative_url }})). In
+`sources`, an entry that is not an IPv4 address or range is refused:
 
 | You wrote | Refused with |
 |---|---|
@@ -268,7 +269,18 @@ spec:
 Listing `external` needs the host to have an external IP. An external listener answers anyone who
 can reach it, so it is off until you ask for it. Kevaso doesn't open port 53 in the host's own
 firewall: that is the administrator's to do. Hosts are an admin's: the admin changes this by
-editing the Host (`kvoadm kvo get host baremetal-1 -o yaml`, then `kvoadm kvo apply -f`), and
+editing the Host:
+
+```bash
+kvoadm kvo get host baremetal-1 -o yaml > baremetal-1.yaml
+```
+
+Add `network.dns` to the file, then apply it:
+
+```bash
+kvoadm kvo apply -f baremetal-1.yaml
+```
+
 `describe host` shows it:
 
 ```text
@@ -309,18 +321,20 @@ Silo IPv6:  fd12:3456:789a:2::7
 Services:
   NAME        TYPE      WAY IN            PORTS            REACHABLE AT
   api         Internal  mesh              http             10.64.2.7:8080 from nginx-public, billing/worker
-  api-public  HostPort  worker: external  https→443        203.0.113.20:443
+  api-public  HostPort  worker: external  https→443        203.0.113.20:443, [2001:db8:10::5]:443
   api-ops     HostPort  worker: internal  metrics, debug   10.0.0.5:9090, 10.0.0.5:9229
 Ports:
-  PORT     NUMBER    SILO IP (MESH)                    INTERNAL IP    EXTERNAL IP       LOAD BALANCER  ALLOW FROM                    SOURCES
-  http     8080/TCP  10.64.2.7:8080                    -              -                 -              nginx-public, billing/worker  -
-  https    8443/TCP  10.64.2.7:8443 (no silo allowed)  -              203.0.113.20:443  -              -                             -
-  metrics  9090/TCP  10.64.2.7:9090 (no silo allowed)  10.0.0.5:9090  -                 -              -                             10.0.0.0/24
+  PORT     NUMBER    SILO IP (MESH)                    INTERNAL IP    EXTERNAL IP                             LOAD BALANCER  ALLOW FROM                    SOURCES
+  http     8080/TCP  10.64.2.7:8080                    -              -                                       -              nginx-public, billing/worker  -
+  https    8443/TCP  10.64.2.7:8443 (no silo allowed)  -              203.0.113.20:443, [2001:db8:10::5]:443  -              -                             -
+  metrics  9090/TCP  10.64.2.7:9090 (no silo allowed)  10.0.0.5:9090  -                                       -              -                             10.0.0.0/24
+  debug    9229/TCP  10.64.2.7:9229 (no silo allowed)  10.0.0.5:9229  -                                       -              -                             -
 ```
 
-`Silo IPv6` is the silo's IPv6 address on its host, or why it has none (`none: host baremetal-1 has
-no IPv6 subnet (IPv4 only)`). A `HostPort` service on `worker: external` answers on the worker's
-IPv6 address too; `kvo describe host` shows it.
+`Silo IPv6` is the silo's IPv6 address on its host, or `-` when it has none (its host has no
+external IPv6 address). A `HostPort` service on `worker: external` answers on the worker's IPv6
+address too, except on a port with `sources`. The Services and Ports tables show it beside the
+IPv4 address.
 
 | Column | Meaning |
 |---|---|
