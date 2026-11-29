@@ -4,6 +4,7 @@ import { secretsApprovals } from '../lessons/use/secrets-approvals.ts'
 import { namespaces } from '../lessons/use/namespaces.ts'
 import { reference } from '../lessons/use/reference.ts'
 import { kvoPlugins } from '../lessons/use/kvo-plugins.ts'
+import { panesApp } from '../lessons/use/panes-app.ts'
 
 /** Part: use. An item without `lesson` shows as planned. */
 export const use_d: NavSection[] = [
@@ -19,7 +20,13 @@ export const use_d: NavSection[] = [
     title: 'Reference',
     items: [
       { title: 'Every kvo command', lesson: reference, blurb: 'All of kvo in tables, by subject.' },
-      { title: 'kvo plugins', lesson: kvoPlugins, blurb: 'Install a program next to kvo and run it as kvo NAME.' },
+    ],
+  },
+  {
+    title: 'kvo plugins',
+    items: [
+      { title: 'How kvo plugins work', lesson: kvoPlugins, blurb: 'Install a program next to kvo and run it as kvo NAME.' },
+      { title: 'The panes app (official)', lesson: panesApp, blurb: "Kevaso's own plugin: your silos' panes, floating on your Mac." },
     ],
   },
 ]
