@@ -8,6 +8,10 @@ permalink: /use/silos/usage/
 `kvo top` shows what your silos and hosts use **right now**: CPU and memory, read from their
 hosts. It is part of Kevaso; nothing to install.
 
+> **Needs the release after `v0.1.0-rc.14`.** rc.14 and older don't have `kvo top` or the `Usage`
+> block. Your `kvo`, the control plane and each host need the new release: it is each host that
+> reads its silos.
+
 ```bash
 kvo top silos
 ```
