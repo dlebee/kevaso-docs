@@ -25,7 +25,7 @@ const order = (secs: NavSection[], titles: string[]) => [...secs].sort((a, b) =>
  * and what each provider adds. A provider's name appears only in its own part. */
 export const parts: Part[] = [
   { id: 'use', title: 'Use', tool: 'kvo', blurb: 'Run silos on a cluster someone set up. Everything here is the kvo command.',
-    sections: order(merge(use_a, use_b, use_c, use_d), ['Start', 'Silos', 'Networking', 'Secrets and access', 'Reference']) },
+    sections: order(merge(use_a, use_b, use_c, use_d), ['Start', 'Silos', 'Networking', 'Secrets and access', 'kvo plugins', 'Reference']) },
   { id: 'admin', title: 'Administer', tool: 'kvoadm', blurb: 'Install, grow and repair a cluster from your computer. Everything here is the kvoadm command.',
     sections: order(merge(admin_a, admin_b, admin_c), ['Set up', 'Machines', 'People', 'Traffic', 'Keep it running', 'Extend', 'Reference']) },
   { id: 'providers', title: 'Providers', tool: 'plugins', blurb: 'What each provider adds: its volumes, balancers and addresses. One section per provider.',
