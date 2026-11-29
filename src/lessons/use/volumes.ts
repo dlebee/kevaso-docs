@@ -119,7 +119,7 @@ export const volumes: Lesson = {
         <tr><th>Class</th><th>Where the data lives</th><th>The silo can move to</th></tr>
         <tr><td><code>local</code> (default)</td><td>On the silo's host</td><td>Nowhere: it is pinned <span class="chip warn">pinned</span></td></tr>
         <tr><td>A provider's volume (<code>block-storage</code>)</td><td>A block volume at the provider</td><td>Another host in the same region</td></tr>
-        <tr><td>A class every host can mount (<code>shared</code>)</td><td>Outside the hosts</td><td>Any host that runs the class <span class="chip ok">Anywhere</span></td></tr>
+        <tr><td>A class every host can mount (<code>shared</code>)</td><td>Outside the hosts</td><td>Any host that runs the class <span class="chip ok">yes: any worker</span></td></tr>
       </table></div>
       <p>A microVM's own disk is <code>local</code> by default. Put it on a class every host can mount, with
       <code>disk: { class: shared, size: 40Gi }</code>, and the whole silo can move. A provider's volume class can't
