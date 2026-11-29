@@ -1,84 +1,35 @@
-import type { Lesson, Part } from './types.ts'
+import type { Lesson, NavSection, Part } from './types.ts'
 import { home } from './home.ts'
-import { firstSilo } from './use/first-silo.ts'
-import { singleNode } from './admin/single-node.ts'
-import { linodeIp } from './providers/linode-ip.ts'
+import { use_a } from '../nav/use-a.ts'
+import { use_b } from '../nav/use-b.ts'
+import { use_c } from '../nav/use-c.ts'
+import { use_d } from '../nav/use-d.ts'
+import { admin_a } from '../nav/admin-a.ts'
+import { admin_b } from '../nav/admin-b.ts'
+import { admin_c } from '../nav/admin-c.ts'
+import { providers } from '../nav/providers.ts'
+
+/** Sections with the same title, from different nav files, become one. */
+function merge(...lists: NavSection[][]): NavSection[] {
+  const out: NavSection[] = []
+  for (const s of lists.flat()) {
+    const have = out.find((o) => o.title === s.title)
+    if (have) have.items.push(...s.items)
+    else out.push({ title: s.title, items: [...s.items] })
+  }
+  return out
+}
+const order = (secs: NavSection[], titles: string[]) => [...secs].sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title))
 
 /** Three parts, kept apart: what you run with kvo, what an administrator runs with kvoadm,
  * and what each provider adds. A provider's name appears only in its own part. */
 export const parts: Part[] = [
-  {
-    id: 'use',
-    title: 'Use',
-    tool: 'kvo',
-    blurb: 'Run silos on a cluster someone set up. Everything here is the kvo command.',
-    sections: [
-      { title: 'Start', items: [{ title: 'Install kvo' }, { title: 'Sign in and contexts' }, { title: 'Concepts in five minutes' }] },
-      {
-        title: 'Silos',
-        items: [
-          { title: 'Your first silo', lesson: firstSilo, blurb: 'A file, one command, a running microVM.' },
-          { title: 'Runtimes' },
-          { title: 'Probes' },
-          { title: 'Daemons and upkeep' },
-          { title: 'Volumes' },
-          { title: 'Sets of silos' },
-          { title: 'Moves' },
-          { title: 'Terminals and panes' },
-          { title: 'What silos use (kvo top)' },
-        ],
-      },
-      {
-        title: 'Networking',
-        items: [{ title: 'Three ways in' }, { title: 'Addresses, ports and names' }, { title: 'IPs that stay' }, { title: 'Leased ports' }, { title: 'IPv6' }, { title: 'Ingress' }],
-      },
-      { title: 'Secrets and access', items: [{ title: 'Secrets and grants' }, { title: 'Namespaces' }] },
-      { title: 'Reference', items: [{ title: 'Every kvo command' }] },
-    ],
-  },
-  {
-    id: 'admin',
-    title: 'Administer',
-    tool: 'kvoadm',
-    blurb: 'Install, grow and repair a cluster from your computer. Everything here is the kvoadm command.',
-    sections: [
-      {
-        title: 'Set up',
-        items: [
-          { title: 'Install kvoadm' },
-          { title: 'Prepare a machine' },
-          { title: 'Install on one machine', lesson: singleNode, blurb: 'kvoadm init: it looks first, then installs.' },
-          { title: 'Try it on your own computer' },
-        ],
-      },
-      { title: 'Machines', items: [{ title: 'Add a worker' }, { title: 'A Mac as a worker' }, { title: 'When a host is lost' }, { title: 'Reset a machine' }] },
-      { title: 'People', items: [{ title: 'Invites, roles and sign-in' }] },
-      { title: 'Traffic', items: [{ title: 'Host addresses' }, { title: 'Ingress controllers' }, { title: 'Certificates' }] },
-      { title: 'Keep it running', items: [{ title: 'Upgrade' }, { title: 'Backup and restore' }, { title: 'More control planes' }, { title: 'When the control plane is lost' }] },
-      { title: 'Extend', items: [{ title: 'Plugins' }, { title: 'Your own kinds' }, { title: 'Policies' }] },
-      { title: 'Reference', items: [{ title: 'Every kvoadm command' }] },
-    ],
-  },
-  {
-    id: 'providers',
-    title: 'Providers',
-    tool: 'plugins',
-    blurb: 'What each provider adds: its volumes, balancers and addresses. One section per provider.',
-    sections: [
-      { title: 'How providers fit', items: [{ title: 'What a provider is' }] },
-      {
-        title: 'Linode',
-        items: [
-          { title: 'Install the provider' },
-          { title: 'Volumes' },
-          { title: 'NodeBalancers' },
-          { title: 'An IP that follows the silo', lesson: linodeIp, blurb: 'A reserved IPv4 that moves with the silo.' },
-          { title: 'DNS' },
-        ],
-      },
-      { title: 'JuiceFS', items: [{ title: 'Install the provider' }, { title: 'Volumes that follow a silo' }] },
-    ],
-  },
+  { id: 'use', title: 'Use', tool: 'kvo', blurb: 'Run silos on a cluster someone set up. Everything here is the kvo command.',
+    sections: order(merge(use_a, use_b, use_c, use_d), ['Start', 'Silos', 'Networking', 'Secrets and access', 'Reference']) },
+  { id: 'admin', title: 'Administer', tool: 'kvoadm', blurb: 'Install, grow and repair a cluster from your computer. Everything here is the kvoadm command.',
+    sections: order(merge(admin_a, admin_b, admin_c), ['Set up', 'Machines', 'People', 'Traffic', 'Keep it running', 'Extend', 'Reference']) },
+  { id: 'providers', title: 'Providers', tool: 'plugins', blurb: 'What each provider adds: its volumes, balancers and addresses. One section per provider.',
+    sections: providers },
 ]
 
 export const homePage: Lesson = home

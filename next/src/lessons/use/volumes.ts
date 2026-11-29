@@ -1,0 +1,150 @@
+import type { Lesson } from '../types.ts'
+import { labHTML, runLab, on, cls, text, type Beat } from '../../ui/lab.ts'
+
+const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="The silo db on host hv1 has its own disk and a volume named data. A reset makes the disk fresh and keeps the volume.">
+  <g class="box" id="host"><rect x="14" y="14" width="692" height="212" rx="14"/></g>
+  <text x="30" y="38" class="sub">host hv1</text>
+  <g class="box ghost" id="silo"><rect x="40" y="54" width="400" height="150" rx="12"/>
+    <text x="56" y="78" class="sub">silo db · microVM</text>
+    <text x="320" y="141" text-anchor="middle" class="sub">mounted at /data</text>
+  </g>
+  <text x="424" y="78" text-anchor="end" class="phase" id="phase"></text>
+  <g class="box ghost" id="disk"><rect x="60" y="96" width="170" height="90" rx="12"/>
+    <text x="145" y="126" text-anchor="middle" class="label">own disk</text>
+    <text x="145" y="146" text-anchor="middle" class="sub">from the image</text>
+  </g>
+  <text x="145" y="170" text-anchor="middle" class="tiny hide" id="df">/root/name</text>
+  <path class="wire" id="wv" d="M390 137 L500 137"/>
+  <g class="box ghost" id="vol"><rect x="500" y="84" width="180" height="104" rx="12"/>
+    <text x="590" y="116" text-anchor="middle" class="label">volume data</text>
+    <text x="590" y="136" text-anchor="middle" class="sub">local · 50Gi</text>
+  </g>
+  <text x="590" y="166" text-anchor="middle" class="tiny hide" id="vf">/data/name</text>
+</svg>`
+
+const beats: Beat[] = [
+  {
+    say: 'The silo gets its own disk from the image, and a volume that the host keeps apart from it.',
+    cmd: 'kvo apply -f db.yaml',
+    out: ['ok:silo/db created'],
+    draw: (s) => {
+      on(s, '#host', '#wv')
+      cls(s, '#silo, #disk, #vol', 'on', 'ghost')
+      text(s, '#phase', 'Running')
+    },
+  },
+  {
+    say: 'Write one file on the volume.',
+    cmd: 'kvo exec silo db -n demo -- cp /etc/hostname /data/name',
+    draw: (s) => cls(s, '#vf', '', 'hide'),
+    hold: 900,
+  },
+  {
+    say: 'Write the same file on the silo’s own disk.',
+    cmd: 'kvo exec silo db -n demo -- cp /etc/hostname /root/name',
+    draw: (s) => cls(s, '#df', '', 'hide'),
+    hold: 1200,
+  },
+  {
+    say: 'A reset stops the silo and makes its own disk fresh from the image. The volume is left alone.',
+    cmd: 'kvo reset silo db -n demo',
+    out: ["silo/db: resetting onto ubuntu-24.04 (stop-first: it's stopped, its disk made fresh from the image; volumes kept)"],
+    draw: (s) => {
+      cls(s, '#silo, #disk', 'warn', 'on')
+      cls(s, '#df', 'hide')
+      text(s, '#phase', 'resetting')
+    },
+    hold: 2200,
+  },
+  {
+    say: 'The silo runs again. The file on the volume is still there.',
+    cmd: 'kvo exec silo db -n demo -- cat /data/name',
+    out: ['ok:db'],
+    draw: (s) => {
+      cls(s, '#silo, #disk', 'on', 'warn')
+      text(s, '#phase', 'Running')
+    },
+  },
+  {
+    say: 'The file on the silo’s own disk went with the old disk.',
+    cmd: 'kvo exec silo db -n demo -- cat /root/name',
+    out: ['err:cat: /root/name: No such file or directory'],
+    hold: 2600,
+  },
+]
+
+export const volumes: Lesson = {
+  id: 'use/volumes',
+  title: 'Volumes',
+  render(root) {
+    root.innerHTML = `
+      <span class="eyebrow">Use · Silos</span>
+      <h1><span class="grad">Volumes</span></h1>
+      <p class="lead">A <strong>volume</strong> is storage a silo keeps apart from its image. It survives a reset, and its
+      <strong>class</strong> decides whether it can follow the silo to another host.</p>
+      <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
+
+      <h2 id="declare"><span class="step">1</span>Give a silo a volume</h2>
+      <p>List volumes in the silo's spec. Save this as <code>db.yaml</code>:</p>
+      <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: Silo
+<span class="k">metadata</span>: { name: db, namespace: demo }
+<span class="k">spec</span>:
+  runtime: cloud-hypervisor
+  vm: { image: ubuntu-24.04 }
+  <span class="hl">volumes:
+    - { name: data, class: local, size: 50Gi, mountPath: /data }</span></pre>
+      <div class="table"><table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>name</code></td><td>The volume's name in the silo</td></tr>
+        <tr><td><code>class</code></td><td>The storage class. Default <code>local</code></td></tr>
+        <tr><td><code>size</code></td><td>How big. Not every runtime holds a volume to it (step 4)</td></tr>
+        <tr><td><code>mountPath</code></td><td>Where it appears inside the silo. <code>/</code> is refused on a microVM</td></tr>
+      </table></div>
+      <p>A volume has no retention flag: it is always kept data. A cache or scratch space belongs on the silo's own
+      disk.</p>
+
+      <h2 id="reset"><span class="step">2</span>Watch a volume outlive a reset</h2>
+      ${labHTML('lab-volumes', 'The disk is made fresh, the volume stays', svg, beats)}
+
+      <div class="callout ok"><strong class="t">What just happened</strong>
+      <p>The reset stopped the silo and made its own disk again from the image. The volume was mounted back at
+      <code>/data</code> with everything on it. A volume goes away only when you delete the silo. Take it out of the
+      spec and its data is kept: put the name back and the same volume is there.</p></div>
+
+      <h2 id="classes"><span class="step">3</span>The class decides where the silo can go</h2>
+      <p>Your administrator sets up the classes other than <code>local</code> and names them. These lessons call a
+      provider's volume class <code>block-storage</code> and a class every host can mount <code>shared</code>.</p>
+      <div class="table"><table>
+        <tr><th>Class</th><th>Where the data lives</th><th>The silo can move to</th></tr>
+        <tr><td><code>local</code> (default)</td><td>On the silo's host</td><td>Nowhere: it is pinned <span class="chip warn">pinned</span></td></tr>
+        <tr><td>A provider's volume (<code>block-storage</code>)</td><td>A block volume at the provider</td><td>Another host in the same region</td></tr>
+        <tr><td>A class every host can mount (<code>shared</code>)</td><td>Outside the hosts</td><td>Any host that runs the class <span class="chip ok">Anywhere</span></td></tr>
+      </table></div>
+      <p>A microVM's own disk is <code>local</code> by default. Put it on a class every host can mount, with
+      <code>disk: { class: shared, size: 40Gi }</code>, and the whole silo can move. A provider's volume class can't
+      hold a root disk yet.</p>
+
+      <h2 id="runtimes"><span class="step">4</span>What each runtime does with it</h2>
+      <div class="table"><table>
+        <tr><th>Runtime</th><th>How the volume arrives</th><th><code>size</code></th></tr>
+        <tr><td><code>docker</code>, <code>podman</code></td><td>The host mounts it, and the container sees it at <code>mountPath</code></td><td>Not enforced</td></tr>
+        <tr><td><code>cloud-hypervisor</code>, a <code>local</code> volume</td><td>A disk of its own. The guest formats it once with ext4, only when it holds nothing</td><td>Set when the disk is made. It doesn't grow later</td></tr>
+        <tr><td><code>cloud-hypervisor</code>, any other class</td><td>A folder on the host, shared into the guest</td><td>Not enforced</td></tr>
+      </table></div>
+      <p>On a microVM, changing the list of volumes restarts it. <code>kvo describe silo db -n demo</code> has a
+      <code>Volumes</code> table with each volume's class, size, mount path and state.</p>
+
+      <div class="callout warn"><strong class="t">What Kevaso refuses</strong>
+      <p>A volume's class can't change in place:
+      <code>volume data: class can't change in place (local to shared); delete the silo to drop the volume</code>.</p>
+      <p>On a microVM, a <code>local</code> volume larger than the host has left is refused and the silo does not
+      start. A volume with no <code>size</code> counts as <code>10Gi</code>. The scheduler does not look at storage,
+      so pick a host with room yourself, with <code>placement</code>.</p>
+      <p>A silo with a <code>local</code> volume can't be recreated on another host, because a fresh copy would leave
+      the volume's data behind.</p></div>
+
+      <p>One silo with one volume is a start. Next: many identical silos, each with its own.</p>`
+    return runLab(root, 'lab-volumes', beats)
+  },
+}

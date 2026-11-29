@@ -130,6 +130,7 @@ th { font: 600 0.75rem var(--mono); text-transform: uppercase; letter-spacing: 0
 .viz .sub { fill: var(--ink-2); font: 500 12px var(--mono); }
 .viz .tiny { fill: var(--ink-3); font: 500 11px var(--mono); }
 .viz .phase { fill: var(--ok); font: 600 12px var(--mono); }
+.viz .phase.warn { fill: var(--warn); } .viz .phase.bad { fill: var(--bad); }
 
 .term { background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); font: 0.82rem/1.6 var(--mono);
   padding: 12px 14px; height: 250px; overflow: auto; white-space: pre; }

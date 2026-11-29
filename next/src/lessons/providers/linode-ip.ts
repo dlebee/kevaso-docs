@@ -47,7 +47,7 @@ const beats: Beat[] = [
   {
     say: 'Move the silo to the other worker in the region.',
     cmd: 'kvo move silo web -n shop --to w2 --recreate',
-    out: ['silo/web: moving to w2 as a fresh copy from its image'],
+    out: ['silo/web: moving to w2 as a fresh copy from its image; w1 stops it first'],
     draw: (s) => {
       off(s, '#w1', '#to1')
       cls(s, '#s1', 'ghost', 'on')
