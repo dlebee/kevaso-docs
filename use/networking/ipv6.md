@@ -46,7 +46,7 @@ Egress IPv6:            2001:db8:10::5
 On a worker without IPv6, there is none:
 
 ```text
-Silo IPv6:              -
+Silo IPv6:              none: host baremetal-1 has no external IPv6 (IPv4 only)
 Egress IPv6:            none (no IPv6 out on its worker)
 ```
 

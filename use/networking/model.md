@@ -123,7 +123,7 @@ can connect to. That is a normal silo: a worker that only calls out needs nothin
 a worker that has an external IP, or an IPv6 address when none of its ports has `sources`, and where no other silo already holds that address, number and
 protocol. An IP pins the silo to its host, or keeps it within its provider's reach. The same number
 on the same address twice in one silo is refused when you apply it. `kvo describe silo` says which
-rule excluded each host, for example `no external IP, which port 443/TCP asks for (hostPort: [external])`.
+rule excluded each host, for example `no external IP, which port 443/TCP asks for (worker: external)`.
 
 ---
 
@@ -331,8 +331,8 @@ Ports:
   debug    9229/TCP  10.64.2.7:9229 (no silo allowed)  10.0.0.5:9229  -                                       -              -                             -
 ```
 
-`Silo IPv6` is the silo's IPv6 address on its host, or `-` when it has none (its host has no
-external IPv6 address). A `HostPort` service on `worker: external` answers on the worker's IPv6
+`Silo IPv6` is the silo's IPv6 address on its host, or `none: host NAME has no external IPv6
+(IPv4 only)` when its host has no external IPv6 address. A `HostPort` service on `worker: external` answers on the worker's IPv6
 address too, except on a port with `sources`. The Services and Ports tables show it beside the
 IPv4 address.
 
