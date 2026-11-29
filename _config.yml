@@ -40,6 +40,7 @@ parts:
           - { title: Volumes, url: /use/silos/volumes/ }
           - { title: Moves, url: /use/silos/moves/ }
           - { title: Daemons and upkeep, url: /use/silos/daemons/ }
+          - { title: What silos use (kvo top), url: /use/silos/usage/ }
           - { title: Panes, url: /use/panes/ }
       - title: Networking and secrets
         pages:
