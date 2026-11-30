@@ -129,8 +129,7 @@ const backups: Row[] = [
     'kvoadm system install --host HOST --kevasod PATH --restore BACKUP (--no-hosts-added | --host-added NAME…)',
     `A fresh machine from a backup. It asks for the recovery key, then reconnects the workers. Exactly one of ${c('--no-hosts-added')} and ${c('--host-added NAME')} (repeat it for each host joined since the backup). It starts a new history of the same cluster. <a href="#/admin/restore">Restore</a>`,
   ],
-  ['kvoadm restore status [--cluster NAME]', 'Where the restore stands: hosts that have not reported, unsettled and frozen silos'],
-  ['kvoadm restore settle SILO -n NS --to HOST [--cluster NAME]', 'Place a frozen silo on a host that reported a copy. Other copies stay stopped with their disks'],
+  ['kvoadm restore status [--cluster NAME]', 'Where the restore stands: the hosts that have not reported back yet'],
 ]
 
 const daemon: Row[] = [

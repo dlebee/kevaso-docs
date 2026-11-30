@@ -77,12 +77,10 @@ const beats: Beat[] = [
     hold: 2200,
   },
   {
-    say: 'Last, the restore account. A running copy stays running. Nothing new starts until its silo is settled.',
+    say: 'Last, the restore account: which hosts have reported back to the restored control plane.',
     out: [
       'restore: history 7c1e9a2b4d6f80a1c3e5b7091d2f4a68',
       'warn:hosts that have not reported: hv2, hv3',
-      'warn:unsettled silos: shop/web',
-      'frozen silos: none',
     ],
     draw: (s) => cls(s, '#hv2, #hv3', 'warn', 'on'),
     hold: 2600,
@@ -98,14 +96,12 @@ const beats: Beat[] = [
     hold: 2200,
   },
   {
-    say: 'Each host reports the copies it holds. Then every silo is settled, and the cluster carries on.',
+    say: 'Each host reports back. Each one runs what the restored state places on it, and deletes the rest.',
     cmd: 'bin/kvoadm restore status',
     admin: true,
     out: [
       'restore: history 7c1e9a2b4d6f80a1c3e5b7091d2f4a68',
       'ok:hosts that have not reported: none',
-      'ok:unsettled silos: none',
-      'ok:frozen silos: none',
     ],
     draw: (s) => cls(s, '#hv2, #hv3', 'on', 'warn'),
     hold: 3000,
@@ -150,21 +146,25 @@ export const restore: Lesson = {
       <code>--store sqlite</code> to come back on SQLite instead. Either way it is one system node: add more after with
       <a href="#/admin/ha"><code>kvoadm system add</code></a>.</p>
 
-      <h2 id="settle"><span class="step">4</span>Wait until each silo is settled</h2>
-      <p>A restore starts a <strong>new history</strong> of the same cluster. Workers accept it. They may stop silos, and
-      they start nothing that isn't already running until that silo is settled.</p>
+      <div class="callout warn"><strong class="t">A restore rolls the cluster back</strong>
+      <p>The cluster comes back as it was when the backup was taken. Everything changed after the backup is lost: silos
+      made, moved or deleted since, their settings, users and secrets. Take backups often, and restore only when the
+      control plane can't come back any other way.</p></div>
+
+      <h2 id="after"><span class="step">4</span>The restored state is the desired state</h2>
+      <p>A restore starts a <strong>new history</strong> of the same cluster. Workers accept it and follow it, as they
+      follow any desired state. There is no step to settle and nothing waits.</p>
       <div class="table"><table>
-        <tr><th>A silo is</th><th>When</th><th>What you do</th></tr>
-        <tr><td><span class="chip ok">settled</span></td><td>Every host from the backup, and every host you named, reported the copies it holds</td><td>Nothing</td></tr>
-        <tr><td><span class="chip warn">unsettled</span></td><td>A host has not reported yet</td><td>Wait. If that host is off or wiped, say so: <code>bin/kvoadm host confirm-off hv3</code></td></tr>
-        <tr><td><span class="chip bad">frozen</span></td><td>Two or more copies, or a move since the backup</td><td>Pick the host that keeps it: <code>bin/kvoadm restore settle web -n shop --to hv2</code></td></tr>
+        <tr><th>On a worker, a silo the restored state</th><th>What the worker does</th></tr>
+        <tr><td>Places on it</td><td>Runs it</td></tr>
+        <tr><td>Places on another host</td><td>Deletes its copy and its own disk</td></tr>
+        <tr><td>Doesn't have (made after the backup)</td><td>Deletes its copy and its own disk. Its local volumes stay on the host</td></tr>
       </table></div>
-      <p>A host you named with <code>--host-added</code> can't report on its own: the restored store has no record of it.
-      Until you install it again with <code>kvoadm worker install</code>, or confirm it off, every silo the backup knew stays
-      unsettled. Silos made after the restore settle at once.</p>
-      <p>After a settle, the copies on the other hosts are deleted, with their own disks. A silo the restored state doesn't
-      have is assumed lost: its copy is deleted too. Its local volumes stay on that host. Data on a class that travels
-      comes back the normal way, from its storage.</p>
+      <p>Local volume data is never deleted by a restore. Data on a class that travels comes back the normal way, from
+      its storage.</p>
+      <p><code>bin/kvoadm restore status</code> lists the hosts that haven't reported back yet. A host you named with
+      <code>--host-added</code> can't report on its own: the restored store has no record of it. Install it again with
+      <code>kvoadm worker install</code>, or, if it is off or wiped, say so: <code>bin/kvoadm host confirm-off hv3</code>.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The cluster CA came back with the backup, so the workers and every <code>kvo</code> context still trust the control
