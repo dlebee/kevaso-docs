@@ -185,13 +185,13 @@ export const volumes: Lesson = {
 <span class="k">metadata</span>: { name: db-data, namespace: demo }
 <span class="k">spec</span>: { class: local, <span class="hl">size: 100Gi</span> }   <span class="cm"># was 50Gi</span></pre>
       <p>The claim stays <code>Bound</code> and its silo keeps running. <code>kvo get volumeclaims -n demo</code> says
-      <code>Bound, resizing to 100Gi</code> in its <code>STATUS</code> until the grow is done, then <code>CAPACITY</code>
-      is <code>100Gi</code>. The Volume's status, in <code>kvo get volumes</code>, says what it waits for.</p>
+      <code>Bound, resizing 50Gi→100Gi</code> in its <code>STATUS</code> until the grow is done, then
+      <code>CAPACITY</code> is <code>100Gi</code>. The Volume's status, in <code>kvo get volumes</code>, says what it waits for.</p>
       <div class="table"><table>
         <tr><th>Class and runtime</th><th>How it grows</th></tr>
         <tr><td>A provider's class</td><td>The provider grows the volume. On a block volume, the host that has it mounted then grows its file system, online, now or at its next mount</td></tr>
         <tr><td><code>local</code>, on <code>docker</code> or <code>podman</code></td><td>At once: the size isn't enforced there</td></tr>
-        <tr><td><code>local</code>, on <code>cloud-hypervisor</code></td><td>The host grows the disk at once. The guest grows its file system at its next boot: until the silo restarts, the claim stays <code>resizing</code></td></tr>
+        <tr><td><code>local</code>, on <code>cloud-hypervisor</code></td><td>The host grows the disk at once. The guest grows its file system at its next boot. Kevaso doesn't restart the silo for it: until you do, the claim says <code>Bound, resizing 50Gi→100Gi, applies on restart</code></td></tr>
         <tr><td>A claim no silo has used yet</td><td>Its data is made at the new size</td></tr>
       </table></div>
 
@@ -202,6 +202,9 @@ export const volumes: Lesson = {
       <p><code>a VolumeClaim's class and the Volume it names can't change: make another claim</code>.</p>
       <p>A provider that can't grow volumes leaves the claim resizing, and its Volume says so:
       <code>its provider can't grow volumes (no ExpandVolume): it stays at 50Gi</code>.</p></div>
+
+      <p>In a SiloSet, raise the <code>volumeClaimTemplates</code> size instead: every instance's claim grows with it
+      (<a href="#/use/sets">Sets of silos</a>).</p>
 
       <p>One silo with one volume is a start. Next: many identical silos, each with its own claim
       (<code>volumeClaimTemplates</code>).</p>`

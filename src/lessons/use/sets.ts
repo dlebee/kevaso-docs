@@ -161,6 +161,21 @@ export const sets: Lesson = {
       <p><code>kvo reset siloset api-pool --rolling -n payments</code> resets every instance onto the current image,
       whatever the policy. <code>kvo describe siloset api-pool -n payments</code> shows how many are ready.</p>
 
+      <h2 id="grow-claims"><span class="step">5</span>Grow every instance's volume</h2>
+      <p>Raise a <code>volumeClaimTemplates</code> entry's <code>size</code> and apply. Where the class allows a claim
+      to grow (<code>allowVolumeExpansion: true</code>), every existing instance's claim grows with it, and new
+      instances get the new size. The instances keep running and nothing is made again. Each claim grows as in
+      <a href="#/use/volumes">Volumes</a>: on a microVM, at its next boot.</p>
+      <pre>  volumeClaimTemplates: [{ name: data, spec: { class: local, <span class="hl">size: 20Gi</span> } }]   <span class="cm"># was 10Gi</span></pre>
+      <p>Kubernetes keeps a StatefulSet's claims as they were made. Kevaso grows them, on purpose. A claim you already
+      grew by hand past the template's size keeps its size.</p>
+
+      <div class="callout warn"><strong class="t">What a template refuses</strong>
+      <p><code>volumeClaimTemplate data: its size can only grow (20Gi to 10Gi): a Volume never shrinks</code>.</p>
+      <p><code>volumeClaimTemplate data: only its size can change (its instances' claims were made on class local): add a template under another name</code>.</p>
+      <p><code>SiloSet api-pool: volumeClaimTemplate data: class local doesn't allow a claim to grow (its StorageClass says allowVolumeExpansion: true when it does)</code>:
+      ask your administrator to allow it.</p></div>
+
       <p>A reset keeps a silo on its host. Next: what it takes for a silo to move to another one.</p>`
     return runLab(root, 'lab-sets', beats)
   },
