@@ -151,8 +151,9 @@ export const volumes: Lesson = {
       </table></div>
       <p>A claim in use by a silo can't go: it waits until no silo uses it. A new claim takes a Released Volume, its data
       with it, only by naming it: <code>spec: { class: block-storage, size: 50Gi, volume: vol-… }</code>. Released
-      Volumes are listed by <code>kvo get volumes</code>. A <code>local</code> Volume whose host is gone stays
-      <code>Deleting</code> until that host joins again: nothing else can reach its data.</p>
+      Volumes are listed by <code>kvo get volumes</code>. A <code>local</code> Volume being deleted waits in
+      <code>Deleting</code> while its host is unreachable. If its host was removed, it goes at once, its data assumed
+      gone with the host; should that machine join again, its agent wipes the data.</p>
 
       <h2 id="runtimes"><span class="step">5</span>What each runtime does with it</h2>
       <div class="table"><table>
