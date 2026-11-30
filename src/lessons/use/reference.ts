@@ -108,6 +108,13 @@ const images: Row[] = [
   ['kvo get vmimages', 'The disk images microVM silos can start from: <code>VERSIONS</code>, <code>DISK</code>'],
 ]
 
+const volumes: Row[] = [
+  ['kvo get volumeclaims (vc) -n NS', 'A namespace\'s claims: <code>CLASS</code>, <code>SIZE</code>, <code>STATUS</code> (<code>Pending</code>, <code>Bound</code>, <code>Lost</code>), <code>VOLUME</code>'],
+  ['kvo delete volumeclaim NAME -n NS', 'Release its Volume, once no silo uses it: its class\'s <code>reclaimPolicy</code> keeps the data (<code>Retain</code>) or deletes it (<code>Delete</code>)'],
+  ['kvo get volumes (vol)', 'Every Volume, the data itself: <code>CLASS</code>, <code>SIZE</code>, <code>RECLAIM</code>, <code>STATUS</code> (<code>Bound</code>, <code>Released</code>…), <code>CLAIM</code>. A cluster-admin\'s'],
+  ['kvo delete volume NAME', 'Delete a Released Volume and its data at the provider. A bound one is refused: delete its claim. A cluster-admin\'s'],
+]
+
 const plugins: Row[] = [
   ['kvo plugin search [TERM]', 'The plugins every index offers, and whether there is a build for this machine'],
   ['kvo plugin install NAME[@VERSION]', 'Install the build for this machine into your own folder, after checking its signature and hash'],
@@ -147,6 +154,7 @@ const kinds = [
   'openshellpolicies', 'ips', 'ipsets', 'ingresses (ing)', 'ingressclasses', 'certificates (cert)', 'issuers', 'roles',
   'rolebindings', 'clusterroles', 'clusterrolebindings', 'serviceaccounts (sa)', 'approvals', 'panes',
   'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'providers', 'storageclasses (sc)',
+  'volumeclaims (vc)', 'volumes (vol)',
 ]
 
 export const reference: Lesson = {
@@ -206,6 +214,9 @@ export const reference: Lesson = {
 
       <h2 id="images">Silo images</h2>
       ${table(images)}
+
+      <h2 id="volumes">Volumes</h2>
+      ${table(volumes)}
 
       <h2 id="plugins">kvo plugins</h2>
       ${table(plugins)}

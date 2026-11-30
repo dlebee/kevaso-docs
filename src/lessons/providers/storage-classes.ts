@@ -112,12 +112,19 @@ export const storageClasses: Lesson = {
 <span class="k">metadata</span>: { name: local }
 <span class="k">spec</span>: { <span class="hl">reclaimPolicy: Delete</span> }</pre>
 
-      <h2 id="use"><span class="step">2</span>A silo names it</h2>
-      <pre><span class="k">spec</span>:
+      <h2 id="use"><span class="step">2</span>A claim names it</h2>
+      <pre><span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: data, namespace: demo }
+<span class="k">spec</span>: { <span class="hl">class: shared</span>, size: 10Gi }
+---
+<span class="k">kind</span>: Silo
+<span class="k">spec</span>:
   volumes:
-    - { name: data, <span class="hl">class: shared</span>, size: 10Gi, mountPath: /data }
-  disk: { <span class="hl">class: shared</span>, size: 40Gi }     <span class="cm"># a microVM's own disk</span></pre>
-      <p>A volume on a provider's class needs a <code>size</code>. Each driver says what the size does.</p>
+    - { name: data, claim: data, mountPath: /data }
+  disk: { <span class="hl">class: shared</span>, size: 40Gi }     <span class="cm"># a microVM's own disk, lost with the silo</span></pre>
+      <p>A volume on a provider's class is a claim's (<a href="#/use/volumes">Volumes</a>), with a <code>size</code>. Each
+      driver says what the size does. A microVM's own disk names the class directly: it is the silo's, and goes with
+      it.</p>
 
       <h2 id="watch"><span class="step">3</span>Where its silos go</h2>
       ${labHTML('lab-classes', 'A class, the hosts that mount it, and what it holds', svg, beats)}

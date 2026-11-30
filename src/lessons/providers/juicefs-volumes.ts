@@ -86,6 +86,11 @@ export const juicefsVolumes: Lesson = {
 
       <h2 id="ask"><span class="step">1</span>Ask for one</h2>
       <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: db-1-data, namespace: payments }
+<span class="k">spec</span>: { <span class="hl">class: juicefs</span>, <span class="hl">size: 200Gi</span> }
+---
+<span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo
 <span class="k">metadata</span>: { name: db-1, namespace: payments }
 <span class="k">spec</span>:
@@ -93,17 +98,17 @@ export const juicefsVolumes: Lesson = {
   container:
     image: ghcr.io/example/db:5.2
   volumes:
-    - { name: data, <span class="hl">class: juicefs</span>, <span class="hl">size: 200Gi</span>, mountPath: /data }
+    - { name: data, claim: db-1-data, mountPath: /data }
   availability: { onHostLoss: Recreate }</pre>
       <p><code>size</code> is required. It is a quota on the volume's folder, in whole GiB, rounded up. Writes past it
-      fail. Grow <code>size</code> in the spec and the quota grows with the silo running.</p>
+      fail. A claim's size doesn't change: make another claim for more.</p>
 
       <h2 id="move"><span class="step">2</span>Move it, data and all</h2>
       ${labHTML('lab-juicefs-volumes', 'One folder, any worker', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>Nothing was attached to a host, and nothing was copied. The data stayed in the bucket. The volume is the folder
-      <code>volumes/SILO-UID/data</code>, and the silo's <code>status.volumes</code> shows it as the handle. The new worker's node
+      <code>volumes/CLAIM-UID/db-1-data</code>, and the silo's <code>status.volumes</code> shows it as the handle. The new worker's node
       side mounted the volume's folder, and the silo got only that folder. It never sees another volume's files or a
       credential.</p></div>
 
@@ -120,7 +125,7 @@ export const juicefsVolumes: Lesson = {
   vm: { image: ubuntu-24.04 }
   <span class="hl">disk: { class: juicefs, size: 40Gi }</span>
   volumes:
-    - { name: home, class: juicefs, size: 100Gi, mountPath: /home/dev }
+    - { name: home, claim: dev-home, mountPath: /home/dev }   <span class="cm"># a VolumeClaim on juicefs</span>
   availability: { onHostLoss: Move }</pre>
 
       <h2 id="not"><span class="step">4</span>What isn't handled</h2>

@@ -131,6 +131,7 @@ export const sets: Lesson = {
         <tr><td><code>upgradePolicy</code></td><td><code>Manual</code> (the default) or <code>Rolling</code> (step 4)</td></tr>
         <tr><td><code>scaleInPolicy</code></td><td>Which instances go first when shrinking: <code>NewestFirst</code> (the default) or <code>OldestFirst</code></td></tr>
         <tr><td><code>template</code></td><td>The silo spec every instance gets</td></tr>
+        <tr><td><code>volumeClaimTemplates</code></td><td>A claim each instance gets its own copy of, <code>NAME-SILO</code>, for a volume on a provider's class: <code>[{ name: data, spec: { class: shared, size: 10Gi } }]</code>, and <code>{ name: data, claim: data, mountPath: /data }</code> in the template. The claims stay when an instance or the set goes</td></tr>
       </table></div>
 
       <h2 id="scale"><span class="step">3</span>Create it, grow it, shrink it</h2>

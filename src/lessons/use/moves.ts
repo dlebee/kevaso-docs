@@ -139,7 +139,7 @@ export const moves: Lesson = {
   vm: { image: ubuntu-24.04 }
   <span class="hl">disk: { class: shared, size: 40Gi }</span>      <span class="cm"># the disk can travel</span>
   volumes:
-    - { name: home, <span class="hl">class: shared</span>, size: 100Gi, mountPath: /home/dev }
+    - { name: home, <span class="hl">claim: dev-home</span>, mountPath: /home/dev }   <span class="cm"># its VolumeClaim is on shared</span>
   <span class="hl">availability: { onHostLoss: Move }</span></pre>
       <div class="table"><table>
         <tr><th><code>onHostLoss</code></th><th>What a confirmed move does</th></tr>

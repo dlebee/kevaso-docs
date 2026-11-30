@@ -106,11 +106,17 @@ export const linodeVolumes: Lesson = {
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="ask"><span class="step">1</span>Ask for one</h2>
-      <pre><span class="k">spec</span>:
+      <pre><span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: pg-data, namespace: payments }
+<span class="k">spec</span>: { <span class="hl">class: linode-block</span>, size: 20Gi }
+---
+<span class="k">kind</span>: Silo
+<span class="k">spec</span>:
   runtime: docker
   volumes:
-    - { name: data, <span class="hl">class: linode-block</span>, size: 20Gi, mountPath: /var/lib/postgresql/data }</pre>
-      <p>You never create, attach or format the volume yourself. Kevaso does it when the silo is placed. The
+    - { name: data, claim: pg-data, mountPath: /var/lib/postgresql/data }</pre>
+      <p>You never create, attach or format the volume yourself. Kevaso makes it when the first silo using the claim is
+      placed, in that Linode's region, and keeps it with the claim: deleting the silo leaves it. The
       <a href="#/providers/storage-classes">StorageClass</a> <code>linode-block</code> is the one applied when the
       <a href="#/providers/linode-install">provider was installed</a>: provider <code>linode</code>, driver
       <code>linode-block</code>, no parameters.</p>

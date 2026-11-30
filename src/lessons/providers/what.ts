@@ -72,7 +72,7 @@ export const providersWhat: Lesson = {
       <h2 id="adds"><span class="step">1</span>What a provider adds</h2>
       <div class="table"><table>
         <tr><th>It adds</th><th>A person asks for it with</th><th>Example</th></tr>
-        <tr><td>Volumes</td><td>A <a href="#/providers/storage-classes">storage class</a>: <code>volumes: [{ class: … }]</code></td><td><code>linode-block</code>, a JuiceFS class</td></tr>
+        <tr><td>Volumes</td><td>A <a href="#/providers/storage-classes">storage class</a>, through a VolumeClaim: <code>kind: VolumeClaim, spec: { class: … }</code></td><td><code>linode-block</code>, a JuiceFS class</td></tr>
         <tr><td>Load balancers</td><td><code>type: LoadBalancer</code> with <code>loadBalancer: { provider: … }</code></td><td>A Linode NodeBalancer</td></tr>
         <tr><td>Addresses</td><td>An IP of <code>type: Provider</code></td><td>A reserved IPv4 on Linode</td></tr>
         <tr><td>DNS</td><td><code>dns: { provider: … }</code> on an IngressClass</td><td>Records in Linode DNS</td></tr>
@@ -88,7 +88,7 @@ export const providersWhat: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>Each <code>kvo apply</code> wrote one Provider object. Every worker read it, fetched the provider's program
-      and started it. From then on a silo that names <code>class: linode-block</code> or <code>provider: linode</code>
+      and started it. From then on a VolumeClaim on <code>class: linode-block</code>, or a silo naming <code>provider: linode</code>,
       is served by it, and nobody types a cloud command.</p></div>
 
       <p>How a Provider is built and run: <a href="#/providers/interfaces">interfaces, drivers and providers</a>.</p>`
