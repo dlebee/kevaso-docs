@@ -121,7 +121,10 @@ export const backup: Lesson = {
       <p>Replace it, and save the new key it prints:</p>
       <pre>bin/kvoadm kms rotate hv1 <span class="hl">--new-recovery-key</span></pre>
       <p>Then take a new backup, delete the backups taken before (the leaked key opens them), and change the secrets that
-      matter.</p></div>
+      matter.</p>
+      <p>Rotating works on a cluster with one system node only. With more, each keeps its own copy of the master key, and
+      the rotate is refused before any key is made: <code>the master key can't be rotated on a cluster with 3 system nodes
+      yet: each keeps its own copy</code>. A db-only system node counts.</p></div>
 
       <p>A backup you never restored is a hope. Next: <a href="#/admin/restore">restore one onto a fresh machine</a>.</p>`
     return runLab(root, 'lab-backup', beats)

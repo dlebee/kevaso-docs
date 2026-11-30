@@ -156,7 +156,7 @@ export const clusterFolder: Lesson = {
       <p><code>2 clusters in /Users/you/.kevaso/clusters (home, lab): pick one with --cluster NAME or KVOADM_CLUSTER</code>:
       you have several folders, so name one.</p>
       <p>The recovery key for secrets can't be rebuilt: no machine keeps it. If it is lost too, make a new one with
-      <code>kvoadm kms rotate</code> while the cluster is healthy.</p>
+      <code>kvoadm kms rotate</code> while the cluster is healthy and has one system node.</p>
       <p><code>init --from</code> refuses a folder that is already there: move it away first, or rebuild elsewhere with
       <code>--cluster-dir PATH</code>.</p></div>
 

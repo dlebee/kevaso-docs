@@ -58,7 +58,7 @@ const system: Row[] = [
     'kvoadm upgrade --kevasod PATH [--kevasod PATH…] [--batch N] [--version V] [--dry-run]',
     `Roll a new ${c('kevasod')} over the cluster: system nodes first, then workers. One ${c('--kevasod')} per operating system and CPU in the cluster. A host with none refuses the roll before any change. A binary that reports no version, or another one than ${c('--version')}, is refused. <a href="#/admin/upgrade">Upgrade</a>`,
   ],
-  ['kvoadm kms rotate HOST|[USER@]ADDRESS [--new-recovery-key]', `A new master key for secrets. ${c('--new-recovery-key')}: also replace the recovery key, because it leaked`],
+  ['kvoadm kms rotate HOST|[USER@]ADDRESS [--new-recovery-key]', `A new master key for secrets. ${c('--new-recovery-key')}: also replace the recovery key, because it leaked. Refused on a cluster with more than one system node, db-only ones included`],
   ['kvoadm kvo [--cluster NAME] ARGS…', `Any ${c('kvo')} command, as the cluster's admin (the certificate in the cluster folder). ${c('kvo')}'s own context is a plain user`],
 ]
 

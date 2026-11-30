@@ -141,6 +141,17 @@ make provider BASE_URL=https://downloads.example.com/linode</pre>
       <p><code>spec.devicePrefixes</code> says where its volumes' devices appear. kevasod refuses any device the
       driver names outside them. Leave it as <code>provider.yaml</code> has it.</p></div>
 
+      <div class="callout warn"><strong class="t">Don't delete the Provider while it's in use</strong>
+      <p><code>kvo delete provider linode</code> is refused only while a StorageClass names it. Deleting it while
+      NodeBalancers, reserved IPs or DNS records are in use deletes nothing at Linode, and the objects using them get stuck:</p>
+      <ul>
+        <li>A load balancer says <code>no provider named linode makes balancers</code>, and deleting its silo or Service
+        waits with <code>removing balancer … needs the provider named linode</code>.</li>
+        <li>Deleting an <code>IP</code> waits with <code>releasing ADDR needs the provider named linode</code>.</li>
+        <li>An Ingress's DNS says <code>no provider serves DNS provider linode</code>, and its records stay.</li>
+      </ul>
+      <p>Applying the Provider again, with the same name, unsticks all of it: the waiting deletes then go through.</p></div>
+
       <p>Next: <a href="#/providers/linode-volumes">volumes</a>.</p>`
     return runLab(root, 'lab-linode-install', beats)
   },

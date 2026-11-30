@@ -186,7 +186,8 @@ export const providersInterfaces: Lesson = {
       apply only a Provider whose sha256s you made or checked. Its <code>needs</code> are what you give the program on
       every worker: read them before you apply.</p></div>
 
-      <p>Deleting a Provider removes its units from the hosts. It is refused while a StorageClass names it. Next:
+      <p>Deleting a Provider removes its units from the hosts. It is refused while a StorageClass names it, and only
+      then. Next:
       <a href="#/providers/storage-classes">storage classes</a>.</p>`
     return runLab(root, 'lab-provider', beats)
   },

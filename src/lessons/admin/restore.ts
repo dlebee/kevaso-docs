@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="The old control-plane machine is gone. kvoadm restores the backup onto a new machine with the recovery key and points worker hv2 at it; hv3, which joined after the backup, is pointed at it by hand. Their silos keep running the whole time.">
+const svg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="The old control-plane machine is gone. kvoadm restores the backup onto a new machine with the recovery key and points worker hv2 at it; hv3, which joined after the backup, is installed again as a worker by hand. Their silos keep running the whole time.">
   <g class="box" id="pc"><rect x="14" y="20" width="200" height="100" rx="14"/></g>
   <text x="30" y="44" class="sub">your computer</text>
   <text x="30" y="68" class="label">system install --restore</text>
@@ -88,12 +88,12 @@ const beats: Beat[] = [
     hold: 2600,
   },
   {
-    say: 'The backup never knew hv3. You point it at the new control plane yourself.',
-    cmd: 'bin/kvoadm host reconnect root@198.51.100.23 --server https://198.51.100.7:6443',
+    say: "The backup has no record of hv3, so hv3 can't report, and nothing contacts it. Install it again as a worker: that gives it a record and a new join token.",
+    cmd: 'bin/kvoadm worker install --host hv3=root@198.51.100.23 --kevasod bin/kevasod-linux-amd64',
     admin: true,
     draw: (s) => {
       cls(s, '#n3', 'on', 'hide')
-      text(s, '#r3', 'reports to 198.51.100.7:6443')
+      text(s, '#r3', 'installed again')
     },
     hold: 2200,
   },
@@ -159,6 +159,9 @@ export const restore: Lesson = {
         <tr><td><span class="chip warn">unsettled</span></td><td>A host has not reported yet</td><td>Wait. If that host is off or wiped, say so: <code>bin/kvoadm host confirm-off hv3</code></td></tr>
         <tr><td><span class="chip bad">frozen</span></td><td>Two or more copies, or a move since the backup</td><td>Pick the host that keeps it: <code>bin/kvoadm restore settle web -n shop --to hv2</code></td></tr>
       </table></div>
+      <p>A host you named with <code>--host-added</code> can't report on its own: the restored store has no record of it.
+      Until you install it again with <code>kvoadm worker install</code>, or confirm it off, every silo the backup knew stays
+      unsettled. Silos made after the restore settle at once.</p>
       <p>After a settle, the other copies stay stopped, with their disks. Silos the restored state doesn't know are kept,
       never deleted.</p>
 
