@@ -69,25 +69,13 @@ const beats: Beat[] = [
     draw: (s) => on(s, '#tools'),
   },
   {
-    say: 'Install the control plane. It asks two hardening questions: answer No to both here.',
-    cmd: `bin/kvoadm system install --host local=you@127.0.0.1:60022,host-key=${FP} --kevasod bin/kevasod-linux-arm64 --api-server https://127.0.0.1:6443`,
+    say: 'Install the control plane and a worker in one go. It asks two hardening questions: answer No to both here.',
+    cmd: `bin/kvoadm system install --host local=you@127.0.0.1:60022,host-key=${FP} --kevasod bin/kevasod-linux-arm64 --api-server https://127.0.0.1:6443 --worker --loop-storage 40G`,
     admin: true,
     out: ['ok:→ cluster local created on this host (its record in /var/lib/kevaso)'],
     draw: (s) => {
       on(s, '#tools', '#ssh')
       show(s, '#cp', '#cp-t')
-    },
-    hold: 2400,
-  },
-  {
-    say: 'Let the same VM run silos. A 40 GB sparse file stands in for a real disk.',
-    cmd: 'bin/kvoadm host enable-worker local --runtime cloud-hypervisor --loop-storage 40G',
-    admin: true,
-    out: [
-      '→ kevasod restarted with the worker (cloud-hypervisor), and its fence (kevaso-fence.service). Its runtimes install now: kvoadm kvo watch hosts',
-      '→ the same, with no question: kvoadm host enable-worker local --runtime cloud-hypervisor --loop-storage 40G',
-    ],
-    draw: (s) => {
       cls(s, '#wk', 'warn', 'ghost')
       cls(s, '#wk-t, #wk-s', '', 'hide')
     },
@@ -189,7 +177,8 @@ export const local: Lesson = {
         <tr><td><code>--mount-none</code></td><td>Don't share your home folder with the VM: Kevaso treats it as its own machine</td></tr>
         <tr><td><code>127.0.0.1:60022</code></td><td>The VM's SSH, as Lima forwards it to your Mac</td></tr>
         <tr><td><code>--api-server https://127.0.0.1:6443</code></td><td>Lima forwards the VM's API port to your Mac, so that is where <code>kvo</code> reaches it</td></tr>
-        <tr><td><code>--loop-storage 40G</code></td><td>Silo disks live in a volume group named <code>kevaso</code>. In a VM, a sparse file stands in for it</td></tr>
+        <tr><td><code>--worker</code></td><td>The same machine runs silos too</td></tr>
+        <tr><td><code>--loop-storage 40G</code></td><td>A 40 GB sparse file in the VM holds the microVM silos' disks. Without a place for them, <code>cloud-hypervisor</code> stays <code>Failed</code></td></tr>
       </table></div>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
@@ -201,6 +190,9 @@ export const local: Lesson = {
       your password manager even for this practice VM, so it is a habit.</p></div>
 
       <h2 id="clean"><span class="step">3</span>Clean up</h2>
+      <p>Delete the silo first, one name at a time:</p>
+      <pre>bin/kvo delete silo hello -n demo</pre>
+      <p>Then the VM, and its folder:</p>
       <pre>limactl delete --force kevaso-local</pre>
       <pre>rm -rf ~/.kevaso/clusters/local</pre>
       <p>Only this cluster's folder: other clusters' folders live in <code>~/.kevaso</code> too.</p>

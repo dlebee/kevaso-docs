@@ -138,8 +138,10 @@ export const clusterFolder: Lesson = {
       <h2 id="lost"><span class="step">4</span>When the folder is lost</h2>
       <p>A lost laptop, a deleted folder: rebuild it from the machines, over SSH as root.</p>
       <pre>bin/kvoadm init --from root@203.0.113.10 --ssh-key ~/.ssh/kevaso_ed25519</pre>
-      <p>It prints what it will write and what it replaces, and asks you to type <code>yes</code> (<code>--yes</code> in a
-      script). Then:</p>
+      <p>The folder is gone, so nothing knows the machine's host key yet: it shows the key and asks you to trust it.
+      Check it against the fingerprint you noted when you <a href="#/admin/prepare">prepared the machine</a>, and type
+      <code>yes</code>. <code>--yes</code> doesn't answer this question. Then it prints what it will write and what it
+      replaces, and asks again (<code>--yes</code> answers that one). Then:</p>
       <ul>
         <li>The hosts, the CA and the admins come back from the cluster.</li>
         <li>You get a new admin certificate. Every older certificate of your name is refused: the lost folder's, and your
