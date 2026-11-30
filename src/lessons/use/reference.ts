@@ -153,7 +153,7 @@ const kinds = [
   'namespaces (ns)', 'hosts', 'silos', 'silosets (ss)', 'services (svc)', 'vmimages (vmi)', 'secrets', 'grants',
   'openshellpolicies', 'ips', 'ipsets', 'ingresses (ing)', 'ingressclasses', 'certificates (cert)', 'issuers', 'roles',
   'rolebindings', 'clusterroles', 'clusterrolebindings', 'serviceaccounts (sa)', 'approvals', 'panes',
-  'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'providers', 'storageclasses (sc)',
+  'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'providers', 'hostdaemons (hd)', 'storageclasses (sc)',
   'volumeclaims (vc)', 'volumes (vol)',
 ]
 

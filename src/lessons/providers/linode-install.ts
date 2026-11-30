@@ -115,8 +115,8 @@ make provider BASE_URL=https://downloads.example.com/linode</pre>
   devicePrefixes: [/dev/disk/by-id/scsi-0Linode_Volume_]
   config:
     <span class="hl">region: ca-central</span>                 <span class="cm"># picks the BGP route servers</span>
-  nodeSide: { sources: [ … ] }
-  controllerSide: { placement: { on: workers }, sources: [ … ] }</pre>
+  nodeSide: { <span class="hl">runtime: process</span>, sources: [ … ] }
+  controllerSide: { placement: { on: workers }, <span class="hl">runtime: process</span>, sources: [ … ] }</pre>
 
       <h2 id="install"><span class="step">3</span>Apply it and look at a host</h2>
       ${labHTML('lab-linode-install', 'A token, a Provider, a recognised worker', svg, beats)}

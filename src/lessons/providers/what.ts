@@ -50,7 +50,11 @@ const beats: Beat[] = [
   {
     say: 'Both are objects in the cluster, listed like any other.',
     cmd: 'kvo get providers',
-    out: ['NAME      AGE', 'juicefs   1m', 'linode    2m'],
+    out: [
+      'NAME      VERSION   NODES   CONTROLLERS   ACTIVE   AGE',
+      'juicefs   0.2.0     2/2     1/1           hv1      1m',
+      'linode    0.1.0     2/2     1/1           hv2      2m',
+    ],
     hold: 2800,
   },
 ]

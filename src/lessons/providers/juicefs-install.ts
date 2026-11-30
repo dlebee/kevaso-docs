@@ -61,7 +61,7 @@ const beats: Beat[] = [
       on(s, '#c1', '#b1', '#d1')
       text(s, '#h1a', 'controller side')
       text(s, '#h1b', 'node side')
-      text(s, '#h1p', 'Registered')
+      text(s, '#h1p', 'Running')
     },
     hold: 2400,
   },
@@ -73,7 +73,7 @@ const beats: Beat[] = [
       cls(s, '#h2', 'on', 'warn')
       on(s, '#c2', '#b2', '#d2')
       text(s, '#h2a', 'node side')
-      text(s, '#h2p', 'Registered')
+      text(s, '#h2p', 'Running')
     },
     hold: 3200,
   },
@@ -144,6 +144,8 @@ make provider.yaml BASE_URL=https://downloads.example.com/juicefs</pre>
         <tr><td>controller</td><td>Root, <code>CAP_SYS_ADMIN</code> only, <code>/dev/fuse</code> only, its own mount namespace, writes only <code>/var/lib/kevaso-provider-juicefs</code></td></tr>
         <tr><td>node</td><td>Root, <code>CAP_SYS_ADMIN</code> only, <code>/dev/fuse</code> only, and <code>hostMounts</code>: its mounts are the host's, so kevasod, the container runtimes and virtiofsd see them</td></tr>
       </table></div>
+      <p>Both sides run as <code>runtime: process</code>: a hardened systemd unit on the host.
+      <code>kvo get hostdaemons</code> shows each side on each worker, and its state.</p>
       <p>Its <code>config</code> is optional: <code>stateDir</code>, <code>volumesDir</code> and
       <code>juicefsBinary</code>.</p>
 

@@ -50,10 +50,10 @@ const beats: Beat[] = [
     hold: 2200,
   },
   {
-    say: "It runs as its own hardened unit, next to the built-in drivers. Each host says how it went in the Provider's status.",
+    say: "It runs as its own hardened unit, next to the built-in drivers. Each side on each host has a HostDaemon that says how it went.",
     draw: (s) => {
       show(s, '#prov', 'on')
-      text(s, '#prov-s', 'Registered')
+      text(s, '#prov-s', 'Running')
     },
     hold: 2200,
   },
