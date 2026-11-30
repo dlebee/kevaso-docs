@@ -197,7 +197,10 @@ export const controlPlaneLoss: Lesson = {
       <p>Add <code>--recreate</code> for a silo with <code>onHostLoss: Recreate</code>: it starts a fresh copy from its image.
       Say it only when it is true. If the old copy still runs, you now have two.</p>
       <p>This works for a <code>Stop</code> silo too, once its fence has stopped it. When the old worker comes back, it
-      removes its copy.</p>
+      keeps its stopped copy until it can prove the move: the control plane it trusts says the silo was moved from it,
+      and the new host runs it. Then it deletes the copy and its own disk. Its volumes, on a class that travels, stay. If it can't
+      prove the move, the copy stays, and <code>bin/kvoadm kvo host kept hv1</code> lists it.
+      <code>bin/kvoadm kvo host kept hv1 --remove payments/api</code> deletes it.</p>
 
       <h2 id="held"><span class="step">4</span>A control plane older than the worker saw</h2>
       <p>The store numbers every change. If a control plane answers with a lower number than a worker already saw, the

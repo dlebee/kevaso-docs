@@ -101,10 +101,6 @@ const workers: Row[] = [
     `Set aside a worker's record of its control plane and restart ${c('kevasod')}, so it trusts the control plane it reaches next. For an unreadable record, or a hold on an older control plane. <a href="#/admin/control-plane-loss">When the control plane is lost</a>`,
   ],
   [
-    'kvoadm host kept HOST|[USER@]ADDRESS [--data DIR] [--remove NAMESPACE/NAME/UID [--yes]]',
-    `Silo copies this worker still has though the control plane doesn't know them. ${c('--remove')} deletes that copy, its disk and its volumes, after you type ${c('NAMESPACE/NAME')} (${c('--yes')}: don't ask)`,
-  ],
-  [
     'kvoadm host addresses HOST add NAME ADDRESS --external|--internal | remove NAME | list',
     `A host's extra addresses, IPv4 or IPv6. An IP of type ${c('Host')} reserves one, and removing a reserved one is refused. <a href="#/admin/addresses">Addresses</a>`,
   ],

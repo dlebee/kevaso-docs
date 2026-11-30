@@ -84,6 +84,8 @@ const hosts: Row[] = [
   ['kvo host list', '<code>NAME</code>, <code>INTERNAL IP</code>, <code>EXTERNAL IP</code>, <code>REGION</code>, <code>ZONE</code>, <code>LABELS</code> (people\'s labels only), <code>ROLE</code>, <code>STATUS</code>'],
   ['kvo host drain NAME', 'Cordon it, so no new silo lands on it, and move off every silo with <code>onHostLoss: Recreate</code>. The others stay'],
   ['kvo host uncordon NAME', 'Make it schedulable again'],
+  ['kvo host kept HOST', 'What the host keeps that no silo placed there owns: a copy the control plane doesn\'t know, or one moved away whose move it can\'t prove yet. <code>NAME</code>, <code>UID</code>, <code>RUNTIME</code>, <code>REMOVAL</code>, <code>WHY</code>. A cluster-admin\'s'],
+  ['kvo host kept HOST --remove NAMESPACE/NAME[/UID]', 'Delete that copy, and its disk and volumes on that host. A volume on a class that travels stays. Waits until the host has done it. A cluster-admin\'s'],
   ['kvo describe host NAME', 'Everything about one host, its <code>Labels</code> on one line'],
 ]
 
