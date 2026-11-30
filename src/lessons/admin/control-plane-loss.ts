@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const cutSvg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="Worker hv1 loses the control plane. The silo api keeps running. The silo signer, which asked for Stop, is killed by the fence after two minutes, and starts on hv2 only once hv1 has reported the stop.">
+const cutSvg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="Worker hv1 loses the control plane. The silo api keeps running. The silo signer, which asked for Stop, is killed by the fence after two minutes, and starts on hv1 again when contact returns. Nothing is started on hv2.">
   <g class="box" id="cp"><rect x="14" y="20" width="180" height="70" rx="14"/></g>
   <text x="104" y="50" text-anchor="middle" class="label">control plane</text>
   <text x="104" y="70" text-anchor="middle" class="tiny hide" id="cp-s">marks hv1 Unknown</text>
@@ -65,14 +65,14 @@ const cutBeats: Beat[] = [
     hold: 2600,
   },
   {
-    say: 'Contact returns, and hv1 reports that the fence stopped its copy. Only then does signer start elsewhere.',
+    say: 'Contact returns, and signer starts again on hv1. Nothing was started on hv2: only a person can move it while hv1 is cut off.',
     draw: (s) => {
       on(s, '#link')
       cls(s, '#hv1, #fence', '', 'warn')
       cls(s, '#cp-s', 'hide')
-      cls(s, '#sg', 'ghost', 'bad')
-      cls(s, '#sg2', 'on', 'ghost')
-      cls(s, '#sg2-t, #sg2-p', '', 'hide')
+      cls(s, '#sg', '', 'bad')
+      text(s, '#sg-p', 'Running')
+      cls(s, '#sg-p', 'phase', 'tiny')
     },
     hold: 3200,
   },
@@ -178,12 +178,12 @@ export const controlPlaneLoss: Lesson = {
       <code>kvoadm</code> installs it. It kills a <code>Stop</code> silo when the last contact is older than that silo's
       <code>after</code>, even when <code>kevasod</code> itself is not running. On a host with no <code>Stop</code> silo it
       does nothing.</p>
-      <p>A <code>Stop</code> silo starts elsewhere without a person only when its host reported the stop, and its
-      <code>onHostLoss</code> is <code>Recreate</code>, or <code>Move</code> on storage that can move. Silence, however long,
-      is never enough.</p>
+      <p>The control plane never starts a <code>Stop</code> silo elsewhere by itself. When its worker is back, the silo
+      starts there again. If a person moved it meanwhile (step 3 below), the worker removes its copy
+      instead.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p><code>api</code> ran through the whole cut. <code>signer</code> was down from the kill until its host reported it,
+      <p><code>api</code> ran through the whole cut. <code>signer</code> was down from the kill until hv1 was back,
       so it never ran twice. That is the trade: <code>Stop</code> buys one copy at most, and pays with downtime.</p></div>
 
       <div class="callout warn"><strong class="t">Don't use Stop with one control plane</strong>
@@ -196,6 +196,8 @@ export const controlPlaneLoss: Lesson = {
       <pre>bin/kvoadm kvo move silo api -n payments --to hv2 <span class="hl">--confirm-fenced</span></pre>
       <p>Add <code>--recreate</code> for a silo with <code>onHostLoss: Recreate</code>: it starts a fresh copy from its image.
       Say it only when it is true. If the old copy still runs, you now have two.</p>
+      <p>This works for a <code>Stop</code> silo too, once its fence has stopped it. When the old worker comes back, it
+      removes its copy.</p>
 
       <h2 id="held"><span class="step">4</span>A control plane older than the worker saw</h2>
       <p>The store numbers every change. If a control plane answers with a lower number than a worker already saw, the
