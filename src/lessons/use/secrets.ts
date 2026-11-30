@@ -113,6 +113,9 @@ export const secrets: Lesson = {
       </table></div>
       <p><code>--from-literal KEY=VALUE</code> puts the value on the command line, so it is refused unless you add
       <code>--i-know</code>. <code>kvo describe secret</code> lists the keys' names, never their values.</p>
+      <p>A private registry's password is a secret of its own type, <code>--type registry</code>. A silo pulls with it
+      through <code>container.pull.secrets</code> or its service account: see
+      <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
       <h2 id="grant"><span class="step">2</span>Give it to a silo: a Grant</h2>
       <p>Each entry of a grant names a secret, a key, and a way to <strong>deliver</strong> it. The silo lists the grant

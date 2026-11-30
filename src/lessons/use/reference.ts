@@ -33,22 +33,20 @@ const objects: Row[] = [
 
 const silos: Row[] = [
   ['kvo get silos [-o wide]', '<code>NAME</code>, <code>RUNTIME</code>, <code>PHASE</code>, <code>READY</code>, <code>HOST</code>, <code>AGE</code>. <code>-o wide</code> adds <code>SILO IP</code>, <code>SILO IPV6</code>, <code>MOVABLE</code> (where each silo could go) and <code>ON-CP-LOSS</code>. A silo on a silent host has phase <code>Unknown</code>'],
-  ['kvo describe silo NAME', 'Its state, probes, what it starts from, what it does when its host loses the control plane, its <code>Silo IPv6</code> and <code>Egress IPv6</code>, its conditions, each port with its addresses and lease, then what it uses now (<code>Usage</code>)'],
+  ['kvo describe silo NAME', 'Its state, probes, what it starts from, its <code>Service account</code> and, for a <code>docker</code> or <code>podman</code> silo, the <code>Pull secret</code> its image is pulled with, what it does when its host loses the control plane, its <code>Silo IPv6</code> and <code>Egress IPv6</code>, its conditions, each port with its addresses and lease, then what it uses now (<code>Usage</code>)'],
   ['kvo exec silo NAME -- CMD [ARGS…]', 'Run a command inside. Exits with its code. Stdin passes through'],
   ['kvo exec -it silo NAME -- CMD [ARGS…]', 'The same on a terminal (<code>-t</code>; <code>-i</code> is accepted and changes nothing)'],
   ['kvo ssh silo NAME', 'A login shell on a terminal (<code>bash -l</code> or <code>sh -l</code>). It is the same channel as <code>exec</code>, with no SSH involved'],
   ['kvo cp SRC DST [--max-size SIZE]', 'Copy a file or folder in or out. One side is <code>silo/NAME:/ABSOLUTE/PATH</code>. Default limit <code>1GiB</code>'],
   ['kvo ui silo NAME [--no-browser]', 'A web page on <code>127.0.0.1</code> with the silo\'s terminal and files. Ctrl-C stops it'],
   ['kvo reset silo NAME', 'Back onto its image: stopped, a fresh disk or container, volumes kept. A set\'s instance goes onto the set\'s current image'],
-  ['kvo protect silo NAME [--off]', 'A set\'s scale-in never removes it'],
+  ['kvo protect silo NAME [--off]', 'Sets <code>spec.protected</code>: a set\'s scale-in never removes it. <code>--off</code> clears it'],
   ['kvo move silo NAME --to HOST [--recreate] [--confirm-fenced [--insist]] [-n NS]', 'Move it, with its data when its storage allows. A plain move needs <code>create</code> on <code>silos/move</code>. A container\'s own files are never kept: a plain move is refused, and a fresh copy needs <code>onHostLoss: Recreate</code> and <code>--recreate</code>. <code>--confirm-fenced</code>: its host is lost and you know the old copy is off. Without it a move from a lost host is refused. It is also refused while that host claimed a start of this silo less than 30 seconds ago; <code>--insist</code>, with <code>--confirm-fenced</code>, overrides that. Both flags need <code>create</code> on <code>hosts/confirm-off</code>, which only <code>cluster-admin</code> has by default'],
   ['kvo top silos [NAME] [-n NS | -A] [-o json|yaml] [--watch]', 'What they use now: <code>CPU</code> (cores over the last 15 s, of <code>resources.cpu</code>), <code>MEMORY</code> (of its limit, <code>near</code> above 80%), <code>OOM</code> kills'],
   ['kvo top hosts [NAME] [-o json|yaml] [--watch]', 'Each host: the machine\'s CPU and memory, its silos\' requests and use, its allocatable. Cluster admin'],
   ['kvo open silo NAME --port PORT [--port PORT]… [--for D] [--no-wait]', 'Open leased ports for a while. Each port is its own lease, on its own terms. If a lease needs a yes, it waits for it (<code>--no-wait</code>: don\'t). A refused port doesn\'t stop the others, and the command exits non-zero'],
   ['kvo close silo NAME --port PORT [--port PORT]…', 'Close them early'],
   ['kvo get leases [-n NS | -A]', 'The leased ports and their state: <code>SILO</code>, <code>PORT</code>, <code>PHASE</code>, <code>WHEN</code>, <code>BY</code>'],
-  ['kvo restore status', 'After a restore from backup: what the restored cluster still waits on'],
-  ['kvo restore settle SILO --to HOST [-n NS]', 'After a restore: say which host a silo is settled on. Cluster admin'],
 ]
 
 const sets: Row[] = [
@@ -67,7 +65,7 @@ const secretRows: Row[] = [
   ['kvo create secret NAME --from-file KEY=F [--from-file KEY=F]…', 'Store keys, one per flag, each named. <code>KEY=-</code> reads one from stdin. A <code>--from-file</code> without a key is refused. <code>--from-literal KEY=VALUE</code> is refused unless you add <code>--i-know</code>: the value is on the command line'],
   ['kvo create secret NAME --generate KEY [--type ed25519|ecdsa-p256]', 'Let Kevaso make the key <code>KEY</code>. A signing key\'s is <code>private-key</code>'],
   ['… --allow MODES, --write-only, -l KEY=VALUE', 'Restrict delivery (<code>broker</code>, <code>inject</code>, <code>file</code>, <code>env</code>, comma-separated), make write-only, label'],
-  ['kvo create secret NAME --type registry --server HOST --username U --from-file password=- [--default-pull]', 'A private registry\'s credential: write-only, the password (its key <code>password</code>) on stdin. On this command <code>--server</code> is the registry (<code>--registry</code> says the same). <code>--default-pull</code>: the one used for that registry when a silo names none'],
+  ['kvo create secret NAME --type registry --server HOST --username U --from-file password=-', 'A private registry\'s credential: write-only, the password (its key <code>password</code>) on stdin. On this command <code>--server</code> is the registry (<code>--registry</code> says the same). A silo pulls with it through <code>container.pull.secrets</code> or its service account\'s <code>imagePullSecrets</code>'],
   ['kvo secret set NAME --from-file KEY=F…', 'Change these keys, keep the others. Every silo using the secret follows. <code>KEY=-</code> reads one from stdin'],
   ['kvo secret set NAME --remove-key KEY…', 'Remove keys, alone or with <code>--from-file KEY=F</code> in the same write'],
   ['kvo get secret NAME --reveal --key KEY', 'Print one key\'s bytes. Needs <code>read-value</code>; never for write-only. <code>--key "*"</code> prints every key as <code>KEY: VALUE</code>. <code>--reveal</code> without <code>--key</code> is refused'],
@@ -76,11 +74,24 @@ const secretRows: Row[] = [
   ['kvo deny NAME [--reason R]', 'Say no'],
 ]
 
-const clusterSecrets: Row[] = [
-  ['kvo create clustersecret NAME [--description TEXT] --from-file KEY=F…', 'A secret with no namespace, for a plugin. Named keys, from files or stdin (<code>KEY=-</code>). <code>--from-literal</code> is refused'],
-  ['kvo set clustersecret NAME --from-file KEY=F… | --remove-key KEY…', 'Change some keys, or remove keys. Each host that has it writes the new copy and restarts the plugin'],
-  ['kvo get clustersecret [NAME] [--reveal --key KEY|"*"]', 'The name and description. <code>--reveal --key</code> prints one key, or every key with <code>"*"</code>. A value is readable by a cluster admin, or by <code>get</code> on <code>clustersecrets/value</code> in a ClusterRole whose <code>resourceNames</code> lists that name'],
-  ['kvo delete clustersecret NAME', 'Delete it'],
+const labels: Row[] = [
+  ['kvo label KIND NAME KEY=VALUE … [KEY- …] [-n NS]', 'Set labels on any object. <code>KEY-</code> removes one. Prints <code>KIND/NAME labelled …</code>. A <code>kevaso.com/</code> key is Kevaso\'s own and is refused. If the object changed while it was read, nothing is written: run it again'],
+  ['kvo label host NAME KEY=VALUE … [KEY- …]', 'A host\'s labels, for <code>placement.hostSelector</code>. Silos already on it stay; a waiting silo that matches now is placed. Cluster admin'],
+]
+
+const hosts: Row[] = [
+  ['kvo get hosts', 'Every host, as objects'],
+  ['kvo host list', '<code>NAME</code>, <code>INTERNAL IP</code>, <code>EXTERNAL IP</code>, <code>REGION</code>, <code>ZONE</code>, <code>LABELS</code> (people\'s labels only), <code>ROLE</code>, <code>STATUS</code>'],
+  ['kvo host drain NAME', 'Cordon it, so no new silo lands on it, and move off every silo with <code>onHostLoss: Recreate</code>. The others stay'],
+  ['kvo host uncordon NAME', 'Make it schedulable again'],
+  ['kvo describe host NAME', 'Everything about one host, its <code>Labels</code> on one line'],
+]
+
+const ingress: Row[] = [
+  ['kvo ingress install [--class NAME] [--driver nginx|caddy|kong]', 'An IngressClass and the silo that runs its proxy, in <code>kevaso-system</code>. Default class <code>public</code>, driver <code>nginx</code>'],
+  ['… [--public] [--host-port internal|external | --provider PROVIDER]', 'Reachable from the internet; its ports on its worker\'s address (default <code>external</code>), or behind a provider\'s balancer'],
+  ['… [--host NAME=NAMESPACE[,NAMESPACE]]… [--image REF] [--runtime NAME] [--option K=V]…', 'Host names it serves, per namespace; the proxy\'s image (default the driver\'s) and runtime (default <code>docker</code>); the driver\'s own options'],
+  ['kvo ingress assign CLASS --host NAME=NAMESPACE[,NAMESPACE]…', 'Let those namespaces publish that host name (or a suffix <code>*.example.com</code>) on the class'],
 ]
 
 const ips: Row[] = [
@@ -118,7 +129,9 @@ const access: Row[] = [
   ['kvo auth whoami', 'Who you are to the cluster'],
   ['kvo auth can-i VERB RESOURCE[/NAME] [-n NS]', 'Exits 0 for yes, 1 for no. <code>ssh</code>, <code>files</code>, <code>open</code>, <code>close</code> and <code>move</code> are silo subresources: <code>silos/ssh</code> is the terminal'],
   ['kvo create token SA [--duration 1h]', 'A service-account token, for CI (<code>$KVO_TOKEN</code>). Default one hour, at most 2160h (90 days). A namespace editor can\'t mint one'],
-  ['kvo invite NAME [--group G]… [-n NS --role role/NAME|clusterrole/NAME | --cluster-role NAME] [--ttl D]', 'Bring a person in: prints the <code>kvo login SERVER --ca sha256:…</code> line and a one-time code to send them. Cluster admin. <code>-n NS --role role/NAME</code>: the Role <code>NAME</code> in <code>NS</code>. <code>-n NS --role clusterrole/NAME</code>: the ClusterRole <code>NAME</code>, in <code>NS</code> only. <code>--cluster-role NAME</code>: the ClusterRole in every namespace. No role flag: no role. <code>--ttl</code> defaults to <code>15m</code>, at most <code>168h</code>'],
+  ['kvo users invite NAME [--group G]… [-n NS --role role/NAME|clusterrole/NAME | --cluster-role NAME] [--ttl D]', 'Bring a person in: prints the <code>kvo login SERVER --ca sha256:…</code> line and a one-time code to send them. Cluster admin. <code>-n NS --role role/NAME</code>: the Role <code>NAME</code> in <code>NS</code>. <code>-n NS --role clusterrole/NAME</code>: the ClusterRole <code>NAME</code>, in <code>NS</code> only. <code>--cluster-role NAME</code>: the ClusterRole in every namespace. No role flag: no role. <code>--ttl</code> defaults to <code>15m</code>, at most <code>168h</code>'],
+  ['kvo users list', '<code>NAME</code>, <code>GROUPS</code>, <code>STATUS</code>, <code>CREATED</code>. Needs <code>list</code> on users'],
+  ['kvo users disable NAME', 'Disable a person: their sessions end. Needs <code>update</code> on users'],
 ]
 
 const env: Row[] = [
@@ -132,8 +145,8 @@ const env: Row[] = [
 const kinds = [
   'namespaces (ns)', 'hosts', 'silos', 'silosets (ss)', 'services (svc)', 'vmimages (vmi)', 'secrets', 'grants',
   'openshellpolicies', 'ips', 'ipsets', 'ingresses (ing)', 'ingressclasses', 'certificates (cert)', 'issuers', 'roles',
-  'rolebindings', 'clusterroles', 'clusterrolebindings', 'clustersecrets', 'serviceaccounts (sa)', 'approvals', 'panes',
-  'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'plugins',
+  'rolebindings', 'clusterroles', 'clusterrolebindings', 'serviceaccounts (sa)', 'approvals', 'panes',
+  'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'providers', 'storageclasses (sc)',
 ]
 
 export const reference: Lesson = {
@@ -173,8 +186,19 @@ export const reference: Lesson = {
       ${table(secretRows)}
       <p>See <a href="#/use/secrets">Secrets and grants</a> and <a href="#/use/secrets-approvals">Approvals</a>.</p>
 
-      <h2 id="clustersecrets">Cluster secrets <span class="chip warn">Cluster admin</span></h2>
-      ${table(clusterSecrets)}
+      <p>Registry secrets and service accounts: <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
+
+      <h2 id="labels">Labels</h2>
+      ${table(labels)}
+      <p>See <a href="#/use/placement">Where a silo runs</a>.</p>
+
+      <h2 id="hosts">Hosts <span class="chip warn">Cluster admin</span></h2>
+      ${table(hosts)}
+      <p>The rest of a host's commands act on the machine itself and are <code>kvoadm host</code>.</p>
+
+      <h2 id="ingress">Ingress classes <span class="chip warn">Cluster admin</span></h2>
+      ${table(ingress)}
+      <p>See <a href="#/use/ingress">Ingress</a>.</p>
 
       <h2 id="ips">IPs and IP sets</h2>
       ${table(ips)}
@@ -183,7 +207,7 @@ export const reference: Lesson = {
       <h2 id="images">Silo images</h2>
       ${table(images)}
 
-      <h2 id="plugins">Plugins for kvo</h2>
+      <h2 id="plugins">kvo plugins</h2>
       ${table(plugins)}
       <p>A plugin never takes the name of a <code>kvo</code> command. See <a href="#/use/kvo-plugins">kvo plugins</a>.</p>
 

@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An IngressClass names linode as its DNS provider. When an Ingress of that class lists a host name, the linode plugin writes an A record and an owner TXT record in Linode DNS. Deleting the Ingress removes them.">
+const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An IngressClass names linode as its DNS provider. When an Ingress of that class lists a host name, the linode provider writes an A record and an owner TXT record in Linode DNS. Deleting the Ingress removes them.">
   <g class="box" id="cls"><rect x="14" y="14" width="200" height="76" rx="12"/></g>
   <text x="28" y="36" class="sub">IngressClass</text>
   <text x="28" y="58" class="label">public</text>
@@ -14,7 +14,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An In
   <path class="wire" id="wi" d="M214 188 C 245 188 245 135 270 135"/>
   <g class="box" id="plug"><rect x="270" y="84" width="150" height="72" rx="12"/></g>
   <text x="345" y="116" text-anchor="middle" class="label">linode</text>
-  <text x="345" y="136" text-anchor="middle" class="tiny">plugin</text>
+  <text x="345" y="136" text-anchor="middle" class="tiny">provider</text>
   <path class="wire" id="wz" d="M420 120 L470 120"/>
   <g class="box" id="zone"><rect x="470" y="14" width="236" height="212" rx="12"/></g>
   <text x="484" y="38" class="sub">Linode DNS: example.com</text>
@@ -29,8 +29,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An In
 const beats: Beat[] = [
   {
     say: 'Give the IngressClass a DNS provider. Nothing is written yet: records follow Ingresses.',
-    cmd: 'bin/kvoadm kvo apply -f public.yaml',
-    admin: true,
+    cmd: 'kvo apply -f public.yaml',
     out: ['ok:ingressclass/public configured'],
     draw: (s) => {
       on(s, '#cls', '#wc', '#plug')
@@ -38,7 +37,7 @@ const beats: Beat[] = [
     },
   },
   {
-    say: 'A user adds an Ingress with a host name. The plugin writes an A record to the controller\'s address, and a TXT record beside it that says who owns it.',
+    say: 'A user adds an Ingress with a host name. The provider writes an A record to the controller\'s address, and a TXT record beside it that says who owns it.',
     cmd: 'kvo apply -f api.yaml',
     out: ['ok:ingress/api created'],
     draw: (s) => {
@@ -76,7 +75,7 @@ export const linodeDns: Lesson = {
       <h1>Host names in <span class="grad">Linode DNS</span></h1>
       <p class="lead">Name <code>linode</code> as an IngressClass's DNS provider, and every host name of its Ingresses
       gets a record in Linode DNS. The record goes when the Ingress goes.</p>
-      <p><span class="who">set up by <b>the administrator</b> · <code>kvoadm kvo</code></span>
+      <p><span class="who">set up by <b>a cluster admin</b> · <code>kvo</code></span>
       <span class="who">used by <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="before"><span class="step">1</span>Before you start</h2>
@@ -101,7 +100,7 @@ export const linodeDns: Lesson = {
       ${labHTML('lab-linode-dns', 'An Ingress, and its record', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>Kevaso asked the plugin for one record per host name, pointing at the Ingress's address. The Ingress now has
+      <p>Kevaso asked the provider's controller side for one record per host name, pointing at the Ingress's address. The Ingress now has
       a <code>DNS</code> condition with the reason <code>Published</code>, and its message names what was written:
       <code>api.example.com → 198.51.100.40 (linode)</code>.</p></div>
 

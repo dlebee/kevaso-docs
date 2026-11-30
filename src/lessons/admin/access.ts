@@ -123,30 +123,36 @@ export const access: Lesson = {
         <tr><td><code>viewer</code></td><td>Read silos, silo sets, services, ingresses and certificates. See that secrets exist, never their values</td></tr>
         <tr><td><code>editor</code></td><td>Everything <code>viewer</code> can, plus create and change those objects, <code>exec</code>, terminals, files and plain moves. Create and use secrets, never read a value back</td></tr>
         <tr><td><code>admin</code></td><td>Everything <code>editor</code> can, plus roles and bindings in the namespace, service-account tokens, <code>HostPort</code> and <code>LoadBalancer</code> services, publishing on a public ingress class, reading secret values and answering approvals</td></tr>
-        <tr><td><code>cluster-admin</code></td><td>Everything, everywhere. It is what <code>kvoadm init</code> gives you</td></tr>
+        <tr><td><code>cluster-admin</code></td><td>Everything, everywhere. It is what <code>kvoadm system install</code> gives you</td></tr>
       </table></div>
 
-      <h2 id="two-tools"><span class="step">3</span>Your own kvo, and the admin certificate</h2>
-      <p><code>kvoadm init</code> wrote your <code>kvo</code> context as a plain user: <code>editor</code> in every
-      namespace, nothing cluster-wide. The <strong>admin certificate</strong> is never in <code>kvo</code>'s file.
-      To run <code>kvo</code> as the admin, go through <code>kvoadm</code>:</p>
+      <h2 id="kvo"><span class="step">3</span>Invites from kvo</h2>
+      <p>The first person comes from <code>kvoadm</code>, with the admin certificate. After that, anyone bound to
+      <code>cluster-admin</code> runs the same commands with their own <code>kvo</code>, no SSH needed:</p>
+      <pre>kvo users invite carol -n shop --role clusterrole/viewer
+kvo users list
+kvo users disable carol</pre>
+      <p>The API allows them by role: create invites, list users, update users.</p>
+
+      <h2 id="two-tools"><span class="step">4</span>Your own kvo, and the admin certificate</h2>
+      <p><code>kvoadm system install</code> wrote your <code>kvo</code> context as a plain user: <code>editor</code> in
+      every namespace, nothing cluster-wide. The <strong>admin certificate</strong> stays in the
+      <a href="#/admin/cluster-folder">cluster folder</a>, never in <code>kvo</code>'s file. To run <code>kvo</code> as
+      the admin, go through <code>kvoadm</code>:</p>
       <pre>bin/kvoadm kvo create namespace shop</pre>
-      <p>Everything after <code>kvoadm kvo</code> is a <code>kvo</code> command, run with the admin certificate. Your
-      own <code>kvo</code> certificate lasts 30 days and <code>kvo</code> renews it by itself. If it has expired,
+      <p>Your own <code>kvo</code> certificate lasts 30 days and <code>kvo</code> renews it by itself. If it has expired,
       <code>kvo</code> stops and names the command that signs a new one over SSH:</p>
       <pre>bin/kvoadm users resign root@HOST --name USER --kvo</pre>
       <p>Without <code>--kvo</code>, the same command re-signs the admin certificate.</p>
 
-      <h2 id="folder"><span class="step">4</span>kvoadm's cluster folder</h2>
-      <p>Each cluster <code>kvoadm</code> manages is a folder, <code>~/.kevaso/clusters/CLUSTER/</code>, with two files.</p>
-      <div class="table"><table>
-        <tr><th>File</th><th>Whose</th><th>Holds</th></tr>
-        <tr><td><code>cluster.yaml</code></td><td>The team's: commit it to a repository you share</td><td>The cluster's name, API addresses and CA certificate, every host with its SSH addresses, the admins and their SSH public keys. Never a secret</td></tr>
-        <tr><td><code>local.yaml</code></td><td>This computer's: never committed</td><td>Which admin you are, the path to your SSH private key, your admin certificate, the host keys you pinned</td></tr>
-      </table></div>
-      <p>The folder's <code>.gitignore</code> keeps everything but <code>cluster.yaml</code> out of a repository.
-      Commands pick the cluster with <code>--cluster NAME</code>, else <code>$KVOADM_CLUSTER</code>, else the only
-      folder there is.</p>
+      <h2 id="revoke"><span class="step">5</span>Revoke a lost certificate</h2>
+      <p>A laptop with your certificates on it is lost. Sign new ones with <code>--revoke-older</code>: every older
+      certificate of that name, admin or <code>kvo</code>'s, is refused from then on.</p>
+      <pre>bin/kvoadm users resign hv1 --name alice <span class="hl">--revoke-older</span>
+certificate for alice written to cluster home (/Users/you/.kevaso/clusters/home)
+every older certificate of alice, admin or kvo's, is refused from now on (kvo's new one: kvoadm users resign hv1 --name alice --kvo)</pre>
+      <p>An old certificate then gets <code>401 UserCertReplaced</code>. If the whole cluster folder is lost,
+      <code>kvoadm init --from</code> rebuilds it and revokes the same way.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>One command bound bob to a role and made a code that works once. Bob signed in with his own

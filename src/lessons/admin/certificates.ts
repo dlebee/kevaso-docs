@@ -31,7 +31,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="An In
 const beats: Beat[] = [
   {
     say: 'A certificate is signed only for a name the class assigns to the namespace. So you assign it first.',
-    cmd: 'bin/kvoadm ingress assign public --host api.example.com=payments',
+    cmd: 'bin/kvoadm kvo ingress assign public --host api.example.com=payments',
     admin: true,
     out: ['ok:→ IngressClass public assigns api.example.com to payments'],
     draw: (s) => {
@@ -100,7 +100,7 @@ export const certificates: Lesson = {
 
       <h2 id="issuers"><span class="step">1</span>Issuers</h2>
       <p>An Issuer names a <strong>cert-controller</strong>: the part that turns a signing request into a certificate.
-      Two are built in.</p>
+      A cert-controller is a driver of <strong>KCI</strong>, Kevaso's certificate interface. Two ship with Kevaso.</p>
       <div class="table"><table>
         <tr><th>Cert-controller</th><th>Gets certificates from</th></tr>
         <tr><td><code>acme</code></td><td>An ACME server: Let's Encrypt, or your own. Proves each host with an HTTP-01 or DNS-01 solver</td></tr>
@@ -165,7 +165,8 @@ export const certificates: Lesson = {
       <code>kvo describe certificate</code> says so. The control plane refuses to start if a DNS provider program, or
       its folder, can be changed by another user.</p></div>
 
-      <p>That is traffic. Next, adding to Kevaso from outside: <a href="#/admin/plugins">Plugins</a>.</p>`
+      <p>That is traffic. Next, the parts of Kevaso a provider can add to:
+      <a href="#/providers/interfaces">interfaces, drivers and providers</a>.</p>`
     return runLab(root, 'lab-cert', beats)
   },
 }

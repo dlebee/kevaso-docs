@@ -110,13 +110,16 @@ export const linodeVolumes: Lesson = {
   runtime: docker
   volumes:
     - { name: data, <span class="hl">class: linode-block</span>, size: 20Gi, mountPath: /var/lib/postgresql/data }</pre>
-      <p>You never create, attach or format the volume yourself. Kevaso does it when the silo is placed.</p>
+      <p>You never create, attach or format the volume yourself. Kevaso does it when the silo is placed. The
+      <a href="#/providers/storage-classes">StorageClass</a> <code>linode-block</code> is the one applied when the
+      <a href="#/providers/linode-install">provider was installed</a>: provider <code>linode</code>, driver
+      <code>linode-block</code>, no parameters.</p>
 
       <h2 id="watch"><span class="step">2</span>Watch it follow the silo</h2>
       ${labHTML('lab-linode-volumes', 'One volume, one region, two workers', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>The plugin on the control plane asked Linode for the volume and attached it. The worker formatted it once and
+      <p>The provider's controller side asked Linode for the volume and attached it. The worker formatted it once and
       mounted it. On the move, the worker let go first, and the same volume was attached to the next Linode.</p></div>
 
       <h2 id="limits"><span class="step">3</span>What to know</h2>

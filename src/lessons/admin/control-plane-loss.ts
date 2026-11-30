@@ -120,7 +120,7 @@ const holdBeats: Beat[] = [
   },
   {
     say: 'You checked that this control plane is the newest of the cluster. The command says what it will do, and asks.',
-    cmd: 'bin/kvoadm host trust-control-plane root@baremetal-1',
+    cmd: 'bin/kvoadm host trust-control-plane baremetal-1',
     admin: true,
     out: [
       'kvoadm will keep it as /var/lib/kevaso/control-plane-watermark.json.unreadable-TIME and restart kevasod: the worker then trusts the control plane it reaches next as its own.',
@@ -211,15 +211,14 @@ export const controlPlaneLoss: Lesson = {
         <tr><td>Where you see it</td><td><code>ControlPlaneBehind</code>, status <code>True</code>, reason <code>Held</code>, in <code>bin/kvoadm kvo describe host</code></td></tr>
       </table></div>
       <p>The condition's message:</p>
-      <pre>the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm init --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host <span class="hl">(it doesn't end by itself)</span></pre>
+      <pre>the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm system install --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host <span class="hl">(it doesn't end by itself)</span></pre>
       <p>So a hold ends in two ways: a <a href="#/admin/restore">deliberate restore</a>, or
       <code>kvoadm host trust-control-plane</code>. Run it only once you know that control plane is the newest of this
       cluster, and that every silo this host runs is placed here in it.</p>
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
-        <tr><td><code>[USER@]ADDRESS</code></td><td>The worker. The user defaults to <code>root</code></td></tr>
-        <tr><td><code>--ssh-key PATH</code></td><td>The key to log in with. Without it, your key from the cluster folder</td></tr>
+        <tr><td><code>HOST</code> or <code>[USER@]ADDRESS</code></td><td>The worker: its name, or its address. The user defaults to <code>root</code>. Your key comes from the cluster folder</td></tr>
         <tr><td><code>--host-key SHA256:…</code></td><td>The machine's host key. Without it, you confirm the fingerprint</td></tr>
         <tr><td><code>--ssh-port N</code></td><td>The machine's SSH port (default 22)</td></tr>
         <tr><td><code>--data DIR</code></td><td>The worker's data directory (default <code>/var/lib/kevaso</code>)</td></tr>

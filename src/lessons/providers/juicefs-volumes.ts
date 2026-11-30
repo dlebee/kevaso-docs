@@ -80,7 +80,7 @@ export const juicefsVolumes: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Providers · JuiceFS</span>
       <h1>Volumes that <span class="grad">follow</span> a silo</h1>
-      <p class="lead">A volume on a JuiceFS class is a folder in a shared file system. Any worker that runs the node
+      <p class="lead">A volume on a JuiceFS <a href="#/providers/storage-classes">StorageClass</a> is a folder in that class's file system. Any worker that runs the node
       side can mount it, in any region, so the silo can move to any of them with its data.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
@@ -102,7 +102,8 @@ export const juicefsVolumes: Lesson = {
       ${labHTML('lab-juicefs-volumes', 'One folder, any worker', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>Nothing was attached to a host, and nothing was copied. The data stayed in the bucket. The new worker's node
+      <p>Nothing was attached to a host, and nothing was copied. The data stayed in the bucket. The volume is the folder
+      <code>volumes/SILO-UID/data</code>, and the silo's <code>status.volumes</code> shows it as the handle. The new worker's node
       side mounted the volume's folder, and the silo got only that folder. It never sees another volume's files or a
       credential.</p></div>
 
@@ -127,8 +128,8 @@ export const juicefsVolumes: Lesson = {
         <tr><th>Case</th><th>Today</th></tr>
         <tr><td>A silo that doesn't run as root</td><td>Not handled. The volume's folder is owned by root with mode <code>0711</code>, so a program running as another user can't write to it</td></tr>
         <tr><td>One volume shared by several silos</td><td>Not possible. The API has no such field</td></tr>
-        <tr><td>A volume with no <code>size</code></td><td>Refused: <code>volume … needs a size: give it one in the silo's volumes[].size (e.g. 10Gi)</code></td></tr>
-        <tr><td>Removing the plugin while volumes use it</td><td>Not refused. Running silos keep their mounts, and the silo says <code>VolumesPending</code> until the plugin is back</td></tr>
+        <tr><td>A volume with no <code>size</code></td><td>Refused at apply: <code>a volume on a plugin's storage class needs a size (e.g. 10Gi)</code></td></tr>
+        <tr><td>Deleting the class while a silo's volume is on it</td><td>Refused: <code>StorageClass juicefs is in use: the volumes of silo payments/db-1 are on it; delete those silos (or their volumes) first</code>. The Provider can't go while a class names it</td></tr>
       </table></div>
 
       <h2 id="classes"><span class="step">5</span>Which class goes where</h2>

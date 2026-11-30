@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, cls, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoadm ingress install makes a controller silo running a stock proxy and an IngressClass; the class assigns one host name to namespace payments, and a later command assigns another to namespace shop.">
+const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvo ingress install makes a controller silo running a stock proxy and an IngressClass; the class assigns one host name to namespace payments, and a later command assigns another to namespace shop.">
   <g class="box" id="net"><rect x="14" y="104" width="110" height="56" rx="12"/></g>
   <text x="69" y="137" text-anchor="middle" class="label">internet</text>
   <path class="wire" id="in" d="M124 132 L170 132"/>
@@ -28,7 +28,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
 const beats: Beat[] = [
   {
     say: 'One command makes the controller silo and its class.',
-    cmd: 'bin/kvoadm ingress install --public --host api.example.com=payments',
+    cmd: 'bin/kvoadm kvo ingress install --public --host api.example.com=payments',
     admin: true,
     out: ['ok:→ Namespace kevaso-system', 'ok:→ Silo ingress-public', 'ok:→ IngressClass public'],
     draw: (s) => {
@@ -64,7 +64,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Assign a name on the class that is already there.',
-    cmd: 'bin/kvoadm ingress assign public --host shop.example.com=shop',
+    cmd: 'bin/kvoadm kvo ingress assign public --host shop.example.com=shop',
     admin: true,
     out: ['ok:→ IngressClass public assigns shop.example.com to shop'],
     draw: (s) => {
@@ -86,7 +86,12 @@ export const ingressControllers: Lesson = {
       <p class="lead">Teams write an Ingress for their site. Before one can work, you make the
       <strong>controller</strong>, a silo running a stock proxy, and its <strong>class</strong>, which says which
       namespace may publish which host name.</p>
-      <p><span class="who">runs as <b>the administrator</b> · <code>kvoadm</code></span></p>
+      <p><span class="who">runs as <b>the administrator</b> · <code>kvoadm kvo</code></span></p>
+
+      <p>Both commands go through the API, so they are <code>kvo</code> commands. They create objects in
+      <code>kevaso-system</code> and a cluster-wide class, so they need a cluster admin. From the cluster folder that is
+      <code>bin/kvoadm kvo ingress …</code>. A person bound to <code>cluster-admin</code> runs <code>kvo ingress …</code>,
+      and <code>--context</code> picks the cluster.</p>
 
       <h2 id="install"><span class="step">1</span>Install a controller, assign host names</h2>
       ${labHTML('lab-ingress', 'A controller, its class, and who may publish what', svg, beats)}
@@ -101,9 +106,12 @@ export const ingressControllers: Lesson = {
         <tr><td><code>--host-port internal|external</code></td><td>Open the proxy's ports at its worker, on that address</td><td><code>external</code></td></tr>
         <tr><td><code>--provider PROVIDER</code></td><td>Put a balancer from that installed provider in front instead. Not with <code>--host-port</code></td><td></td></tr>
         <tr><td><code>--host NAME=NAMESPACE[,NAMESPACE]</code></td><td>Assign that host name to those namespaces. Repeat it for another name</td><td>none</td></tr>
+        <tr><td><code>--image REF</code></td><td>Another image for the proxy</td><td>the driver's stock image</td></tr>
+        <tr><td><code>--runtime NAME</code></td><td>The silo's runtime</td><td><code>docker</code></td></tr>
+        <tr><td><code>--option K=V</code></td><td>One of the driver's options. Repeat it for another</td><td>none</td></tr>
       </table></div>
-      <p><code>install</code> is made for <code>nginx</code> and <code>caddy</code>. For Kong you bring your own silo
-      and name it in the class.</p>
+      <p>Without <code>--host</code>, the class assigns no name yet, and <code>install</code> says so with the
+      <code>kvo ingress assign</code> command to run.</p>
 
       <h2 id="class"><span class="step">2</span>The class</h2>
       <p>The assignment lives in the <code>IngressClass</code>, and only a cluster admin writes one.</p>
@@ -138,7 +146,7 @@ export const ingressControllers: Lesson = {
       <p>It is <code>create</code> on <code>ingresses/publish-public</code> in the namespace. Namespace
       <code>admin</code>s have it and <code>editor</code>s don't, so nobody puts something on the internet by accident.
       Also: <code>install</code> on a class that already exists leaves it as it is. Add the host with
-      <code>ingress assign</code>.</p></div>
+      <code>kvo ingress assign</code>.</p></div>
 
       <p>The site still needs a certificate. Next: <a href="#/admin/certificates">Certificates</a>.</p>`
     return runLab(root, 'lab-ingress', beats)

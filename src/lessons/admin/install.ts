@@ -68,7 +68,7 @@ const beats: Beat[] = [
     say: 'With no command, kvoadm prints every command it has.',
     cmd: 'kvoadm',
     admin: true,
-    out: ['usage:', '  kvoadm backup [USER@]ADDRESS --output FILE [--ssh-key PATH]'],
+    out: ['usage:', '  kvoadm init [--ssh-key PATH] [--cluster NAME] [--cluster-dir PATH]   the cluster folder, with your SSH key in it; touches no machine'],
     hold: 2600,
   },
 ]
@@ -117,8 +117,8 @@ export const install: Lesson = {
       <p>Each line is for <code>kvoadm</code>. Run it again with <code>kvo</code> in place of <code>kvoadm</code>.</p>
 
       <h2 id="kevasod"><span class="step">2</span>kevasod, for the machines</h2>
-      <p><code>kvoadm init</code> and <code>kvoadm host add</code> copy <code>kevasod</code> from your computer onto a machine
-      (<code>--kevasod PATH</code>). Take the build for the machine. On the machine, <code>uname -m</code> tells you which.</p>
+      <p><code>kvoadm system install</code> and <code>kvoadm worker install</code> copy <code>kevasod</code> from your computer
+      onto a machine (<code>--kevasod PATH</code>). Take the build for the machine. On the machine, <code>uname -m</code> tells you which.</p>
       <div class="table"><table>
         <tr><th>The machine</th><th>Archive</th><th>Keep it as</th></tr>
         <tr><td>Linux, <code>x86_64</code></td><td><code>kevasod-v0.1.0-rc.15-linux-amd64.tar.gz</code></td><td><code>bin/kevasod-linux-amd64</code></td></tr>
@@ -130,7 +130,7 @@ export const install: Lesson = {
       <p>These lessons write <code>bin/kvoadm</code> and <code>bin/kvo</code>, for programs kept in a <code>bin</code> folder
       next to where you work. With them on your PATH, type <code>kvoadm</code> and <code>kvo</code>. <code>kevasod</code> always
       stays in <code>bin</code>, since you never run it on your own computer:</p>
-      <pre>bin/kvoadm init root@203.0.113.10 <span class="hl">--kevasod bin/kevasod-linux-amd64</span> …</pre>
+      <pre>bin/kvoadm system install --host hv1=root@203.0.113.10 <span class="hl">--kevasod bin/kevasod-linux-amd64</span></pre>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>Your computer has <code>kvoadm</code> and <code>kvo</code>, checked against the release's checksums, and a

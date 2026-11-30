@@ -139,7 +139,9 @@ export const sets: Lesson = {
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The set made silos named <code>api-pool-0</code>, <code>api-pool-1</code> and so on, and scaling only added or
       removed instances at the end. Nothing is replaced to heal one: if an instance breaks, its host restarts it in
-      place. To keep one instance through any scale-in, run <code>kvo protect silo api-pool-0 -n payments</code>.</p></div>
+      place. To keep one instance through any scale-in, run <code>kvo protect silo api-pool-0 -n payments</code>. It sets
+      <code>spec.protected: true</code> on that instance, and a rollout keeps it there. <code>kvo describe silo</code>
+      then says <code>Protected: yes</code>, and <code>--off</code> takes it away.</p></div>
 
       <div class="callout warn"><strong class="t">Scaling in deletes disks</strong>
       <p>An instance removed by a scale-in is deleted with its disk. That is why <code>kvo scale</code> lists the

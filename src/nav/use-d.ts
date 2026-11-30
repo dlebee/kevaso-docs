@@ -5,6 +5,7 @@ import { namespaces } from '../lessons/use/namespaces.ts'
 import { reference } from '../lessons/use/reference.ts'
 import { kvoPlugins } from '../lessons/use/kvo-plugins.ts'
 import { panesApp } from '../lessons/use/panes-app.ts'
+import { serviceAccounts } from '../lessons/use/service-accounts.ts'
 
 /** Part: use. An item without `lesson` shows as planned. */
 export const use_d: NavSection[] = [
@@ -12,6 +13,7 @@ export const use_d: NavSection[] = [
     title: 'Secrets and access',
     items: [
       { title: 'Secrets and grants', lesson: secrets, blurb: 'Store a value, grant it to a silo, watch the silo read it.' },
+      { title: 'Service accounts and pull secrets', lesson: serviceAccounts, blurb: 'Pull from a private registry with a secret on the silo or on its service account.' },
       { title: 'Approvals', lesson: secretsApprovals, blurb: 'A secret that waits for a person to say yes.' },
       { title: 'Namespaces', lesson: namespaces, blurb: 'Set your default, empty one, delete one.' },
     ],

@@ -16,7 +16,7 @@ export const home: Lesson = {
       <div class="door">
         <a href="#/use/first-silo"><code>kvo</code><h3>Use</h3><p>Someone set up a cluster for you. Run silos, open ports, keep secrets.</p></a>
         <a href="#/admin/single-node"><code>kvoadm</code><h3>Administer</h3><p>Install a cluster from your computer, add machines, back it up, repair it.</p></a>
-        <a href="#/providers/linode-ip"><code>plugins</code><h3>Providers</h3><p>What a provider adds on top: volumes, balancers, addresses that move.</p></a>
+        <a href="#/providers/what"><code>Provider</code><h3>Providers</h3><p>What a provider adds on top: volumes, balancers, addresses that move.</p></a>
       </div>
 
       <h2>Why three parts</h2>

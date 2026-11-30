@@ -117,6 +117,8 @@ export const hostLoss: Lesson = {
       <p><code>drain</code> does not wait: it returns once the new state is written. <code>kvoadm host list</code> shows the
       host as <code>cordoned</code>. Bring it back with:</p>
       <pre>bin/kvoadm host uncordon hv2</pre>
+      <p><code>drain</code>, <code>uncordon</code> and <code>host list</code> go through the API, so a cluster admin can also
+      run them as <code>kvo host drain hv2</code>. <code>host remove</code> is <code>kvoadm</code>'s alone.</p>
       <p>A <strong>hand-off</strong> is how a silo changes host: the old host stops it and lets go, then the new host
       starts it. A container silo is handed off only with <code>onHostLoss: Recreate</code>.</p>
 
@@ -146,7 +148,7 @@ export const hostLoss: Lesson = {
       <p><code>kvoadm host drain</code> has no such flag: drain a host while it is up.</p></div>
 
       <h2 id="again"><span class="step">3</span>Use the machine again</h2>
-      <p>Add it again with <code>kvoadm host add</code>, under the same name. The old certificate folder is moved aside and
+      <p>Add it again with <code>kvoadm worker install</code>, under the same name. The old certificate folder is moved aside and
       the machine joins with a new one. A silo marked <code>HostDeleted</code> stays that way. To start clean, with the
       old silos' disks gone, <a href="#/admin/reset">reset the machine</a> first.</p>`
     return runLab(root, 'lab-host-loss', beats)

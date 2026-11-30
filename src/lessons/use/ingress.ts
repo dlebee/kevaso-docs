@@ -85,7 +85,7 @@ export const ingressSites: Lesson = {
       <p>An administrator sets up three things. Ask for them:</p>
       <div class="table"><table>
         <tr><th>Needed</th><th>How you see it</th></tr>
-        <tr><td>A controller and its <strong>class</strong></td><td><code>kvo get ingressclasses</code> lists the classes there are</td></tr>
+        <tr><td>A controller and its <strong>class</strong></td><td><code>kvo get ingressclasses</code> lists the classes there are. A class's <code>spec.controller</code> names its driver and the silo that runs the proxy</td></tr>
         <tr><td>Your host name assigned to your namespace on that class</td><td>Without it, your Ingress is refused</td></tr>
         <tr><td>On a public class, the permission to publish</td><td><code>create</code> on <code>ingresses/publish-public</code>. Namespace <code>admin</code>s have it, <code>editor</code>s don't</td></tr>
       </table></div>
@@ -153,8 +153,8 @@ export const ingressSites: Lesson = {
 
       <div class="callout warn"><strong class="t">A name must be assigned to your namespace</strong>
       <p>If the class doesn't assign the host to your namespace, <code>apply</code> refuses the Ingress:
-      <code>Ingress api: host "api.example.com" is not assigned to namespace payments on ingress class public</code>.
-      The fix is the administrator's. A wildcard such as <code>*.internal.example.com</code> needs its own
+      <code>Ingress api: host "api.example.com" is not assigned to namespace payments on ingress class public: set IngressClass.spec.hosts, or add one with: kvo ingress assign public --host api.example.com=payments</code>.
+      The fix is a cluster admin's: <code>kvo ingress install</code> and <code>kvo ingress assign</code> are theirs. A wildcard such as <code>*.internal.example.com</code> needs its own
       <code>Certificate</code> and an Issuer with a DNS solver, which an administrator makes.</p></div>
 
       <p>That is every way into a silo: from another silo, at the worker, behind a balancer, and by host name.</p>`

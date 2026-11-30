@@ -163,10 +163,12 @@ export const policies: Lesson = {
 
       <div class="callout warn"><strong class="t">What a policy can't do</strong>
       <p>It can't grant a privilege. A mutation that adds a <code>HostPort</code> service is refused unless the writer
-      may open ports to the outside. A policy can never set a Secret's keys. And a policy takes no parameters: the
-      values are in the expression.</p></div>
+      may open ports to the outside. A mutation that adds or changes a <code>kevaso.com/</code> label is refused unless
+      the writer may set one: only <code>kvoadm</code> and Kevaso's controllers. A policy can never set a Secret's keys.
+      And a policy takes no parameters: the values are in the expression.</p></div>
 
-      <p>That ends Extend. The Providers part has the plugins for real clouds and storage.</p>`
+      <p>Kinds and policies are two parts of an operator. The third is its controller, next:
+      <a href="#/admin/operators">Operators</a>.</p>`
     return runLab(root, 'lab-policies', beats)
   },
 }

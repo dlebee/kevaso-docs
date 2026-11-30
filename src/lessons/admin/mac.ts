@@ -44,15 +44,18 @@ const beats: Beat[] = [
     cmd: 'tart pull ghcr.io/cirruslabs/macos-tahoe-base:latest',
   },
   {
-    say: "From your computer: add it, as the Mac's own user. It looks first.",
-    cmd: `bin/kvoadm host add USER@192.0.2.50 --ssh-key ~/.ssh/kevaso_ed25519 --host-key ${FP} --kevasod bin/kevasod-darwin-arm64 --internal-ip 192.168.1.50 --behind-nat --name mac1`,
+    say: "From your computer: add it, as the Mac's own user. It looks first, and a Mac runs tart and nothing else.",
+    cmd: `bin/kvoadm worker install --host mac1=USER@198.51.100.30,host-key=${FP},internal-ip=192.168.1.50 --kevasod bin/kevasod-darwin-arm64 --behind-nat`,
     admin: true,
     out: [
       "What's on this machine:",
-      'ok:  ✓ operating system    macOS 26.6.2',
-      'ok:  ✓ launchd             yes',
-      "ok:  ✓ tart                2.42.0             macOS silos: at most two running per Mac (Apple's licence)",
-      "ok:  ✓ supported           macOS 26           on kevasod's supported list",
+      'ok:  ✓ operating system  macOS 26.6.2',
+      'ok:  ✓ launchd           yes',
+      "ok:  ✓ tart              2.42.0        macOS silos: at most two running per Mac (Apple's licence)",
+      'What this machine can run:',
+      '  ✓ tart  proposed  a Mac runs macOS and Linux VMs with Tart, and nothing else',
+      'Storage: none to set up (only the microVM runtimes keep silo disks in the volume group)',
+      `→ the same, with no question: kvoadm worker install --host mac1=USER@198.51.100.30 --kevasod bin/kevasod-darwin-arm64 --host-key ${FP} --internal-ip 192.168.1.50 --runtime tart --behind-nat`,
     ],
     draw: (s) => on(s, '#mac'),
     hold: 2600,
@@ -134,11 +137,12 @@ export const mac: Lesson = {
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
-        <tr><td><code>USER@192.0.2.50</code></td><td>The Mac's own user, at an address you reach it on: on your LAN, or over a VPN when it is elsewhere</td></tr>
-        <tr><td><code>--internal-ip</code></td><td>The Mac's address on its own network (<code>ipconfig getifaddr en0</code>)</td></tr>
+        <tr><td><code>mac1=USER@198.51.100.30</code></td><td>Its name, and the Mac's own user at an address you reach it on: on your LAN, or over a VPN when it is elsewhere</td></tr>
+        <tr><td><code>internal-ip=</code></td><td>The Mac's address on its own network (<code>ipconfig getifaddr en0</code>)</td></tr>
         <tr><td><code>--behind-nat</code></td><td>Nothing reaches it from outside. It reaches the other hosts through a relay</td></tr>
       </table></div>
-      <p>No <code>--runtime</code> is needed: on a Mac, <code>host add</code> picks <code>tart</code>.</p>
+      <p>No <code>--runtime</code> is needed: on a Mac, <code>worker install</code> picks <code>tart</code>. Any other runtime,
+      <code>--loop-storage</code> or <code>--storage-device</code> is refused.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The Mac runs <code>kevasod</code> like any worker, as the launchd daemons <code>com.kevaso.kevasod</code> and
@@ -157,7 +161,7 @@ export const mac: Lesson = {
         <tr><td>Remove</td><td><code>bin/kvoadm reset mac1</code> removes Kevaso's daemons and files. It never touches Tart, its images or SSH.
           A Mac still running macOS silos is refused; <code>--force</code> removes their VMs too</td></tr>
       </table></div>
-      <p><code>host add</code> also puts the cluster's admin SSH keys in the user's <code>~/.ssh/authorized_keys</code>, between
+      <p><code>worker install</code> also puts the cluster's admin SSH keys in the user's <code>~/.ssh/authorized_keys</code>, between
       <code># kevaso-admins begin</code> and <code># kevaso-admins end</code>. Delete those lines yourself if the Mac leaves for good.</p>
 
       <p>Next: <a href="#/admin/host-loss">when a host is lost</a>.</p>`

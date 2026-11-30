@@ -65,6 +65,8 @@ export const kvoPlugins: Lesson = {
       <p class="lead">A <strong>kvo plugin</strong> is a program you install next to <code>kvo</code> and run as
       <code>kvo NAME</code>. It runs on your own machine, as you, with your current context.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
+      <p>In Kevaso, "plugin" means only this: an add-on to the <code>kvo</code> client. What the cluster itself runs
+      comes from drivers and providers, in <a href="#/providers/interfaces">Interfaces, drivers and providers</a>.</p>
 
       <h2 id="index"><span class="step">1</span>Where plugins come from</h2>
       <p>An <strong>index</strong> is one signed file. It lists plugins, their versions, and a build per operating

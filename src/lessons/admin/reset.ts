@@ -30,7 +30,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="kvoad
 const beats: Beat[] = [
   {
     say: 'Reset looks at the machine first, and reads the record of how it was before Kevaso.',
-    cmd: `bin/kvoadm reset root@198.51.100.20 --ssh-key ~/.ssh/kevaso_ed25519 --host-key ${FP}`,
+    cmd: `bin/kvoadm reset root@198.51.100.20 --host-key ${FP}`,
     admin: true,
     out: [`→ connected to root@198.51.100.20 (host key ${FP})`],
     draw: (s) => cls(s, '#rec', 'warn', 'on'),
@@ -69,7 +69,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Last, a checklist. The install record goes only when every step passed.',
-    out: ['ok:→ 198.51.100.20 is clean: every checklist item passed. kvoadm init or host add can set it up again.'],
+    out: ['ok:→ 198.51.100.20 is clean: every checklist item passed. kvoadm system install or worker install can set it up again.'],
     draw: (s) => {
       cls(s, '#rec', 'ghost', 'warn')
       text(s, '#rec-s', 'removed')
@@ -105,11 +105,11 @@ export const reset: Lesson = {
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
-        <tr><td><code>--dry-run</code></td><td>Look and print the plan, then stop: <code>Dry run: nothing was changed.</code></td></tr>
+        <tr><td><code>--dry-run</code></td><td>Look and print the plan, then stop: <code>dry run: nothing was changed</code></td></tr>
         <tr><td><code>--yes</code>, <code>-y</code></td><td>Don't ask for <code>yes</code>. For scripts. It still stops the agent and looks again</td></tr>
         <tr><td><code>--force</code></td><td>Go ahead although silos are on the machine. Their data is lost. Without it, reset stops and names the silos</td></tr>
         <tr><td><code>--wipe-storage</code></td><td>Also remove the <code>kevaso</code> volume group where it sits on a real disk or was there before Kevaso, and loop-file volumes no silo on the host uses</td></tr>
-        <tr><td><code>--ssh-key</code>, <code>--host-key</code>, <code>--ssh-port</code></td><td>The way in, as for <code>kvoadm init</code>. Reset never logs in with a password</td></tr>
+        <tr><td><code>--host-key</code>, <code>--ssh-port</code></td><td>The way in, for an address the cluster folder doesn't know. The key comes from the folder (<code>--ssh-key</code> to use another once). Reset never logs in with a password</td></tr>
       </table></div>
 
       <h2 id="removes"><span class="step">2</span>What it removes and keeps</h2>
@@ -154,8 +154,8 @@ export const reset: Lesson = {
       reset removed Docker, and nothing listening on 2379, 2380 or 6443. It names anything it finds.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>The machine is as it was before Kevaso, apart from what you chose to keep. <code>kvoadm init</code> or
-      <code>kvoadm host add</code> can set it up again.</p></div>
+      <p>The machine is as it was before Kevaso, apart from what you chose to keep. <code>kvoadm system install</code> or
+      <code>kvoadm worker install</code> can set it up again.</p></div>
 
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
       <p>A step that fails does not stop the later steps. The command fails and prints <code>Steps that failed</code>, and

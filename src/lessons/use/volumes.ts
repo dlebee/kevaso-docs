@@ -97,7 +97,7 @@ export const volumes: Lesson = {
       <div class="table"><table>
         <tr><th>Field</th><th>Meaning</th></tr>
         <tr><td><code>name</code></td><td>The volume's name in the silo</td></tr>
-        <tr><td><code>class</code></td><td>The storage class. Default <code>local</code></td></tr>
+        <tr><td><code>class</code></td><td>The StorageClass it is on (step 3). Default <code>local</code></td></tr>
         <tr><td><code>size</code></td><td>How big. Not every runtime holds a volume to it (step 4)</td></tr>
         <tr><td><code>mountPath</code></td><td>Where it appears inside the silo. <code>/</code> is refused on a microVM</td></tr>
       </table></div>
@@ -113,8 +113,11 @@ export const volumes: Lesson = {
       spec and its data is kept: put the name back and the same volume is there.</p></div>
 
       <h2 id="classes"><span class="step">3</span>The class decides where the silo can go</h2>
-      <p>Your administrator sets up the classes other than <code>local</code> and names them. These lessons call a
-      provider's volume class <code>block-storage</code> and a class every host can mount <code>shared</code>.</p>
+      <p>A volume's <code>class</code> names a <strong>StorageClass</strong>: a cluster-wide object that says which
+      provider's driver keeps the data. <code>local</code> is built in and has no object. Your administrator applies the
+      others and names them (<a href="#/providers/storage-classes">Storage classes</a>); <code>kvo get storageclasses</code>
+      lists them. These lessons call a provider's volume class <code>block-storage</code> and a class every host can mount
+      <code>shared</code>.</p>
       <div class="table"><table>
         <tr><th>Class</th><th>Where the data lives</th><th>The silo can move to</th></tr>
         <tr><td><code>local</code> (default)</td><td>On the silo's host</td><td>Nowhere: it is pinned <span class="chip warn">pinned</span></td></tr>

@@ -80,41 +80,56 @@ export const placement: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The scheduler checked each worker in turn. A worker without the label is not a candidate, however much room it
-      has. An administrator puts labels on a worker, when it is added or later
-      (<a href="#/admin/workers">Add a worker</a>).</p></div>
+      has. A cluster admin puts labels on a worker with <code>kvo label host hv2 disk=nvme</code>
+      (<code>disk-</code> removes one), or when the worker is added (<a href="#/admin/workers">Add a worker</a>).</p></div>
+
+      <h2 id="kevaso"><span class="step">2</span>Labels Kevaso keeps</h2>
+      <p>Every host also carries labels Kevaso sets itself, from the host. A selector can use them like any other. Nobody else can
+      set or change them: pick a key of your own for your labels.</p>
+      <div class="table"><table>
+        <tr><th>Label</th><th>Its value</th></tr>
+        <tr><td><code>kevaso.com/hostname</code></td><td>The host's name</td></tr>
+        <tr><td><code>kevaso.com/region</code></td><td>The host's region, when it has one</td></tr>
+        <tr><td><code>kevaso.com/zone</code></td><td>The host's zone, when it has one</td></tr>
+        <tr><td><code>kevaso.com/provider</code></td><td>The provider that manages the host, when one does</td></tr>
+      </table></div>
+      <p><code>hostSelector: { kevaso.com/hostname: hv2 }</code> pins a silo to <code>hv2</code>.</p>
 
       <div class="callout"><strong class="t">Needs the release after v0.1.0-rc.15</strong>
       <p>The selector itself works in rc.15. The messages on this page, the selector in <code>MOVABLE</code> and
       <code>Can move</code>, and the check on label names come with the next release.</p></div>
 
-      <h2 id="fields"><span class="step">2</span>Everything placement takes</h2>
+      <h2 id="fields"><span class="step">3</span>Everything placement takes</h2>
       <div class="table"><table>
         <tr><th>Field</th><th>Means</th></tr>
         <tr><td><code>hostSelector</code></td><td>Labels the worker must carry. All must match exactly</td></tr>
-        <tr><td><code>region</code></td><td>Only workers in this region</td></tr>
-        <tr><td><code>zone</code></td><td>Only workers in this zone</td></tr>
+        <tr><td><code>region</code></td><td>Only workers in this region: the same as <code>kevaso.com/region</code> in the selector</td></tr>
+        <tr><td><code>zone</code></td><td>Only workers in this zone: the same as <code>kevaso.com/zone</code> in the selector</td></tr>
         <tr><td><code>spread</code></td><td>Prefer workers (or zones, or regions) with fewer of the silos it selects: <code>by: host | zone | region</code> and a <code>selector</code> of silo labels. It is a preference, never a reason to wait</td></tr>
       </table></div>
 
       <p>A worker must pass every rule: the selector, the region, the zone, and room for the silo. A SiloSet takes the
       same block at <code>spec.template.placement</code>.</p>
 
-      <h2 id="nomatch"><span class="step">3</span>When no worker matches</h2>
+      <h2 id="nomatch"><span class="step">4</span>When no worker matches</h2>
       <p>The silo stays <code>Pending</code>. Its <code>Scheduled</code> condition is false with reason
       <code>Unschedulable</code>, and the message says what each worker lacks and how to fix it:</p>
-      <pre>no worker has the labels its hostSelector asks for (disk=ssd, gpu=true): hv1 lacks disk=ssd and lacks gpu=true; hv2 lacks disk=ssd. Label a worker (kvoadm host label HOST disk=ssd gpu=true) or change spec.placement.hostSelector: it goes ahead once one matches</pre>
-      <p>It goes ahead by itself as soon as a worker matches. <code>kvo get silos -o wide</code> shows the selector under
+      <pre>no worker has the labels its hostSelector asks for (disk=ssd, gpu=true): hv1 lacks disk=ssd and lacks gpu=true; hv2 lacks disk=ssd. Label a worker (kvo label host HOST disk=ssd gpu=true) or change spec.placement.hostSelector: it goes ahead once one matches</pre>
+      <p>For a <code>kevaso.com/</code> key, the message says the label follows the host itself:
+      <code>kevaso.com/zone=b follow the host itself (kvoadm sets its region and zone: kvoadm worker install --region, --zone)</code>.
+      It goes ahead by itself as soon as a worker matches. <code>kvo get silos -o wide</code> shows the selector under
       <code>MOVABLE</code>:</p>
       <pre>NAME    RUNTIME   PHASE     READY   HOST   SILO IP     SILO IPV6   MOVABLE                                    ON-CP-LOSS   AGE
 fast    docker    Pending   -       -      -           -           yes: workers labelled disk=ssd, gpu=true   -            46s
 train   docker    Running   yes     hv2    10.64.2.2   -           yes: workers labelled gpu=true             -            46s</pre>
 
-      <h2 id="later"><span class="step">4</span>Moves, and labels that change</h2>
+      <h2 id="later"><span class="step">5</span>Moves, and labels that change</h2>
       <ul>
         <li>A move to a worker that doesn't match is refused, and the refusal names the label:
-        <code>hv2 can't take it: hostSelector: lacks disk=ssd</code>.</li>
+        <code>hv2 can't take it: hostSelector: lacks disk=ssd: label it (kvo label host hv2 disk=ssd) or change the silo's spec.placement.hostSelector</code>.</li>
         <li>If a worker's labels change after the silo is placed, <strong>the silo stays</strong>. The labels count the
-        next time it is placed: a move, a failover or a drain.</li>
+        next time it is placed: a move, a failover or a drain. A silo that waits is placed as soon as a new label
+        matches.</li>
         <li>A selector doesn't reserve a worker for you. Other silos can still land there.</li>
       </ul>
 
