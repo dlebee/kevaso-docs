@@ -132,7 +132,7 @@ export const mac: Lesson = {
 <span class="k">spec</span>:
   <span class="k">runtime</span>: <span class="hl">tart</span>
   <span class="k">container</span>: { image: ghcr.io/cirruslabs/macos-tahoe-base:latest }
-  <span class="k">resources</span>: { cpu: 4, memory: 8Gi }</pre>
+  <span class="k">resources</span>: { requests: { cpu: 4, memory: 8Gi } }</pre>
       ${labHTML('lab-mac', 'From a Mac on your desk to a macOS silo', svg, beats)}
 
       <div class="table"><table>

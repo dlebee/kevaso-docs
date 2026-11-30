@@ -100,7 +100,7 @@ export const linodeNodebalancers: Lesson = {
 <span class="k">spec</span>:
   runtime: docker
   container: { image: docker.io/library/nginx:1.27-alpine }
-  resources: { cpu: 1, memory: 256Mi }
+  resources: { requests: { cpu: 1, memory: 256Mi } }
   ports:
     - { name: http, port: 80 }
   services:

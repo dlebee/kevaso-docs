@@ -40,7 +40,7 @@ const beats: Beat[] = [
     hold: 2400,
   },
   {
-    say: 'kvo top asks for that reading. CPU is cores used of the cores asked for. Memory is what it holds, of its limit.',
+    say: 'kvo top asks for that reading. CPU is cores used, of its cap: a container\'s CPU limit, a VM\'s vCPUs. Memory is what it holds, of its limit.',
     cmd: 'kvo top silos -n demo',
     out: [
       row(TOP, 'NAME', 'HOST', 'CPU', 'MEMORY', '', 'OOM'),
@@ -94,8 +94,8 @@ export const usage: Lesson = {
 
       <div class="table"><table>
         <tr><th>Column</th><th>What it is</th></tr>
-        <tr><td><code>CPU</code></td><td>Cores used over the last 15 seconds (<code>0.41</code> is 41% of one core), then the cores in its <code>resources.cpu</code></td></tr>
-        <tr><td><code>MEMORY</code></td><td>Memory it holds on its host, then its limit, and how full that is. Above 80% it says <code>near</code></td></tr>
+        <tr><td><code>CPU</code></td><td>Cores used over the last 15 seconds (<code>0.41</code> is 41% of one core), then its cap: a container's <code>limits.cpu</code>, a VM's vCPUs (none for a container with no CPU limit). See <a href="#/use/resources">Sizing a silo</a></td></tr>
+        <tr><td><code>MEMORY</code></td><td>Memory it holds on its host, then its limit (a container's <code>limits.memory</code>, a VM's size), and how full that is. Above 80% it says <code>near</code></td></tr>
         <tr><td><code>OOM</code></td><td>How many times a process inside it was killed for going past its memory, since it started (containers)</td></tr>
       </table></div>
       <div class="table"><table>
@@ -130,8 +130,8 @@ export const usage: Lesson = {
       <pre>${row(HOSTS, 'HOST', 'CPU', 'MEMORY', 'SILOS', 'REQUESTED (CPU, MEM)', 'SILOS USE (CPU, MEM)', 'ALLOCATABLE')}
 ${row(HOSTS, 'hv1', '1.90 / 32', '22Gi / 125Gi', '5', '9 / 40Gi', '1.20 / 18Gi', '30 / 118Gi')}
 ${row(HOSTS, 'hv2', '0.60 / 16', '9Gi / 62Gi', '2', '5 / 8.3Gi', '0.43 / 5.3Gi', '14 / 58Gi')}</pre>
-      <p>Whether another silo fits is <code>REQUESTED</code> against <code>ALLOCATABLE</code>: scheduling counts what
-      silos ask for and ignores what they use. <code>SILOS USE</code> against <code>REQUESTED</code> says whether they ask for
+      <p>Whether another silo fits is <code>REQUESTED</code> against <code>ALLOCATABLE</code>: scheduling counts their
+      requests (a limit alone counts as its request) and ignores what they use. <code>SILOS USE</code> against <code>REQUESTED</code> says whether they ask for
       much more than they need.</p>
       <p>For history, scrape the same numbers into your own monitoring. They are on the API, and
       <code>?format=prometheus</code> gives the Prometheus text format, for example at

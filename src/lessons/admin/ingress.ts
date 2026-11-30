@@ -95,8 +95,8 @@ export const ingressControllers: Lesson = {
 
       <h2 id="install"><span class="step">1</span>Install a controller, assign host names</h2>
       ${labHTML('lab-ingress', 'A controller, its class, and who may publish what', svg, beats)}
-      <p>The silo is named <code>ingress-CLASS</code>, in the namespace <code>kevaso-system</code>, with 1 CPU and
-      256Mi. Anything that already exists is left as it is.</p>
+      <p>The silo is named <code>ingress-CLASS</code>, in the namespace <code>kevaso-system</code>, requesting 100m CPU
+      and 128Mi, and capped at 1 CPU and 256Mi. Anything that already exists is left as it is.</p>
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th><th>Default</th></tr>

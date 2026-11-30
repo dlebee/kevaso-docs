@@ -161,7 +161,7 @@ export const operators: Lesson = {
     <span class="hl">serviceAccount</span>: sessions-controller
     <span class="k">container</span>:
       <span class="k">image</span>: IMAGE
-    <span class="k">resources</span>: { cpu: 1, memory: 128Mi }</pre>
+    <span class="k">resources</span>: { requests: { cpu: 1, memory: 128Mi } }</pre>
       <p><code>operator.yaml</code> also binds that role, and a Role that lets the account <code>get</code>,
       <code>create</code> and <code>update</code> <code>leaderleases</code> in <code>sessions-system</code>.</p>
 
