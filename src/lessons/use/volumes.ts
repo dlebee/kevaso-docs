@@ -104,7 +104,7 @@ export const volumes: Lesson = {
       <div class="table"><table>
         <tr><th>Field</th><th>Meaning</th></tr>
         <tr><td>claim <code>class</code></td><td><code>local</code>, the host's own disk, or a provider's class (step 3)</td></tr>
-        <tr><td>claim <code>size</code></td><td>How big. Not every runtime holds a volume to it (step 5)</td></tr>
+        <tr><td>claim <code>size</code></td><td>How big. Not every runtime holds a volume to it (step 5). It can grow, never shrink (step 6)</td></tr>
         <tr><td>volume <code>name</code></td><td>The volume's name in the silo</td></tr>
         <tr><td>volume <code>claim</code></td><td>The VolumeClaim in the silo's namespace. Its class and size are filled in from it</td></tr>
         <tr><td>volume <code>mountPath</code></td><td>Where it appears inside the silo. <code>/</code> is refused on a microVM</td></tr>
@@ -123,7 +123,7 @@ export const volumes: Lesson = {
       <h2 id="classes"><span class="step">3</span>The class decides where the silo can go</h2>
       <p>A claim's <code>class</code> names a <strong>StorageClass</strong>: a cluster-wide object that says which
       provider's driver keeps the data. <code>local</code> is built in: its object, if your administrator made one, only
-      sets its <code>reclaimPolicy</code>. Your administrator applies the
+      sets its <code>reclaimPolicy</code> and <code>allowVolumeExpansion</code>. Your administrator applies the
       others and names them (<a href="#/providers/storage-classes">Storage classes</a>); <code>kvo get storageclasses</code>
       lists them. These lessons call a provider's volume class <code>block-storage</code> and a class every host can mount
       <code>shared</code>.</p>
@@ -159,7 +159,7 @@ export const volumes: Lesson = {
       <div class="table"><table>
         <tr><th>Runtime</th><th>How the volume arrives</th><th><code>size</code></th></tr>
         <tr><td><code>docker</code>, <code>podman</code></td><td>The host mounts it, and the container sees it at <code>mountPath</code></td><td>Not enforced</td></tr>
-        <tr><td><code>cloud-hypervisor</code>, a <code>local</code> volume</td><td>A disk of its own. The guest formats it once with ext4, only when it holds nothing</td><td>Set when the disk is made. It doesn't grow later</td></tr>
+        <tr><td><code>cloud-hypervisor</code>, a <code>local</code> volume</td><td>A disk of its own. The guest formats it once with ext4, only when it holds nothing</td><td>Set when the disk is made. When the claim grows, the guest sees it at its next boot</td></tr>
         <tr><td><code>cloud-hypervisor</code>, any other class</td><td>A folder on the host, shared into the guest</td><td>Not enforced</td></tr>
       </table></div>
       <p>On a microVM, changing the list of volumes restarts it. <code>kvo describe silo db -n demo</code> has a
@@ -168,13 +168,40 @@ export const volumes: Lesson = {
       <div class="callout warn"><strong class="t">What Kevaso refuses</strong>
       <p>A volume's class can't change in place:
       <code>volume data: class can't change in place (local to shared); delete the silo to drop the volume</code>.
-      A claim's class and size can't change either: make another claim. A volume without a claim is refused:
+      A claim's class can't change either: make another claim. A volume without a claim is refused:
       <code>every volume is a VolumeClaim's, local ones too</code>.</p>
       <p>On a microVM, a <code>local</code> volume larger than the host has left is refused and the silo does not
       start. A volume with no <code>size</code> counts as <code>10Gi</code>. The scheduler does not look at storage,
       so pick a host with room yourself, with <code>placement</code>.</p>
       <p>A silo with a <code>local</code> volume can't be recreated on another host, because a fresh copy would leave
       the volume's data behind.</p></div>
+
+      <h2 id="grow"><span class="step">6</span>Grow a claim</h2>
+      <p>A claim grows when its class allows it: its StorageClass says <code>allowVolumeExpansion: true</code>. The
+      default is <code>false</code>, for <code>local</code> too; your administrator sets it
+      (<a href="#/providers/storage-classes">Storage classes</a>). Raise the claim's size and apply it again:</p>
+      <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: db-data, namespace: demo }
+<span class="k">spec</span>: { class: local, <span class="hl">size: 100Gi</span> }   <span class="cm"># was 50Gi</span></pre>
+      <p>The claim stays <code>Bound</code> and its silo keeps running. <code>kvo get volumeclaims -n demo</code> says
+      <code>Bound, resizing to 100Gi</code> in its <code>STATUS</code> until the grow is done, then <code>CAPACITY</code>
+      is <code>100Gi</code>. The Volume's status, in <code>kvo get volumes</code>, says what it waits for.</p>
+      <div class="table"><table>
+        <tr><th>Class and runtime</th><th>How it grows</th></tr>
+        <tr><td>A provider's class</td><td>The provider grows the volume. On a block volume, the host that has it mounted then grows its file system, online, now or at its next mount</td></tr>
+        <tr><td><code>local</code>, on <code>docker</code> or <code>podman</code></td><td>At once: the size isn't enforced there</td></tr>
+        <tr><td><code>local</code>, on <code>cloud-hypervisor</code></td><td>The host grows the disk at once. The guest grows its file system at its next boot: until the silo restarts, the claim stays <code>resizing</code></td></tr>
+        <tr><td>A claim no silo has used yet</td><td>Its data is made at the new size</td></tr>
+      </table></div>
+
+      <div class="callout warn"><strong class="t">When a claim can't grow</strong>
+      <p><code>VolumeClaim db-data: class local doesn't allow a claim to grow (its StorageClass says allowVolumeExpansion: true when it does)</code>:
+      ask your administrator to allow it.</p>
+      <p><code>a VolumeClaim's size can only grow (100Gi to 50Gi): a Volume never shrinks</code>.</p>
+      <p><code>a VolumeClaim's class and the Volume it names can't change: make another claim</code>.</p>
+      <p>A provider that can't grow volumes leaves the claim resizing, and its Volume says so:
+      <code>its provider can't grow volumes (no ExpandVolume): it stays at 50Gi</code>.</p></div>
 
       <p>One silo with one volume is a start. Next: many identical silos, each with its own claim
       (<code>volumeClaimTemplates</code>).</p>`

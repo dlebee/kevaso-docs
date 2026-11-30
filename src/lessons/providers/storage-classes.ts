@@ -104,14 +104,15 @@ export const storageClasses: Lesson = {
         <tr><td><code>parameters</code></td><td>Strings handed to the driver with every call, on both sides. Their names are the driver's own</td></tr>
         <tr><td><code>secretRef</code></td><td>A Secret in <code>kevaso-system</code>, handed to the driver with every call, on both sides. Its keys are the driver's own</td></tr>
         <tr><td><code>reclaimPolicy</code></td><td>What happens to a Volume's data when its claim is deleted (set on each Volume when it is made). <code>Retain</code>, the default, keeps it where it lives, <code>Released</code>: at the provider, or on its host's disk. <code>Delete</code> removes it. Deleting a silo never deletes its claims' data; a silo's own disk is never kept</td></tr>
+        <tr><td><code>allowVolumeExpansion</code></td><td><code>true</code> lets a claim of the class grow when its <code>size</code> is raised. Default <code>false</code>. A claim never shrinks. <a href="#/use/volumes">Volumes</a> says how each class grows</td></tr>
       </table></div>
       <p>A StorageClass is cluster-scoped. The class <code>local</code>, the host's own disk, is built in and needs no
       object; its claims' data is on the host their first silo ran on, deleted by that host's agent. An object named
-      <code>local</code> may set only its <code>reclaimPolicy</code>:</p>
+      <code>local</code> may set only its <code>reclaimPolicy</code> and <code>allowVolumeExpansion</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: StorageClass
 <span class="k">metadata</span>: { name: local }
-<span class="k">spec</span>: { <span class="hl">reclaimPolicy: Delete</span> }</pre>
+<span class="k">spec</span>: { <span class="hl">reclaimPolicy: Delete, allowVolumeExpansion: true</span> }</pre>
 
       <h2 id="use"><span class="step">2</span>A claim names it</h2>
       <pre><span class="k">kind</span>: VolumeClaim
