@@ -158,7 +158,7 @@ export const restore: Lesson = {
         <tr><th>On a worker, a silo the restored state</th><th>What the worker does</th></tr>
         <tr><td>Places on it</td><td>Runs it</td></tr>
         <tr><td>Places on another host</td><td>Deletes its copy and its own disk</td></tr>
-        <tr><td>Doesn't have (made after the backup)</td><td>Deletes its copy and its own disk. Its local volumes stay on the host</td></tr>
+        <tr><td>Doesn't have (made after the backup)</td><td>Deletes its copy and its own disk. Its local claims' data stays on the host (it is the Volumes')</td></tr>
       </table></div>
       <p>Local volume data is never deleted by a restore. Data on a class that travels comes back the normal way, from
       its storage.</p>

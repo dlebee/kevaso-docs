@@ -140,7 +140,7 @@ export const juicefsVolumes: Lesson = {
       <h2 id="classes"><span class="step">5</span>Which class goes where</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Where it lives</th><th>Can the silo move?</th></tr>
-        <tr><td><code>local</code> (the default)</td><td>On the silo's host</td><td>No: pinned to its host</td></tr>
+        <tr><td><code>local</code></td><td>On the host its first silo ran on</td><td>No: pinned to that host</td></tr>
         <tr><td><code>linode-block</code></td><td>A volume in one region</td><td>Another host in the same region</td></tr>
         <tr><td><code>juicefs</code>, or the name you gave it</td><td>A bucket and a metadata database</td><td>Any host that runs the node side</td></tr>
       </table></div>

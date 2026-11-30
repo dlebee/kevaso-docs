@@ -117,11 +117,12 @@ export const sets: Lesson = {
 <span class="k">spec</span>:
   <span class="hl">instances: 3</span>
   spread: host                  <span class="cm"># different hosts where possible</span>
+  volumeClaimTemplates: [{ name: data, spec: { class: local, size: 10Gi } }]
   <span class="hl">template:</span>
     labels: { app: api }
     runtime: docker
     container: { image: docker.io/library/python:3.12-slim }
-    volumes: [{ name: data, mountPath: /data }]
+    volumes: [{ name: data, claim: data, mountPath: /data }]
     ports: [{ name: http, port: 8080 }]</pre>
       <div class="table"><table>
         <tr><th>Field</th><th>Meaning</th></tr>
@@ -131,7 +132,7 @@ export const sets: Lesson = {
         <tr><td><code>upgradePolicy</code></td><td><code>Manual</code> (the default) or <code>Rolling</code> (step 4)</td></tr>
         <tr><td><code>scaleInPolicy</code></td><td>Which instances go first when shrinking: <code>NewestFirst</code> (the default) or <code>OldestFirst</code></td></tr>
         <tr><td><code>template</code></td><td>The silo spec every instance gets</td></tr>
-        <tr><td><code>volumeClaimTemplates</code></td><td>A claim each instance gets its own copy of, <code>NAME-SILO</code>, for a volume on a provider's class: <code>[{ name: data, spec: { class: shared, size: 10Gi } }]</code>, and <code>{ name: data, claim: data, mountPath: /data }</code> in the template. The claims stay when an instance or the set goes</td></tr>
+        <tr><td><code>volumeClaimTemplates</code></td><td>A claim each instance gets its own copy of, <code>NAME-SILO</code> (here <code>data-api-pool-0</code>, …), named in the template's volumes (<code>claim: data</code>). On <code>local</code>, each instance stays on the host its data is on. The claims stay when an instance or the set goes</td></tr>
       </table></div>
 
       <h2 id="scale"><span class="step">3</span>Create it, grow it, shrink it</h2>

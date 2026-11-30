@@ -103,10 +103,11 @@ export const storageClasses: Lesson = {
         <tr><td><code>provider</code>, <code>driver</code></td><td>Who makes the volumes. Fixed once set: make a new class to change them</td></tr>
         <tr><td><code>parameters</code></td><td>Strings handed to the driver with every call, on both sides. Their names are the driver's own</td></tr>
         <tr><td><code>secretRef</code></td><td>A Secret in <code>kevaso-system</code>, handed to the driver with every call, on both sides. Its keys are the driver's own</td></tr>
-        <tr><td><code>reclaimPolicy</code></td><td>What happens to a volume's data when its silo is deleted. <code>Retain</code>, the default, keeps it where it lives: at the provider, or on the host's disk. <code>Delete</code> removes it. A silo's own disk is never kept</td></tr>
+        <tr><td><code>reclaimPolicy</code></td><td>What happens to a Volume's data when its claim is deleted (set on each Volume when it is made). <code>Retain</code>, the default, keeps it where it lives, <code>Released</code>: at the provider, or on its host's disk. <code>Delete</code> removes it. Deleting a silo never deletes its claims' data; a silo's own disk is never kept</td></tr>
       </table></div>
       <p>A StorageClass is cluster-scoped. The class <code>local</code>, the host's own disk, is built in and needs no
-      object. An object named <code>local</code> may set only its <code>reclaimPolicy</code>:</p>
+      object; its claims' data is on the host their first silo ran on, deleted by that host's agent. An object named
+      <code>local</code> may set only its <code>reclaimPolicy</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: StorageClass
 <span class="k">metadata</span>: { name: local }
@@ -137,7 +138,7 @@ export const storageClasses: Lesson = {
       <h2 id="kinds"><span class="step">4</span>Classes you can make</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Driver</th><th>A silo can move</th></tr>
-        <tr><td><code>local</code></td><td>Built in</td><td>No: its volume stays on its host</td></tr>
+        <tr><td><code>local</code></td><td>Built in</td><td>No: its Volume's data stays on its host, and its silos run there</td></tr>
         <tr><td><a href="#/providers/linode-volumes"><code>linode-block</code></a></td><td>Linode Block Storage</td><td>Within the volume's region</td></tr>
         <tr><td><a href="#/providers/juicefs-volumes">One per JuiceFS file system</a></td><td>JuiceFS</td><td>To any host that runs the node side</td></tr>
       </table></div>

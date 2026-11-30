@@ -26,7 +26,7 @@ const beats: Beat[] = [
   {
     say: 'The silo gets its own disk from the image, and a volume that the host keeps apart from it.',
     cmd: 'kvo apply -f db.yaml',
-    out: ['ok:silo/db created'],
+    out: ['ok:volumeclaim/db-data created', 'ok:silo/db created'],
     draw: (s) => {
       on(s, '#host', '#wv')
       cls(s, '#silo, #disk, #vol', 'on', 'ghost')
@@ -80,26 +80,34 @@ export const volumes: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Use · Silos</span>
       <h1><span class="grad">Volumes</span></h1>
-      <p class="lead">A <strong>volume</strong> is storage a silo keeps apart from its image. It survives a reset, and its
-      <strong>class</strong> decides whether it can follow the silo to another host.</p>
+      <p class="lead">A <strong>volume</strong> is storage a silo keeps apart from its image. It is a
+      <strong>claim</strong>'s: it survives a reset and the silo itself, and its <strong>class</strong> decides whether
+      it can follow the silo to another host.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="declare"><span class="step">1</span>Give a silo a volume</h2>
-      <p>List volumes in the silo's spec. Save this as <code>db.yaml</code>:</p>
+      <p>Ask for the storage with a <strong>VolumeClaim</strong>, then name the claim in the silo's spec. Save this as
+      <code>db.yaml</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: db-data, namespace: demo }
+<span class="k">spec</span>: { class: local, size: 50Gi }
+---
+<span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo
 <span class="k">metadata</span>: { name: db, namespace: demo }
 <span class="k">spec</span>:
   runtime: cloud-hypervisor
   vm: { image: ubuntu-24.04 }
   <span class="hl">volumes:
-    - { name: data, class: local, size: 50Gi, mountPath: /data }</span></pre>
+    - { name: data, claim: db-data, mountPath: /data }</span></pre>
       <div class="table"><table>
         <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>name</code></td><td>The volume's name in the silo</td></tr>
-        <tr><td><code>class</code></td><td><code>local</code>, the host's own disk (the default). A provider's class is a claim's (step 4)</td></tr>
-        <tr><td><code>size</code></td><td>How big. Not every runtime holds a volume to it (step 4)</td></tr>
-        <tr><td><code>mountPath</code></td><td>Where it appears inside the silo. <code>/</code> is refused on a microVM</td></tr>
+        <tr><td>claim <code>class</code></td><td><code>local</code>, the host's own disk, or a provider's class (step 3)</td></tr>
+        <tr><td>claim <code>size</code></td><td>How big. Not every runtime holds a volume to it (step 5)</td></tr>
+        <tr><td>volume <code>name</code></td><td>The volume's name in the silo</td></tr>
+        <tr><td>volume <code>claim</code></td><td>The VolumeClaim in the silo's namespace. Its class and size are filled in from it</td></tr>
+        <tr><td>volume <code>mountPath</code></td><td>Where it appears inside the silo. <code>/</code> is refused on a microVM</td></tr>
       </table></div>
       <p>A volume is kept data. A cache or scratch space belongs on the silo's own disk, which is lost with the silo or
       its host.</p>
@@ -109,18 +117,19 @@ export const volumes: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The reset stopped the silo and made its own disk again from the image. The volume was mounted back at
-      <code>/data</code> with everything on it. Deleting the silo releases a <code>local</code> volume: it stays on the
-      host unless a StorageClass named <code>local</code> says <code>reclaimPolicy: Delete</code>.</p></div>
+      <code>/data</code> with everything on it. Deleting the silo doesn't touch it either: the data is the claim's
+      (step 4).</p></div>
 
       <h2 id="classes"><span class="step">3</span>The class decides where the silo can go</h2>
-      <p>A volume's <code>class</code> names a <strong>StorageClass</strong>: a cluster-wide object that says which
-      provider's driver keeps the data. <code>local</code> is built in and has no object. Your administrator applies the
+      <p>A claim's <code>class</code> names a <strong>StorageClass</strong>: a cluster-wide object that says which
+      provider's driver keeps the data. <code>local</code> is built in: its object, if your administrator made one, only
+      sets its <code>reclaimPolicy</code>. Your administrator applies the
       others and names them (<a href="#/providers/storage-classes">Storage classes</a>); <code>kvo get storageclasses</code>
       lists them. These lessons call a provider's volume class <code>block-storage</code> and a class every host can mount
       <code>shared</code>.</p>
       <div class="table"><table>
         <tr><th>Class</th><th>Where the data lives</th><th>The silo can move to</th></tr>
-        <tr><td><code>local</code> (default)</td><td>On the silo's host</td><td>Nowhere: it is pinned <span class="chip warn">pinned</span></td></tr>
+        <tr><td><code>local</code></td><td>On the host the first silo using the claim ran on</td><td>Nowhere: every silo using it runs there <span class="chip warn">pinned</span></td></tr>
         <tr><td>A provider's volume (<code>block-storage</code>)</td><td>A block volume at the provider</td><td>Another host in the same region</td></tr>
         <tr><td>A class every host can mount (<code>shared</code>)</td><td>Outside the hosts</td><td>Any host that runs the class <span class="chip ok">yes: any worker</span></td></tr>
       </table></div>
@@ -128,34 +137,22 @@ export const volumes: Lesson = {
       <code>disk: { class: shared, size: 40Gi }</code>, and the whole silo can move. A provider's volume class can't
       hold a root disk yet.</p>
 
-      <h2 id="claims"><span class="step">4</span>A volume on a provider's class is a claim's</h2>
-      <p>Data at a provider outlives the silo that uses it. Ask for it with a <strong>VolumeClaim</strong> first, then
-      name the claim in the silo:</p>
-      <pre><span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: VolumeClaim
-<span class="k">metadata</span>: { name: db-data, namespace: demo }
-<span class="k">spec</span>: { class: block-storage, size: 50Gi }
----
-<span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: Silo
-<span class="k">metadata</span>: { name: db, namespace: demo }
-<span class="k">spec</span>:
-  runtime: cloud-hypervisor
-  vm: { image: ubuntu-24.04 }
-  volumes:
-    - { name: data, <span class="hl">claim: db-data</span>, mountPath: /data }</pre>
+      <h2 id="claims"><span class="step">4</span>The data is the claim's, not the silo's</h2>
       <p>The claim is bound to a <strong>Volume</strong>, the data itself: <code>kvo get volumeclaims -n demo</code> shows
-      it <code>Bound</code>. The data is made at the provider when the first silo using the claim starts, in that host's
-      region. A claim is one silo's at a time.</p>
+      it <code>Bound</code>. The data is made when the first silo using the claim starts: at the provider, in that
+      host's region, or, for <code>local</code>, on that host's own disk. <code>kvo get volumes</code> shows a local
+      Volume's <code>HOST</code>; from then on every silo naming the claim is placed there, and waits if that host is
+      gone. A claim is one silo's at a time.</p>
       <div class="table"><table>
         <tr><th>You delete</th><th>What happens to the data</th></tr>
         <tr><td>The silo</td><td>Nothing. The claim keeps it, and the next silo naming the claim mounts it</td></tr>
         <tr><td>The claim</td><td>Its class's <code>reclaimPolicy</code>. <code>Retain</code>, the default: the Volume is <code>Released</code>, its data kept. <code>Delete</code>: the data is deleted</td></tr>
-        <tr><td>A Released Volume (<code>kvo delete volume NAME</code>, a cluster-admin)</td><td>Its data is deleted at the provider</td></tr>
+        <tr><td>A Released Volume (<code>kvo delete volume NAME</code>, a cluster-admin)</td><td>Its data is deleted: at the provider, or by its host's agent</td></tr>
       </table></div>
       <p>A claim in use by a silo can't go: it waits until no silo uses it. A new claim takes a Released Volume, its data
       with it, only by naming it: <code>spec: { class: block-storage, size: 50Gi, volume: vol-… }</code>. Released
-      Volumes are listed by <code>kvo get volumes</code>.</p>
+      Volumes are listed by <code>kvo get volumes</code>. A <code>local</code> Volume whose host is gone stays
+      <code>Deleting</code> until that host joins again: nothing else can reach its data.</p>
 
       <h2 id="runtimes"><span class="step">5</span>What each runtime does with it</h2>
       <div class="table"><table>
@@ -170,8 +167,8 @@ export const volumes: Lesson = {
       <div class="callout warn"><strong class="t">What Kevaso refuses</strong>
       <p>A volume's class can't change in place:
       <code>volume data: class can't change in place (local to shared); delete the silo to drop the volume</code>.
-      A claim's class and size can't change either: make another claim. A volume on a provider's class without a claim
-      is refused.</p>
+      A claim's class and size can't change either: make another claim. A volume without a claim is refused:
+      <code>every volume is a VolumeClaim's, local ones too</code>.</p>
       <p>On a microVM, a <code>local</code> volume larger than the host has left is refused and the silo does not
       start. A volume with no <code>size</code> counts as <code>10Gi</code>. The scheduler does not look at storage,
       so pick a host with room yourself, with <code>placement</code>.</p>

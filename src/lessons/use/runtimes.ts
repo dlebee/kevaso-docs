@@ -121,7 +121,7 @@ export const runtimes: Lesson = {
   <span class="hl">container:
     image: docker.io/library/python:3.12-slim
     command: [python3, -m, http.server, "8080", --directory, /data]</span>
-  volumes: [{ name: data, mountPath: /data }]
+  volumes: [{ name: data, claim: web-data, mountPath: /data }]   <span class="cm"># a VolumeClaim (Volumes)</span>
   ports: [{ name: http, port: 8080 }]</pre>
       <p>Without <code>container.command</code>, the image's own main process runs. For <code>ubuntu-24.04</code> that is
       one that sleeps, so you get a machine to <code>exec</code> into. On a container, init steps run as
