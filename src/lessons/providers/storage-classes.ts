@@ -103,9 +103,14 @@ export const storageClasses: Lesson = {
         <tr><td><code>provider</code>, <code>driver</code></td><td>Who makes the volumes. Fixed once set: make a new class to change them</td></tr>
         <tr><td><code>parameters</code></td><td>Strings handed to the driver with every call, on both sides. Their names are the driver's own</td></tr>
         <tr><td><code>secretRef</code></td><td>A Secret in <code>kevaso-system</code>, handed to the driver with every call, on both sides. Its keys are the driver's own</td></tr>
+        <tr><td><code>reclaimPolicy</code></td><td>What happens to a volume's data when its silo is deleted. <code>Retain</code>, the default, keeps it where it lives: at the provider, or on the host's disk. <code>Delete</code> removes it. A silo's own disk is never kept</td></tr>
       </table></div>
-      <p>A StorageClass is cluster-scoped. The class <code>local</code>, the host's own disk, is built in and has no
-      object. A class can't be named <code>local</code>.</p>
+      <p>A StorageClass is cluster-scoped. The class <code>local</code>, the host's own disk, is built in and needs no
+      object. An object named <code>local</code> may set only its <code>reclaimPolicy</code>:</p>
+      <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: StorageClass
+<span class="k">metadata</span>: { name: local }
+<span class="k">spec</span>: { <span class="hl">reclaimPolicy: Delete</span> }</pre>
 
       <h2 id="use"><span class="step">2</span>A silo names it</h2>
       <pre><span class="k">spec</span>:

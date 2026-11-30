@@ -162,8 +162,9 @@ export const restore: Lesson = {
       <p>A host you named with <code>--host-added</code> can't report on its own: the restored store has no record of it.
       Until you install it again with <code>kvoadm worker install</code>, or confirm it off, every silo the backup knew stays
       unsettled. Silos made after the restore settle at once.</p>
-      <p>After a settle, the other copies stay stopped, with their disks. Silos the restored state doesn't know are kept,
-      never deleted.</p>
+      <p>After a settle, the copies on the other hosts are deleted, with their own disks. A silo the restored state doesn't
+      have is assumed lost: its copy is deleted too. Its local volumes stay on that host. Data on a class that travels
+      comes back the normal way, from its storage.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The cluster CA came back with the backup, so the workers and every <code>kvo</code> context still trust the control

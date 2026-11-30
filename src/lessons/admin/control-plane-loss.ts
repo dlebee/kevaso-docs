@@ -158,6 +158,10 @@ export const controlPlaneLoss: Lesson = {
       <p>From the control plane, a cut-off worker and a dead one look the same. A second copy elsewhere could mean two
       writers of the same data. Kevaso does not guess.</p>
 
+      <div class="callout warn"><strong class="t">Plan for a worker that doesn't come back</strong>
+      <p>A worker that comes back is a bonus, not a plan. A silo's own disk is lost with its worker. Keep what must survive
+      on a volume, on a class that travels, so the silo can start again elsewhere. Don't wait for a worker to return.</p></div>
+
       <h2 id="cut"><span class="step">1</span>What silos do</h2>
       ${labHTML('lab-cut', 'A worker cut off from the control plane', cutSvg, cutBeats)}
 
@@ -178,9 +182,9 @@ export const controlPlaneLoss: Lesson = {
       <code>kvoadm</code> installs it. It kills a <code>Stop</code> silo when the last contact is older than that silo's
       <code>after</code>, even when <code>kevasod</code> itself is not running. On a host with no <code>Stop</code> silo it
       does nothing.</p>
-      <p>The control plane never starts a <code>Stop</code> silo elsewhere by itself. When its worker is back, the silo
-      starts there again. If a person moved it meanwhile (step 3 below), the worker removes its copy
-      instead.</p>
+      <p>The control plane never starts a <code>Stop</code> silo elsewhere by itself. If its worker does come back and
+      nobody moved the silo, it starts there again. If a person moved it meanwhile (step 3 below), the worker deletes its
+      copy.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p><code>api</code> ran through the whole cut. <code>signer</code> was down from the kill until hv1 was back,
@@ -196,11 +200,8 @@ export const controlPlaneLoss: Lesson = {
       <pre>bin/kvoadm kvo move silo api -n payments --to hv2 <span class="hl">--confirm-fenced</span></pre>
       <p>Add <code>--recreate</code> for a silo with <code>onHostLoss: Recreate</code>: it starts a fresh copy from its image.
       Say it only when it is true. If the old copy still runs, you now have two.</p>
-      <p>This works for a <code>Stop</code> silo too, once its fence has stopped it. When the old worker comes back, it
-      keeps its stopped copy until it can prove the move: the control plane it trusts says the silo was moved from it,
-      and the new host runs it. Then it deletes the copy and its own disk. Its volumes, on a class that travels, stay. If it can't
-      prove the move, the copy stays, and <code>bin/kvoadm kvo host kept hv1</code> lists it.
-      <code>bin/kvoadm kvo host kept hv1 --remove payments/api</code> deletes it.</p>
+      <p>This works for a <code>Stop</code> silo too, once its fence has stopped it. If the old worker comes back, it
+      deletes its copy and its own disk. Volumes on a class that travels stay with the silo.</p>
 
       <h2 id="held"><span class="step">4</span>A control plane older than the worker saw</h2>
       <p>The store numbers every change. If a control plane answers with a lower number than a worker already saw, the
