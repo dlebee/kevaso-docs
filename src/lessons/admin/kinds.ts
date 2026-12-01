@@ -49,7 +49,7 @@ const beats: Beat[] = [
     say: 'Create an object of the new kind. The schema fills in defaults and checks every field.',
     cmd: 'bin/kvoadm kvo apply -f orders.yaml',
     admin: true,
-    out: ['ok:database/orders created'],
+    out: ['ok:databases.acme.dev/orders created'],
     draw: (s) => {
       off(s, '#defines')
       show(s, '#obj', 'on', '#obj-k', '#obj-t')
@@ -73,7 +73,7 @@ const beats: Beat[] = [
     hold: 2200,
   },
   {
-    say: 'READY is empty. A kind is only data until a controller acts on it, and that program is yours to write.',
+    say: 'READY is empty. A kind is only data until a controller acts on it: that is an operator.',
     draw: (s) => {
       show(s, '#ctl', 'warn', '#ctl-t', '#ctl-s')
       cls(s, '#watches', 'on', 'hide')
@@ -138,7 +138,8 @@ export const kinds: Lesson = {
         <tr><td><code>apiVersion</code> of its objects</td><td><code>GROUP/VERSION</code>: <code>acme.dev/v1</code></td></tr>
       </table></div>
       <p>A defined kind can't take the name, plural or short name of a built-in kind, so
-      <code>kvo get silos</code> always means Kevaso's silos.</p>
+      <code>kvo get silos</code> always means Kevaso's silos. Labels under <code>kevaso.com/</code> are Kevaso's on
+      every kind, yours too: only <code>kvoadm</code> and Kevaso's controllers set them.</p>
 
       <h2 id="schema"><span class="step">3</span>The schema</h2>
       <p>The schema is a part of OpenAPI v3. Every field must be listed. A field the schema doesn't list is refused,
@@ -164,8 +165,9 @@ export const kinds: Lesson = {
 <span class="k">rules</span>:
   - <span class="k">verbs</span>: [get, list, watch, create, update, delete]
     <span class="k">resources</span>: [<span class="hl">databases.acme.dev</span>]</pre>
-      <p>A controller's role adds <code>update</code> on <code>databases.acme.dev/status</code>. Write the controller
-      with <code>sdk/controller</code>.</p>
+      <p>A controller's role adds <code>update</code> on <code>databases.acme.dev/status</code>. With
+      <code>scale: { specReplicasPath: .spec.replicas, statusReplicasPath: .status.replicas }</code> under
+      <code>subresources</code>, <code>kvo scale</code> sets the count without knowing the schema.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>One YAML file gave the cluster a new kind at runtime, with its own checks and columns. It is served like a
@@ -176,7 +178,8 @@ export const kinds: Lesson = {
       role. A definition with objects left can't be deleted. Delete the objects first.</p></div>
 
       <p>The schema checks one kind. For rules across kinds and namespaces, next:
-      <a href="#/admin/policies">Policies</a>.</p>`
+      <a href="#/admin/policies">Policies</a>. To give a kind its controller, see
+      <a href="#/admin/operators">Operators</a>.</p>`
     return runLab(root, 'lab-kinds', beats)
   },
 }

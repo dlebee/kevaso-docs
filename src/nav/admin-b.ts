@@ -6,6 +6,7 @@ import { certificates } from '../lessons/admin/certificates.ts'
 import { plugins } from '../lessons/admin/plugins.ts'
 import { kinds } from '../lessons/admin/kinds.ts'
 import { policies } from '../lessons/admin/policies.ts'
+import { operators } from '../lessons/admin/operators.ts'
 
 /** Part: admin. An item without `lesson` shows as planned. */
 export const admin_b: NavSection[] = [
@@ -26,9 +27,10 @@ export const admin_b: NavSection[] = [
   {
     title: 'Extend',
     items: [
-      { title: 'Plugins', lesson: plugins, blurb: 'Install a provider or an operator, with only what it shows you first.' },
+      { title: 'Extend a cluster', lesson: plugins, blurb: 'Drivers, providers, operators and plugins: what each is and who adds it.' },
       { title: 'Your own kinds', lesson: kinds, blurb: 'Define a kind at runtime with a KindDefinition.' },
       { title: 'Policies', lesson: policies, blurb: 'CEL rules that set fields or refuse a write.' },
+      { title: 'Operators', lesson: operators, blurb: 'Your own kinds with a controller, running in a silo as a service account.' },
     ],
   },
 ]

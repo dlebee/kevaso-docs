@@ -80,12 +80,17 @@ export const juicefsVolumes: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Providers · JuiceFS</span>
       <h1>Volumes that <span class="grad">follow</span> a silo</h1>
-      <p class="lead">A volume on a JuiceFS class is a folder in a shared file system. Any worker that runs the node
+      <p class="lead">A volume on a JuiceFS <a href="#/providers/storage-classes">StorageClass</a> is a folder in that class's file system. Any worker that runs the node
       side can mount it, in any region, so the silo can move to any of them with its data.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="ask"><span class="step">1</span>Ask for one</h2>
       <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: VolumeClaim
+<span class="k">metadata</span>: { name: db-1-data, namespace: payments }
+<span class="k">spec</span>: { <span class="hl">class: juicefs</span>, <span class="hl">size: 200Gi</span> }
+---
+<span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo
 <span class="k">metadata</span>: { name: db-1, namespace: payments }
 <span class="k">spec</span>:
@@ -93,16 +98,22 @@ export const juicefsVolumes: Lesson = {
   container:
     image: ghcr.io/example/db:5.2
   volumes:
-    - { name: data, <span class="hl">class: juicefs</span>, <span class="hl">size: 200Gi</span>, mountPath: /data }
+    - { name: data, claim: db-1-data, mountPath: /data }
   availability: { onHostLoss: Recreate }</pre>
       <p><code>size</code> is required. It is a quota on the volume's folder, in whole GiB, rounded up. Writes past it
-      fail. Grow <code>size</code> in the spec and the quota grows with the silo running.</p>
+      fail.</p>
+      <p>To grow it, raise the claim's <code>size</code> and apply it again. The class must say
+      <code>allowVolumeExpansion: true</code>, as the example class does. The provider raises the folder's quota at once, on every host, with the silo running. There is nothing to
+      grow on the host: the file system is JuiceFS's. <code>kvo get volumeclaims -n payments</code> says
+      <code>Bound, resizing 200Gi→300Gi</code> until the quota is raised, then <code>CAPACITY</code> is
+      <code>300Gi</code>.</p>
 
       <h2 id="move"><span class="step">2</span>Move it, data and all</h2>
       ${labHTML('lab-juicefs-volumes', 'One folder, any worker', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>Nothing was attached to a host, and nothing was copied. The data stayed in the bucket. The new worker's node
+      <p>Nothing was attached to a host, and nothing was copied. The data stayed in the bucket. The volume is the folder
+      <code>volumes/CLAIM-UID/db-1-data</code>, and the silo's <code>status.volumes</code> shows it as the handle. The new worker's node
       side mounted the volume's folder, and the silo got only that folder. It never sees another volume's files or a
       credential.</p></div>
 
@@ -119,7 +130,7 @@ export const juicefsVolumes: Lesson = {
   vm: { image: ubuntu-24.04 }
   <span class="hl">disk: { class: juicefs, size: 40Gi }</span>
   volumes:
-    - { name: home, class: juicefs, size: 100Gi, mountPath: /home/dev }
+    - { name: home, claim: dev-home, mountPath: /home/dev }   <span class="cm"># a VolumeClaim on juicefs</span>
   availability: { onHostLoss: Move }</pre>
 
       <h2 id="not"><span class="step">4</span>What isn't handled</h2>
@@ -127,14 +138,14 @@ export const juicefsVolumes: Lesson = {
         <tr><th>Case</th><th>Today</th></tr>
         <tr><td>A silo that doesn't run as root</td><td>Not handled. The volume's folder is owned by root with mode <code>0711</code>, so a program running as another user can't write to it</td></tr>
         <tr><td>One volume shared by several silos</td><td>Not possible. The API has no such field</td></tr>
-        <tr><td>A volume with no <code>size</code></td><td>Refused: <code>volume … needs a size: give it one in the silo's volumes[].size (e.g. 10Gi)</code></td></tr>
-        <tr><td>Removing the plugin while volumes use it</td><td>Not refused. Running silos keep their mounts, and the silo says <code>VolumesPending</code> until the plugin is back</td></tr>
+        <tr><td>A volume with no <code>size</code></td><td>Refused at apply: <code>a volume on a plugin's storage class needs a size (e.g. 10Gi)</code></td></tr>
+        <tr><td>Deleting the class while a silo's volume is on it</td><td>Refused: <code>StorageClass juicefs is in use: silo payments/db-1, claim payments/db-1-data are on it; delete the silos, then their claims (each claim's Volume follows its reclaimPolicy; its data is deleted through its class)</code>. The Provider can't go while a class names it</td></tr>
       </table></div>
 
       <h2 id="classes"><span class="step">5</span>Which class goes where</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Where it lives</th><th>Can the silo move?</th></tr>
-        <tr><td><code>local</code> (the default)</td><td>On the silo's host</td><td>No: pinned to its host</td></tr>
+        <tr><td><code>local</code></td><td>On the host its first silo ran on</td><td>No: pinned to that host</td></tr>
         <tr><td><code>linode-block</code></td><td>A volume in one region</td><td>Another host in the same region</td></tr>
         <tr><td><code>juicefs</code>, or the name you gave it</td><td>A bucket and a metadata database</td><td>Any host that runs the node side</td></tr>
       </table></div>

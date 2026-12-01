@@ -73,8 +73,8 @@ export const backup: Lesson = {
 
       <h2 id="take"><span class="step">1</span>Take one</h2>
       ${labHTML('lab-backup', 'One command, one sealed file', svg, beats)}
-      <p>After <code>init</code>, the machine's name is enough: the cluster folder has the SSH key and the host key. Give each
-      backup its own file name.</p>
+      <p>The machine's name is enough: the <a href="#/admin/cluster-folder">cluster folder</a> has its SSH address, its host
+      key and your key. Give each backup its own file name.</p>
 
       <h2 id="holds"><span class="step">2</span>What a backup holds</h2>
       <div class="table"><table>
@@ -104,7 +104,7 @@ export const backup: Lesson = {
       just for this.</p>
 
       <h2 id="key"><span class="step">4</span>The recovery key</h2>
-      <p>The <strong>recovery key</strong> is the <code>KVR1-…</code> key that <code>kvoadm init</code> printed once. The
+      <p>The <strong>recovery key</strong> is the <code>KVR1-…</code> key that <code>kvoadm system install</code> printed once. The
       control plane can make a backup without it, but only the key opens one.</p>
       <div class="table"><table>
         <tr><th>Someone has</th><th>They can read</th></tr>
@@ -119,9 +119,12 @@ export const backup: Lesson = {
 
       <div class="callout warn"><strong class="t">If the recovery key leaks</strong>
       <p>Replace it, and save the new key it prints:</p>
-      <pre>bin/kvoadm kms rotate root@203.0.113.10 --ssh-key ~/.ssh/kevaso_ed25519 <span class="hl">--new-recovery-key</span></pre>
+      <pre>bin/kvoadm kms rotate hv1 <span class="hl">--new-recovery-key</span></pre>
       <p>Then take a new backup, delete the backups taken before (the leaked key opens them), and change the secrets that
-      matter.</p></div>
+      matter.</p>
+      <p>Rotating works on a cluster with one system node only. With more, each keeps its own copy of the master key, and
+      the rotate is refused before any key is made: <code>the master key can't be rotated on a cluster with 3 system nodes
+      yet: each keeps its own copy</code>. A db-only system node counts.</p></div>
 
       <p>A backup you never restored is a hope. Next: <a href="#/admin/restore">restore one onto a fresh machine</a>.</p>`
     return runLab(root, 'lab-backup', beats)

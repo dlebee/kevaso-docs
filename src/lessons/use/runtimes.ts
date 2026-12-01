@@ -121,11 +121,14 @@ export const runtimes: Lesson = {
   <span class="hl">container:
     image: docker.io/library/python:3.12-slim
     command: [python3, -m, http.server, "8080", --directory, /data]</span>
-  volumes: [{ name: data, mountPath: /data }]
+  volumes: [{ name: data, claim: web-data, mountPath: /data }]   <span class="cm"># a VolumeClaim (Volumes)</span>
   ports: [{ name: http, port: 8080 }]</pre>
       <p>Without <code>container.command</code>, the image's own main process runs. For <code>ubuntu-24.04</code> that is
       one that sleeps, so you get a machine to <code>exec</code> into. On a container, init steps run as
       <strong>init containers</strong>: each in a container of its own, before the main one starts.</p>
+      <p>An image in a private registry needs a pull secret, and only <code>docker</code> and <code>podman</code> take one.
+      OpenShell pulls through its own gateway, so <code>container.pull</code> is refused on <code>openshell</code> and
+      <code>openshell-container</code>: see <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
       <h2 id="policy"><span class="step">4</span>What a sandbox may reach</h2>
       <p>A grant opens a host and a port. An <strong>OpenShellPolicy</strong> is finer: a path, read-only or read-write

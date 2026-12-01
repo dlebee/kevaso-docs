@@ -106,9 +106,9 @@ export const panesApp: Lesson = {
       <ul>
         <li>The header drags the window, its edges resize it, and the × turns the pane off.</li>
         <li><strong>A pane can't move, resize, focus or close its window.</strong> What its page asks for is ignored.</li>
-        <li>The rim shows the silo's name, namespace and host, and marks for <em>stale</em>, <em>needs you</em> and <em>untrusted</em>. A pane can't pose as another silo.</li>
+        <li>The rim shows the silo's name, namespace and host, and marks for <em>stale</em> and <em>needs you</em>. A pane can't pose as another silo.</li>
         <li>With "Notify me when a pane needs me" ticked, a notification says <code>SILO needs you · PANE · NAMESPACE</code>, at most once a minute for a pane.</li>
-        <li>A silo labelled <code>kevaso.com/trust: untrusted</code> gets a striped rim. So does one the app can't read.</li>
+        <li>Every pane is drawn the same way. What a silo sends is its own word, never vouched for, so the app treats all of it as untrusted.</li>
       </ul>
 
       <div class="callout ok"><strong class="t">What just happened</strong>

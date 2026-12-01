@@ -100,7 +100,7 @@ export const linodeNodebalancers: Lesson = {
 <span class="k">spec</span>:
   runtime: docker
   container: { image: docker.io/library/nginx:1.27-alpine }
-  resources: { cpu: 1, memory: 256Mi }
+  resources: { requests: { cpu: 1, memory: 256Mi } }
   ports:
     - { name: http, port: 80 }
   services:
@@ -111,7 +111,7 @@ export const linodeNodebalancers: Lesson = {
       ${labHTML('lab-linode-nb', 'One address in front, two workers behind', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>The plugin made a NodeBalancer with one config per port. Each sends to a <strong>node port</strong> on the
+      <p>The provider's controller side made a NodeBalancer with one config per port. Each sends to a <strong>node port</strong> on the
       silo's worker over the private network. The worker forwards that port only from the NodeBalancer's addresses,
       so it isn't open to the internet. The addresses are in the silo's status as
       <code>status.service.loadBalancerIP</code> and <code>status.service.loadBalancerIPv6</code>.</p></div>

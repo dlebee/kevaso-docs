@@ -24,8 +24,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="Two L
 const beats: Beat[] = [
   {
     say: 'An admin asks Linode for a reserved IPv4 in the region. Kevaso shares it with the workers there.',
-    cmd: 'bin/kvoadm kvo create ip edge -n shop --type Provider --provider linode --region ca-central',
-    admin: true,
+    cmd: 'kvo create ip edge -n shop --type Provider --provider linode --region ca-central',
     out: ['ok:ip/edge created: its address shows in kvo get ips once reserved; a silo uses it with hostPort: { ip: edge }'],
     draw: (s) => {
       on(s, '#region')
@@ -77,7 +76,7 @@ export const linodeIp: Lesson = {
       <h1>An IP that <span class="grad">follows</span> the silo</h1>
       <p class="lead">On Linode, an <strong>IP of type Provider</strong> is an IPv4 address Linode reserves for you. Whichever
       worker runs the silo announces it, so when the silo moves within the region, the address moves with it.</p>
-      <p><span class="who">created by <b>an admin of the namespace</b> · <code>kvoadm kvo</code></span>
+      <p><span class="who">created by <b>an admin of the namespace</b> · <code>kvo</code></span>
       <span class="who">used by <b>you</b> · <code>kvo</code></span></p>
 
       ${labHTML('lab-ip', 'One address, two workers', svg, beats)}

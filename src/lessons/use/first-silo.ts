@@ -78,14 +78,15 @@ export const firstSilo: Lesson = {
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="smallest"><span class="step">1</span>The smallest silo</h2>
-      <p>This is a whole manifest. With no <code>resources</code> or <code>disk</code>, a microVM gets 1 CPU, 1 GiB of memory and
-      a 20 GiB disk. Whatever you put on its disk stays there across stops and restarts.</p>
+      <p>This is a whole manifest. A microVM needs a size, so <code>resources.requests</code> is required:
+      here 1 CPU and 1 GiB. With no <code>disk</code>, it gets a 20 GiB disk. Whatever you put on its disk stays there across stops and restarts.</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo
 <span class="k">metadata</span>: { name: plain, namespace: demo }
 <span class="k">spec</span>:
   <span class="hl">runtime: cloud-hypervisor</span>      <span class="cm"># a microVM with its own kernel</span>
-  <span class="hl">vm: { image: ubuntu-24.04 }</span>    <span class="cm"># what it boots</span></pre>
+  <span class="hl">vm: { image: ubuntu-24.04 }</span>    <span class="cm"># what it boots</span>
+  <span class="hl">resources: { requests: { cpu: 1, memory: 1Gi } }</span>   <span class="cm"># a VM is made this size</span></pre>
 
       <h2 id="describe"><span class="step">2</span>Describe one that sets itself up</h2>
       <p><strong>Init steps</strong> are scripts that run as root inside the silo, in order, before it is Ready.
@@ -96,7 +97,7 @@ export const firstSilo: Lesson = {
 <span class="k">spec</span>:
   runtime: cloud-hypervisor
   vm: { image: ubuntu-24.04 }
-  resources: { cpu: 1, memory: 1Gi }
+  resources: { requests: { cpu: 1, memory: 1Gi } }
   disk: { size: 10Gi }             <span class="cm"># its own disk, kept for its whole life</span>
   <span class="hl">init:
     steps:

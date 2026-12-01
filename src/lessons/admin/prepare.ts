@@ -13,7 +13,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="You m
   <text x="139" y="147" text-anchor="middle" class="sub hide" id="pub-t">public key (.pub)</text>
   <g class="box ghost" id="fp"><rect x="34" y="172" width="210" height="46" rx="9"/></g>
   <text x="139" y="192" text-anchor="middle" class="sub hide" id="fp-t">fingerprint, written down</text>
-  <text x="139" y="208" text-anchor="middle" class="tiny hide" id="fp-s">--host-key SHA256:…</text>
+  <text x="139" y="208" text-anchor="middle" class="tiny hide" id="fp-s">host-key=SHA256:…</text>
   <path class="wire" id="copy" d="M264 142 L430 142"/>
   <text x="347" y="132" text-anchor="middle" class="tiny hide" id="copy-t">public half only</text>
   <path class="wire" id="read" d="M430 195 L264 195"/>
@@ -66,10 +66,7 @@ const beats: Beat[] = [
     hold: 2400,
   },
   {
-    say: 'From now on kvoadm checks the machine for you. Add --dry-run to only look at it.',
-    cmd: `bin/kvoadm init root@203.0.113.10 --ssh-key ~/.ssh/kevaso_ed25519 --host-key ${FP} --kevasod bin/kevasod-linux-amd64 --dry-run`,
-    admin: true,
-    out: ["What's on this machine:", 'ok:  ✓ operating system    Ubuntu 24.04.1 LTS', 'ok:  ✓ CPU                 x86_64            build kevasod with GOARCH=amd64'],
+    say: 'You give the fingerprint to kvoadm with the machine, as host-key= in its --host. From then on kvoadm checks it for you.',
     draw: (s) => off(s, '#read'),
     hold: 2800,
   },
@@ -139,10 +136,11 @@ export const prepare: Lesson = {
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
       <p><code>host key not trusted: got SHA256:…, expected SHA256:…</code>: this is another machine than the one you wrote
       down, or it was reinstalled. Read the fingerprint again.</p>
-      <p><code>… has a passphrase: load it with ssh-add first</code>: run <code>ssh-add ~/.ssh/kevaso_ed25519</code>.</p>
+      <p><code>… has a passphrase: load it with ssh-add first (or run kvoadm in a terminal)</code>: run <code>ssh-add ~/.ssh/kevaso_ed25519</code>.</p>
       <p><code>fix the ✗ lines first: nothing was changed</code>: the check found something that stops the install.</p></div>
 
-      <p>Next: <a href="#/admin/single-node">install the control plane</a> on the machine, or <a href="#/admin/workers">add it as a worker</a>.</p>`
+      <p>Next: <a href="#/admin/cluster-folder">make the cluster folder</a>, which records your key, then install the
+      control plane on the machine or add it as a worker.</p>`
     return runLab(root, 'lab-prepare', beats)
   },
 }

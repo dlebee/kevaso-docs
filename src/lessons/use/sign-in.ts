@@ -137,7 +137,9 @@ kvo ctx home</pre>
 
       <h2 id="ci"><span class="step">4</span>In CI</h2>
       <p>A script signs in as a <strong>service account</strong> with a token: set <code>KVO_TOKEN</code> to the token and
-      <code>KVO_CA_FILE</code> to the cluster CA. A namespace admin makes the account and mints the token.</p>
+      <code>KVO_CA_FILE</code> to the cluster CA. A namespace admin makes the account and mints the token with
+      <code>kvo create token NAME -n NS</code>. A silo can run as a service account too:
+      <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
       <p>You are signed in. Before your first silo, take five minutes for <a href="#/use/concepts">the words Kevaso
       uses</a>.</p>`

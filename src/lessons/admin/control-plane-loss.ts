@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const cutSvg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="Worker hv1 loses the control plane. The silo api keeps running. The silo signer, which asked for Stop, is killed by the fence after two minutes, and starts on hv2 only once hv1 has reported the stop.">
+const cutSvg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="Worker hv1 loses the control plane. The silo api keeps running. The silo signer, which asked for Stop, is killed by the fence after two minutes, and starts on hv1 again when contact returns. Nothing is started on hv2.">
   <g class="box" id="cp"><rect x="14" y="20" width="180" height="70" rx="14"/></g>
   <text x="104" y="50" text-anchor="middle" class="label">control plane</text>
   <text x="104" y="70" text-anchor="middle" class="tiny hide" id="cp-s">marks hv1 Unknown</text>
@@ -65,14 +65,14 @@ const cutBeats: Beat[] = [
     hold: 2600,
   },
   {
-    say: 'Contact returns, and hv1 reports that the fence stopped its copy. Only then does signer start elsewhere.',
+    say: 'Contact returns, and signer starts again on hv1. Nothing was started on hv2: only a person can move it while hv1 is cut off.',
     draw: (s) => {
       on(s, '#link')
       cls(s, '#hv1, #fence', '', 'warn')
       cls(s, '#cp-s', 'hide')
-      cls(s, '#sg', 'ghost', 'bad')
-      cls(s, '#sg2', 'on', 'ghost')
-      cls(s, '#sg2-t, #sg2-p', '', 'hide')
+      cls(s, '#sg', '', 'bad')
+      text(s, '#sg-p', 'Running')
+      cls(s, '#sg-p', 'phase', 'tiny')
     },
     hold: 3200,
   },
@@ -120,7 +120,7 @@ const holdBeats: Beat[] = [
   },
   {
     say: 'You checked that this control plane is the newest of the cluster. The command says what it will do, and asks.',
-    cmd: 'bin/kvoadm host trust-control-plane root@baremetal-1',
+    cmd: 'bin/kvoadm host trust-control-plane baremetal-1',
     admin: true,
     out: [
       'kvoadm will keep it as /var/lib/kevaso/control-plane-watermark.json.unreadable-TIME and restart kevasod: the worker then trusts the control plane it reaches next as its own.',
@@ -158,6 +158,10 @@ export const controlPlaneLoss: Lesson = {
       <p>From the control plane, a cut-off worker and a dead one look the same. A second copy elsewhere could mean two
       writers of the same data. Kevaso does not guess.</p>
 
+      <div class="callout warn"><strong class="t">Plan for a worker that doesn't come back</strong>
+      <p>A worker that comes back is a bonus, not a plan. A silo's own disk is lost with its worker. Keep what must survive
+      on a volume, on a class that travels, so the silo can start again elsewhere. Don't wait for a worker to return.</p></div>
+
       <h2 id="cut"><span class="step">1</span>What silos do</h2>
       ${labHTML('lab-cut', 'A worker cut off from the control plane', cutSvg, cutBeats)}
 
@@ -178,12 +182,12 @@ export const controlPlaneLoss: Lesson = {
       <code>kvoadm</code> installs it. It kills a <code>Stop</code> silo when the last contact is older than that silo's
       <code>after</code>, even when <code>kevasod</code> itself is not running. On a host with no <code>Stop</code> silo it
       does nothing.</p>
-      <p>A <code>Stop</code> silo starts elsewhere without a person only when its host reported the stop, and its
-      <code>onHostLoss</code> is <code>Recreate</code>, or <code>Move</code> on storage that can move. Silence, however long,
-      is never enough.</p>
+      <p>The control plane never starts a <code>Stop</code> silo elsewhere by itself. If its worker does come back and
+      nobody moved the silo, it starts there again. If a person moved it meanwhile (step 3 below), the worker deletes its
+      copy.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p><code>api</code> ran through the whole cut. <code>signer</code> was down from the kill until its host reported it,
+      <p><code>api</code> ran through the whole cut. <code>signer</code> was down from the kill until hv1 was back,
       so it never ran twice. That is the trade: <code>Stop</code> buys one copy at most, and pays with downtime.</p></div>
 
       <div class="callout warn"><strong class="t">Don't use Stop with one control plane</strong>
@@ -196,6 +200,8 @@ export const controlPlaneLoss: Lesson = {
       <pre>bin/kvoadm kvo move silo api -n payments --to hv2 <span class="hl">--confirm-fenced</span></pre>
       <p>Add <code>--recreate</code> for a silo with <code>onHostLoss: Recreate</code>: it starts a fresh copy from its image.
       Say it only when it is true. If the old copy still runs, you now have two.</p>
+      <p>This works for a <code>Stop</code> silo too, once its fence has stopped it. If the old worker comes back, it
+      deletes its copy and its own disk. Volumes on a class that travels stay with the silo.</p>
 
       <h2 id="held"><span class="step">4</span>A control plane older than the worker saw</h2>
       <p>The store numbers every change. If a control plane answers with a lower number than a worker already saw, the
@@ -211,17 +217,17 @@ export const controlPlaneLoss: Lesson = {
         <tr><td>Where you see it</td><td><code>ControlPlaneBehind</code>, status <code>True</code>, reason <code>Held</code>, in <code>bin/kvoadm kvo describe host</code></td></tr>
       </table></div>
       <p>The condition's message:</p>
-      <pre>the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm init --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host <span class="hl">(it doesn't end by itself)</span></pre>
+      <pre>the control plane is older than what this worker saw: kept history … revision … (epoch …), seen history … revision … (epoch …). Every silo keeps running as it is and nothing is applied until a deliberate restore (kvoadm system install --restore) starts a new history, or a person who checked the control plane runs kvoadm host trust-control-plane [USER@]ADDRESS for this host <span class="hl">(it doesn't end by itself)</span></pre>
       <p>So a hold ends in two ways: a <a href="#/admin/restore">deliberate restore</a>, or
       <code>kvoadm host trust-control-plane</code>. Run it only once you know that control plane is the newest of this
       cluster, and that every silo this host runs is placed here in it.</p>
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
-        <tr><td><code>[USER@]ADDRESS</code></td><td>The worker. The user defaults to <code>root</code></td></tr>
-        <tr><td><code>--ssh-key PATH</code></td><td>The key to log in with. Without it, your key from the cluster folder</td></tr>
+        <tr><td><code>HOST</code> or <code>[USER@]ADDRESS</code></td><td>The worker: its name, or its address. The user defaults to <code>root</code>. Your key comes from the cluster folder</td></tr>
         <tr><td><code>--host-key SHA256:…</code></td><td>The machine's host key. Without it, you confirm the fingerprint</td></tr>
         <tr><td><code>--ssh-port N</code></td><td>The machine's SSH port (default 22)</td></tr>
+        <tr><td><code>--ssh-wait D</code></td><td>How long to wait for its SSH to answer (default 60 s)</td></tr>
         <tr><td><code>--data DIR</code></td><td>The worker's data directory (default <code>/var/lib/kevaso</code>)</td></tr>
         <tr><td><code>--yes</code></td><td>Don't ask</td></tr>
       </table></div>

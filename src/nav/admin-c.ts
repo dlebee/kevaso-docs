@@ -13,8 +13,8 @@ export const admin_c: NavSection[] = [
     items: [
       { title: 'Upgrade', lesson: upgrade, blurb: 'kvoadm upgrade: one build per system, and silos keep running.' },
       { title: 'Back up', lesson: backup, blurb: 'kvoadm backup: one sealed file, every day, and the recovery key.' },
-      { title: 'Restore', lesson: restore, blurb: 'kvoadm init --restore: the same cluster on a fresh machine.' },
-      { title: 'More control planes', lesson: ha, blurb: 'The etcd store and three system nodes: lose one, nothing stops.' },
+      { title: 'Restore', lesson: restore, blurb: 'kvoadm system install --restore: the same cluster on a fresh machine.' },
+      { title: 'More control planes', lesson: ha, blurb: 'kvoadm system add: three votes in the store, so losing one stops nothing.' },
       { title: 'When the control plane is lost', lesson: controlPlaneLoss, blurb: 'What silos do, the fence, and a worker that holds.' },
     ],
   },

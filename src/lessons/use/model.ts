@@ -176,12 +176,17 @@ HOST    . NETWORK                 . kevaso</pre>
       <div class="table"><table>
         <tr><th>Who asks for <code>api.payments.kevaso</code></th><th>Gets</th></tr>
         <tr><td>A silo</td><td>The silo IP</td></tr>
+        <tr><td>A host</td><td>The internal IP of the host where the service opens on it. A service with no internal way in has no name for a host (<code>NXDOMAIN</code>)</td></tr>
         <tr><td>A machine on the host's network</td><td>The host's internal IP. If the service doesn't open on it, the external IP</td></tr>
         <tr><td>Anyone else</td><td>The host's external IP</td></tr>
       </table></div>
       <p>Inside a silo, <strong>short names</strong> work too: <code>api</code> in the same namespace,
       <code>api.payments</code> from another. A silo resolves services by their plain name only: no host names, no
       internal or external answers.</p>
+      <p>A host never reaches a silo on its silo IP: the mesh carries silo to silo. A process on a host reaches a silo
+      only through a <code>HostPort</code> on the internal IP whose <code>sources</code> list that host, so that is what
+      the plain name gives it. <code>api.payments.mesh.kevaso</code> still answers
+      from a host.</p>
 
       <div class="callout warn"><strong class="t">A name is not permission</strong>
       <p>Resolving a name opens nothing: <code>allowFrom</code> still decides whether a silo's connection is accepted.

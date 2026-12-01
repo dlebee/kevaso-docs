@@ -119,10 +119,11 @@ export const concepts: Lesson = {
         <tr><th></th><th><code>kvo</code></th><th><code>kvoadm</code></th></tr>
         <tr><td>For</td><td>Using the platform</td><td>Running the platform</td></tr>
         <tr><td>Talks to</td><td>The API, as you</td><td>Machines over SSH for setup, and the API as a cluster admin</td></tr>
-        <tr><td>Examples</td><td><code>apply</code>, <code>get</code>, <code>exec</code>, <code>login</code></td><td><code>init</code>, <code>host add</code>, <code>users invite</code></td></tr>
+        <tr><td>Examples</td><td><code>apply</code>, <code>get</code>, <code>exec</code>, <code>login</code></td><td><code>init</code>, <code>worker install</code>, <code>upgrade</code></td></tr>
       </table></div>
       <p>A plain <code>kvo</code> user is an <code>editor</code>: you make and change silos and what goes with them.
-      Namespaces, roles, hosts and opening things to the outside are an admin's.</p>
+      Namespaces, roles, hosts and opening things to the outside are an admin's. A cluster admin does those with
+      <code>kvo</code> too: labelling hosts, inviting people, installing ingress classes.</p>
 
       <p>That is the whole vocabulary. Now make <a href="#/use/first-silo">your first silo</a>.</p>`
     return runLab(root, 'lab-concepts', beats)

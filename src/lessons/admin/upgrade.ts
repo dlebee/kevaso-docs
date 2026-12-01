@@ -125,12 +125,12 @@ export const upgrade: Lesson = {
         <tr><td><code>--dry-run</code></td><td>Only the plan</td></tr>
         <tr><td><code>--batch N</code></td><td>How many workers restart at once (default 2)</td></tr>
         <tr><td><code>--version V</code></td><td>Must be the version the binary reports. A binary that reports none, or another one, is refused</td></tr>
-        <tr><td><code>--ssh-key PATH</code></td><td>The key for the hosts</td></tr>
-        <tr><td><code>--cluster NAME</code></td><td>The cluster folder to act from (default: the only one, or <code>$KVOADM_CLUSTER</code>)</td></tr>
+        <tr><td><code>--cluster NAME</code></td><td>The <a href="#/admin/cluster-folder">cluster folder</a> to act from (default: the only one, or <code>$KVOADM_CLUSTER</code>)</td></tr>
       </table></div>
+      <p>The folder knows every host, its SSH address, its host key and your key, so the command names no machine.</p>
 
       <h2 id="order"><span class="step">3</span>The order</h2>
-      <p>System nodes go first: light nodes, then the others, the leader last. Then workers, a few at a time. After each
+      <p>System nodes go first, one at a time: <code>db-only</code> hosts, then the others, the leader last. Then workers, a few at a time. After each
       host, <code>kvoadm</code> waits until it is <code>Ready</code> and reports the new version. It stops at the first
       failure and says what is left.</p>
       <p>Each host checks the binary's signature against the key it was set up with. It runs the new program once before the
@@ -153,7 +153,9 @@ export const upgrade: Lesson = {
       <p>It asks every host before it changes any. A host with no build for its system stops the roll:
       <code>no --kevasod for mac1 (darwin/arm64): give a build for each (nothing was changed)</code>.</p>
       <p>It also refuses when restarting one more system node would lose the store's majority, when two builds are for the
-      same system, when the builds carry different versions, and when the move breaks the version rule.</p></div>
+      same system, when the builds carry different versions, and when the move breaks the version rule. With exactly two
+      system nodes it says to add a third vote first:
+      <code>kvoadm system add --host NAME=ADDRESS,db-only</code>.</p></div>
 
       <p>An upgrade doesn't protect you from losing the machine. Next: <a href="#/admin/backup">take a backup</a>.</p>`
     return runLab(root, 'lab-upgrade', beats)

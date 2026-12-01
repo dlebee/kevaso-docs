@@ -2,7 +2,6 @@ import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, cls, text, type Beat } from '../../ui/lab.ts'
 
 const FP = 'SHA256:kVvp5Yv9fNU4r4yX2P7+O99SU45jwdxC60ylimGFta4'
-const WAY_IN = `--ssh-port 60022 --ssh-key ~/.lima/_config/user --host-key ${FP}`
 
 const svg = `<svg class="viz" viewBox="0 0 720 260" role="img" aria-label="On your Mac, kvoadm reaches a Lima VM over a forwarded SSH port, installs a control plane and a worker in it, and a microVM silo starts inside the VM.">
   <g class="box" id="mac"><rect x="14" y="20" width="692" height="226" rx="14"/></g>
@@ -63,22 +62,20 @@ const beats: Beat[] = [
     hold: 2400,
   },
   {
-    say: 'Install the control plane. It asks two hardening questions: answer No to both here.',
-    cmd: `bin/kvoadm init you@127.0.0.1 ${WAY_IN} --kevasod bin/kevasod-linux-arm64 --name local --cluster local --api-server https://127.0.0.1:6443`,
+    say: "Make the cluster's folder, with the key Lima made. This touches no machine.",
+    cmd: 'bin/kvoadm init --ssh-key ~/.lima/_config/user --cluster local',
     admin: true,
-    out: ['ok:→ cluster local created on this host'],
+    out: ["ok:→ cluster folder /Users/you/.kevaso/clusters/local made for cluster local: cluster.yaml is the team's (never a secret), local.yaml is this machine's"],
+    draw: (s) => on(s, '#tools'),
+  },
+  {
+    say: 'Install the control plane and a worker in one go. It asks two hardening questions: answer No to both here.',
+    cmd: `bin/kvoadm system install --host local=you@127.0.0.1:60022,host-key=${FP} --kevasod bin/kevasod-linux-arm64 --api-server https://127.0.0.1:6443 --worker --loop-storage 40G`,
+    admin: true,
+    out: ['ok:→ cluster local created on this host (its record in /var/lib/kevaso)'],
     draw: (s) => {
       on(s, '#tools', '#ssh')
       show(s, '#cp', '#cp-t')
-    },
-    hold: 2400,
-  },
-  {
-    say: 'Let the same VM run silos. A 40 GB sparse file stands in for a real disk.',
-    cmd: `bin/kvoadm host enable-worker you@127.0.0.1 ${WAY_IN} --runtime cloud-hypervisor --loop-storage 40G`,
-    admin: true,
-    out: ['→ kevasod restarted with the worker (cloud-hypervisor), and its fence (kevaso-fence.service). Its runtimes install now: kvoadm kvo watch hosts'],
-    draw: (s) => {
       cls(s, '#wk', 'warn', 'ghost')
       cls(s, '#wk-t, #wk-s', '', 'hide')
     },
@@ -151,7 +148,9 @@ export const local: Lesson = {
 
       <h2 id="cluster"><span class="step">2</span>A cluster in a VM</h2>
       <p>Save these two files first. In the commands, replace <code>you</code> with your Mac login name, <code>60022</code>
-      with your port and the fingerprint with yours. The key is the one Lima made, <code>~/.lima/_config/user</code>.</p>
+      with your port and the fingerprint with yours. The key is the one Lima made, <code>~/.lima/_config/user</code>, and
+      <code>kvoadm init</code> records it in the <a href="#/admin/cluster-folder">cluster folder</a>. After that, the
+      folder knows the VM as <code>local</code>.</p>
       <pre><span class="cm"># demo.yaml</span>
 <span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Namespace
@@ -163,7 +162,7 @@ export const local: Lesson = {
 <span class="k">spec</span>:
   <span class="k">runtime</span>: cloud-hypervisor
   <span class="k">vm</span>: { image: ubuntu-24.04 }
-  <span class="k">resources</span>: { cpu: 1, memory: 1Gi }
+  <span class="k">resources</span>: { requests: { cpu: 1, memory: 1Gi } }
   <span class="k">disk</span>: { size: 10Gi }
   <span class="k">init</span>:
     <span class="k">steps</span>:
@@ -176,8 +175,10 @@ export const local: Lesson = {
         <tr><td><code>--vm-type=vz</code></td><td>Apple's own hypervisor</td></tr>
         <tr><td><code>--nested-virt</code></td><td>KVM inside the VM, for microVM silos</td></tr>
         <tr><td><code>--mount-none</code></td><td>Don't share your home folder with the VM: Kevaso treats it as its own machine</td></tr>
+        <tr><td><code>127.0.0.1:60022</code></td><td>The VM's SSH, as Lima forwards it to your Mac</td></tr>
         <tr><td><code>--api-server https://127.0.0.1:6443</code></td><td>Lima forwards the VM's API port to your Mac, so that is where <code>kvo</code> reaches it</td></tr>
-        <tr><td><code>--loop-storage 40G</code></td><td>Silo disks live in a volume group named <code>kevaso</code>. In a VM, a sparse file stands in for it</td></tr>
+        <tr><td><code>--worker</code></td><td>The same machine runs silos too</td></tr>
+        <tr><td><code>--loop-storage 40G</code></td><td>A 40 GB sparse file in the VM holds the microVM silos' disks. Without a place for them, <code>cloud-hypervisor</code> stays <code>Failed</code></td></tr>
       </table></div>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
@@ -185,10 +186,13 @@ export const local: Lesson = {
       worker at once, and the silo is a microVM inside it.</p></div>
 
       <div class="callout warn"><strong class="t">Save the recovery key</strong>
-      <p>The last thing <code>init</code> prints is a line starting <code>KVR1-</code>. It is shown only once. Put it in
+      <p>The last thing <code>system install</code> prints is a line starting <code>KVR1-</code>. It is shown only once. Put it in
       your password manager even for this practice VM, so it is a habit.</p></div>
 
       <h2 id="clean"><span class="step">3</span>Clean up</h2>
+      <p>Delete the silo first, one name at a time:</p>
+      <pre>bin/kvo delete silo hello -n demo</pre>
+      <p>Then the VM, and its folder:</p>
       <pre>limactl delete --force kevaso-local</pre>
       <pre>rm -rf ~/.kevaso/clusters/local</pre>
       <p>Only this cluster's folder: other clusters' folders live in <code>~/.kevaso</code> too.</p>

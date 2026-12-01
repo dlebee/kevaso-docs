@@ -42,21 +42,41 @@ const show = (s: SVGElement, box: string, ...texts: string[]) => {
   cls(s, texts.join(', '), '', 'hide')
 }
 
+/** Rows of kvoadm's tables, aligned the way it aligns them (two spaces between columns). */
+const cols = (rows: string[][]) => {
+  const w = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)) + 2)
+  return rows.map((r) => r.map((c, i) => (i === r.length - 1 ? c : c.padEnd(w[i]))).join('').trimEnd())
+}
+
 const beats: Beat[] = [
   {
-    say: 'Like init, host add looks first. Nothing on the machine changes until every line is fine.',
-    cmd: `bin/kvoadm host add root@198.51.100.20 --ssh-key ~/.ssh/kevaso_ed25519 --host-key ${FP} --kevasod bin/kevasod-linux-amd64 --install worker --name hv2 --region region-1 --runtime cloud-hypervisor --storage-device /dev/nvme1n1`,
+    say: 'Like system install, worker install looks first. Then it says what this machine can run.',
+    cmd: `bin/kvoadm worker install --host hv2=root@198.51.100.20,host-key=${FP} --kevasod bin/kevasod-linux-amd64 --region region-1`,
     admin: true,
     out: [
       "What's on this machine:",
-      'ok:  ✓ operating system    Ubuntu 24.04.1 LTS',
-      'ok:  ✓ KVM                 /dev/kvm          microVM silos (cloud-hypervisor, openshell) can run here',
+      'ok:  ✓ operating system  Ubuntu 24.04.1 LTS',
+      'ok:  ✓ KVM               /dev/kvm            microVM silos (cloud-hypervisor, openshell) can run here',
+      'What this machine can run:',
+      ...cols([
+        ['  ✓ cloud-hypervisor', 'proposed', '/dev/kvm is there: microVM silos'],
+        ['  · openshell', 'can run', '/dev/kvm is there: OpenShell sandboxes in microVMs'],
+        ['  · docker', 'can run', 'container silos'],
+        ['  · podman', 'can run', 'container silos'],
+        ['  · openshell-container', 'can run', 'OpenShell sandboxes in containers'],
+      ]),
+      'Storage: empty disk(s) found: /dev/nvme1n1 (500G)',
     ],
     draw: (s) => {
       on(s, '#pc', '#ssh')
       cls(s, '#hv2', 'warn', 'ghost')
     },
-    hold: 2400,
+    hold: 3000,
+  },
+  {
+    say: 'In a terminal it asks for what the flags left out: the runtimes, and where silo disks go. Here: cloud-hypervisor, on the empty disk.',
+    out: [`→ the same, with no question: kvoadm worker install --host hv2=198.51.100.20 --kevasod bin/kevasod-linux-amd64 --host-key ${FP} --runtime cloud-hypervisor --storage-device /dev/nvme1n1 --region region-1`],
+    hold: 3000,
   },
   {
     say: 'It registers the host, and asks the API for a join token: for this host only, usable once.',
@@ -119,7 +139,7 @@ export const workers: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Administer · Machines</span>
       <h1>Add a <span class="grad">worker</span></h1>
-      <p class="lead">A <strong>worker</strong> is a machine that runs silos. One control plane takes any number of them: a
+      <p class="lead">A <strong>worker</strong> is a machine that runs silos. <code>kvoadm worker install</code> sets one up. One control plane takes any number of them: a
       server in a data center, a VPS, a box at home behind your router. They don't need to share a network.</p>
       <p><span class="who">runs as <b>the administrator</b> · <code>kvoadm</code></span></p>
 
@@ -130,86 +150,86 @@ export const workers: Lesson = {
       </div>
 
       <h2 id="add"><span class="step">1</span>Add a machine</h2>
-      <p>First <a href="#/admin/prepare">prepare the machine</a>: your Kevaso key on it, its fingerprint written down.</p>
-      ${labHTML('lab-workers', 'What kvoadm host add does, in order', svg, beats)}
+      <p>First <a href="#/admin/prepare">prepare the machine</a>: your Kevaso key on it, its fingerprint written down. The
+      key comes from the <a href="#/admin/cluster-folder">cluster folder</a>.</p>
+      ${labHTML('lab-workers', 'What kvoadm worker install does, in order', svg, beats)}
+      <p>Without a terminal, in a script, it asks nothing and takes what it proposes. Copy the last command it printed to
+      get the same worker again with no question.</p>
 
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
-        <tr><td><code>--install worker</code></td><td>This host only runs silos</td></tr>
-        <tr><td><code>--runtime</code></td><td>Which runtimes to install. Repeat it for several</td></tr>
+        <tr><td><code>--host NAME=[USER@]ADDRESS</code></td><td>The machine, one per command. <code>host-key=</code>, <code>internal-ip=</code> and <code>external-ip=</code> go after a comma</td></tr>
+        <tr><td><code>--runtime NAME</code></td><td>A runtime to install, once for each. Left out: what it proposes</td></tr>
         <tr><td><code>--region</code>, <code>--zone</code></td><td>Where it is, for <code>placement.region</code> and <code>placement.zone</code> on a silo</td></tr>
-        <tr><td><code>--label k=v</code></td><td>A label, for <code>placement.hostSelector</code>. Repeat it for more. Change labels later with <code>kvoadm host label</code> (<a href="#labels">below</a>)</td></tr>
-        <tr><td><code>--internal-ip</code>, <code>--external-ip</code></td><td>The machine's addresses, as for <code>kvoadm init</code>. With neither, the SSH address is the internal IP</td></tr>
+        <tr><td><code>--label KEY=VALUE</code></td><td>A label, for <code>placement.hostSelector</code>. Repeat it for more (<a href="#labels">below</a>)</td></tr>
         <tr><td><code>--behind-nat</code></td><td>Nothing can reach it from outside: it reaches the other hosts through a relay</td></tr>
-        <tr><td><code>--server URL</code></td><td>The API address as this host reaches it, if it differs from the one in your context</td></tr>
-        <tr><td><code>--dry-run</code></td><td>Only look at the machine, then stop</td></tr>
+        <tr><td><code>--server URL</code></td><td>The API address as this host reaches it, if it differs from the folder's</td></tr>
+        <tr><td><code>--dry-run</code></td><td>Look, print what it would install, then stop</td></tr>
       </table></div>
 
-      <h2 id="runtimes"><span class="step">2</span>Pick the runtimes</h2>
+      <h2 id="runtimes"><span class="step">2</span>What it proposes</h2>
       <div class="table"><table>
-        <tr><th>Runtime</th><th>Needs</th></tr>
-        <tr><td><code>cloud-hypervisor</code></td><td>KVM, and a volume group named <code>kevaso</code> for silo disks</td></tr>
-        <tr><td><code>openshell</code></td><td>KVM</td></tr>
-        <tr><td><code>openshell-container</code></td><td>Docker Engine 28 or later and Linux 6.2 or later. Refused otherwise, for example on a stock Debian 12</td></tr>
-        <tr><td><code>docker</code>, <code>podman</code></td><td>Nothing special: installed for you. A <code>docker-ce</code> already on the machine is kept</td></tr>
+        <tr><th>The machine</th><th>Proposed</th><th>Also there to choose</th></tr>
+        <tr><td>Linux with <code>/dev/kvm</code></td><td><code>cloud-hypervisor</code></td><td><code>openshell</code>, <code>docker</code>, <code>podman</code>, <code>openshell-container</code></td></tr>
+        <tr><td>Linux without it</td><td><code>docker</code>, <code>podman</code></td><td><code>openshell-container</code></td></tr>
+        <tr><td>A Mac</td><td><code>tart</code></td><td>Nothing else</td></tr>
       </table></div>
+      <p>A runtime the machine can't run is listed with <code>✗ … left out</code> and why, and refused if you ask for it.
+      <code>openshell-container</code> needs Docker 28 or later and Linux 6.2 or later, so it is left out on a stock Debian 12.</p>
 
       <h2 id="disks"><span class="step">3</span>Where silo disks live</h2>
       <p>A microVM's disks and its <code>local</code> volumes live in a volume group named <code>kevaso</code> on the worker.
-      Kevaso makes it once, at host setup. Containers don't use it.</p>
+      Containers don't use it.</p>
       <div class="table"><table>
         <tr><th>You give</th><th>Kevaso does</th></tr>
-        <tr><td><code>--storage-device /dev/DISK</code></td><td>Uses that whole disk. It must be whole and empty: Kevaso never writes over a disk with anything on it</td></tr>
-        <tr><td><code>--loop-storage SIZE</code></td><td>Development only: a sparse file of that size, <code>/var/lib/kevaso-storage.img</code></td></tr>
+        <tr><td><code>--storage-device /dev/DISK</code>, or that disk in the terminal</td><td>Uses that whole disk. It must be empty: Kevaso never writes over a disk with anything on it</td></tr>
+        <tr><td><code>--loop-storage SIZE</code></td><td>A sparse file of that size, <code>/var/lib/kevaso-storage.img</code></td></tr>
+        <tr><td>Neither, with no terminal</td><td>A file at that path, up to 64G. An empty disk it found is named and left alone</td></tr>
         <tr><td>Neither, and a <code>kevaso</code> volume group exists</td><td>Uses that volume group as it is</td></tr>
-        <tr><td>Neither, and none exists</td><td>Stops, and asks you to name a disk</td></tr>
       </table></div>
 
       <h2 id="same"><span class="step">4</span>Or use the machine you have</h2>
-      <p>For a one-machine cluster, let the control plane's machine be a worker too. After <code>init</code>,
-      <code>kvoadm</code> knows it by name, so no key or fingerprint is needed:</p>
+      <p>For a one-machine cluster, let the control plane's machine be a worker too. The folder knows it by name:</p>
       <pre>bin/kvoadm host enable-worker hv1 --runtime cloud-hypervisor <span class="hl">--loop-storage 40G</span></pre>
-      <p>Run it again and the list of runtimes is replaced, so name every runtime you want each time. Storage is set up
-      once. <code>kvoadm init … --worker --runtime cloud-hypervisor</code> does both steps in one command. A control plane on
-      a machine of its own, with workers beside it, is the recommended setup.</p>
+      <p>What the flags leave out is detected, as for <code>worker install</code>. Run it again and the list of runtimes is
+      replaced, so name every runtime you want each time. <code>kvoadm system install … --worker --runtime cloud-hypervisor</code>
+      does both in one command. A control plane on a machine of its own, with workers beside it, is the recommended setup.</p>
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p><code>hv2</code> holds a certificate for its own name. It can't act as another host, and it can't touch silos placed
       elsewhere. The certificate lasts 30 days and the worker renews it by itself.</p></div>
 
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
-      <p><code>volume group "kevaso" missing: name an empty disk for it (--storage-device), create it yourself, or allow a
-      loop file for development</code>: a microVM runtime with nowhere to put disks.</p>
       <p><code>… isn't empty (wipefs found: …): Kevaso never writes over a disk with anything on it</code>: pick another
       disk, or empty this one yourself.</p>
-      <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p></div>
+      <p><code>this machine can't run what was asked for, so nothing was changed</code>: a <code>--runtime</code> it can't
+      run. The line under it says why.</p>
+      <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p>
+      <p><code>→ waiting for SSH on HOST (ADDRESS): …</code>: the machine's SSH isn't answering yet. <code>kvoadm</code>
+      keeps trying for 60 seconds, or as long as <code>--ssh-wait</code> says. See
+      <a href="#/admin/single-node">Install the control plane</a> for what to check when it gives up.</p></div>
 
-      <h2 id="labels"><span class="step">5</span>Label workers</h2>
-      <p>A <strong>label</strong> is a <code>KEY=VALUE</code> you put on a worker, such as <code>gpu=true</code> or
-      <code>disk=ssd</code>. A silo's <code>placement.hostSelector</code> then picks workers by them
-      (<a href="#/use/placement">Where a silo runs</a>). Set labels at <code>host add</code> with <code>--label</code>,
-      or at any time after:</p>
+      <h2 id="labels"><span class="step">5</span>Label hosts</h2>
+      <p>A <strong>label</strong> is a <code>KEY=VALUE</code> on a host, such as <code>gpu=true</code> or
+      <code>disk=ssd</code>. A silo's <code>placement.hostSelector</code> then picks hosts by them
+      (<a href="#/use/placement">Where a silo runs</a>). Set them with <code>--label</code>, or at any time after with
+      <code>kvo label</code>, which goes through the API:</p>
       <pre><span class="cm"># set two labels</span>
-bin/kvoadm host label hv2 disk=ssd gpu=true
-→ hv2 is labelled disk=ssd, gpu=true
-→ silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed
+bin/kvoadm kvo label host hv2 disk=ssd gpu=true
+host/hv2 labelled disk=ssd, gpu=true
+silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed
 
 <span class="cm"># remove one: KEY-</span>
-bin/kvoadm host label hv2 gpu-
-→ hv2 is labelled disk=ssd
-→ silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed
-
-<span class="cm"># list them</span>
-bin/kvoadm host label hv2
-→ hv2 is labelled disk=ssd</pre>
+bin/kvoadm kvo label host hv2 gpu-
+host/hv2 labelled disk=ssd
+silos already on hv2 stay there; a waiting silo whose hostSelector matches now is placed</pre>
       <ul>
-        <li><code>bin/kvoadm host list</code> has a <code>LABELS</code> column, and <code>kvo describe host</code> shows <code>Worker labels</code>.</li>
+        <li><code>bin/kvoadm host list</code> has a <code>LABELS</code> column, and <code>kvo describe host</code> a <code>Labels:</code> line.</li>
         <li>Changing labels never moves a silo that is already placed. They count the next time it is placed.</li>
-        <li>Only a worker has labels: on a control-plane host the command answers
-        <code>isn't a worker: labels choose where silos run, and only workers run them</code>.</li>
-        <li>Keys and values are 1 to 63 letters and digits, with <code>- _ . /</code> between them.</li>
+        <li>Labels under <code>kevaso.com/</code> are Kevaso's own. Every host has <code>kevaso.com/hostname</code>,
+        <code>kevaso.com/region</code>, <code>kevaso.com/zone</code> and <code>kevaso.com/provider</code>, kept from the host
+        itself. Setting one is refused, so use a key of your own.</li>
       </ul>
-      <p><code>kvoadm host label</code>, and the <code>LABELS</code> column, come with the release after v0.1.0-rc.15.</p>
 
       <p>Next: <a href="#/admin/mac">a Mac as a worker</a>, for macOS silos.</p>`
     return runLab(root, 'lab-workers', beats)

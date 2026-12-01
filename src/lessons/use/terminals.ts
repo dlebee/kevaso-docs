@@ -187,7 +187,8 @@ export const terminals: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>The silo only answered a request. Its host fetched the report, the control plane kept the latest one, and
-      <code>kvo</code> drew it as plain text. There is no call that takes anything from a pane back into a silo.
+      <code>kvo</code> drew it as plain text. There is no call that takes anything from a pane back into a silo. What a
+      pane says is the silo's own word: every pane is shown the same way, and none is vouched for by Kevaso.
       Reading panes needs <code>get</code>, <code>list</code> and <code>watch</code> on <code>panes</code>, which the
       built-in <code>viewer</code>, <code>editor</code> and <code>admin</code> roles have.</p></div>
 
