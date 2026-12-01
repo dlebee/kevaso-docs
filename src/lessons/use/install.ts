@@ -4,7 +4,7 @@ import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 const svg = `<svg class="viz" viewBox="0 0 720 200" role="img" aria-label="An archive comes down from the release, is checked against the checksums, is unpacked into a folder, and kvo is copied onto your PATH.">
   <g class="box" id="rel"><rect x="14" y="60" width="130" height="80" rx="12"/></g>
   <text x="79" y="96" text-anchor="middle" class="label">release</text>
-  <text x="79" y="116" text-anchor="middle" class="sub">v0.1.0-rc.15</text>
+  <text x="79" y="116" text-anchor="middle" class="sub">v0.1.0-rc.17</text>
   <path class="wire" id="w1" d="M144 100 L180 100"/>
   <g class="box ghost" id="zip"><rect x="180" y="60" width="190" height="80" rx="12"/></g>
   <text x="275" y="96" text-anchor="middle" class="label hide" id="zip-name">archive</text>
@@ -24,7 +24,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 200" role="img" aria-label="An ar
 const beats: Beat[] = [
   {
     say: 'Download the archive for your system, and the list of checksums. These lines are for a Mac with Apple Silicon.',
-    cmd: "gh release download v0.1.0-rc.15 --repo dlebee/kevaso --pattern 'kvo-*-darwin-arm64.zip' --pattern SHA256SUMS",
+    cmd: "gh release download v0.1.0-rc.17 --repo dlebee/kevaso --pattern 'kvo-*-darwin-arm64.zip' --pattern SHA256SUMS",
     draw: (s) => {
       on(s, '#rel', '#w1')
       cls(s, '#zip', 'warn', 'ghost')
@@ -34,7 +34,7 @@ const beats: Beat[] = [
   {
     say: 'Compare the file with the release’s checksums. If it doesn’t match, delete it and download again.',
     cmd: 'shasum -a 256 --check --ignore-missing SHA256SUMS',
-    out: ['ok:kvo-v0.1.0-rc.15-darwin-arm64.zip: OK'],
+    out: ['ok:kvo-v0.1.0-rc.17-darwin-arm64.zip: OK'],
     draw: (s) => {
       off(s, '#rel', '#w1')
       cls(s, '#zip', 'on', 'warn')
@@ -43,7 +43,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Unpack it. You get a folder of the same name, with kvo and its licence files.',
-    cmd: 'unzip kvo-v0.1.0-rc.15-darwin-arm64.zip',
+    cmd: 'unzip kvo-v0.1.0-rc.17-darwin-arm64.zip',
     draw: (s) => {
       on(s, '#w2')
       cls(s, '#dir', 'on', 'ghost')
@@ -61,7 +61,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Copy kvo there. Every macOS shell has that folder on its PATH.',
-    cmd: 'sudo install -m 0755 kvo-v0.1.0-rc.15-darwin-arm64/kvo /usr/local/bin/kvo',
+    cmd: 'sudo install -m 0755 kvo-v0.1.0-rc.17-darwin-arm64/kvo /usr/local/bin/kvo',
     draw: (s) => {
       on(s, '#w3')
       cls(s, '#bin', 'on', 'warn')
@@ -104,9 +104,9 @@ export const install: Lesson = {
       files from the <a href="https://github.com/dlebee/kevaso/releases">release page</a> in your browser.</p>
       <div class="table"><table>
         <tr><th>System</th><th>Download</th></tr>
-        <tr><td>macOS</td><td><code>gh release download v0.1.0-rc.15 --repo dlebee/kevaso --pattern 'kvo-*-darwin-arm64.zip' --pattern SHA256SUMS</code></td></tr>
-        <tr><td>Linux</td><td><code>gh release download v0.1.0-rc.15 --repo dlebee/kevaso --pattern 'kvo-*-linux-amd64.tar.gz' --pattern SHA256SUMS</code></td></tr>
-        <tr><td>Windows (PowerShell)</td><td><code>gh release download v0.1.0-rc.15 --repo dlebee/kevaso --pattern 'kvo-*-windows-amd64.zip' --pattern SHA256SUMS</code></td></tr>
+        <tr><td>macOS</td><td><code>gh release download v0.1.0-rc.17 --repo dlebee/kevaso --pattern 'kvo-*-darwin-arm64.zip' --pattern SHA256SUMS</code></td></tr>
+        <tr><td>Linux</td><td><code>gh release download v0.1.0-rc.17 --repo dlebee/kevaso --pattern 'kvo-*-linux-amd64.tar.gz' --pattern SHA256SUMS</code></td></tr>
+        <tr><td>Windows (PowerShell)</td><td><code>gh release download v0.1.0-rc.17 --repo dlebee/kevaso --pattern 'kvo-*-windows-amd64.zip' --pattern SHA256SUMS</code></td></tr>
       </table></div>
       <p>On an Intel Mac, write <code>darwin-amd64</code>. On ARM Linux (<code>uname -m</code> says <code>aarch64</code>),
       write <code>linux-arm64</code>. Use the same name in the steps that follow. Windows builds are for x86_64 only.</p>
@@ -114,9 +114,9 @@ export const install: Lesson = {
       <h2 id="check"><span class="step">3</span>Check it, then unpack it</h2>
       <div class="table"><table>
         <tr><th>System</th><th>Check</th><th>Unpack</th></tr>
-        <tr><td>macOS</td><td><code>shasum -a 256 --check --ignore-missing SHA256SUMS</code></td><td><code>unzip kvo-v0.1.0-rc.15-darwin-arm64.zip</code></td></tr>
-        <tr><td>Linux</td><td><code>sha256sum --check --ignore-missing SHA256SUMS</code></td><td><code>tar -xzf kvo-v0.1.0-rc.15-linux-amd64.tar.gz</code></td></tr>
-        <tr><td>Windows</td><td><code>Get-FileHash kvo-v0.1.0-rc.15-windows-amd64.zip</code><br><code>Select-String windows-amd64 SHA256SUMS</code></td><td><code>tar -xf kvo-v0.1.0-rc.15-windows-amd64.zip</code></td></tr>
+        <tr><td>macOS</td><td><code>shasum -a 256 --check --ignore-missing SHA256SUMS</code></td><td><code>unzip kvo-v0.1.0-rc.17-darwin-arm64.zip</code></td></tr>
+        <tr><td>Linux</td><td><code>sha256sum --check --ignore-missing SHA256SUMS</code></td><td><code>tar -xzf kvo-v0.1.0-rc.17-linux-amd64.tar.gz</code></td></tr>
+        <tr><td>Windows</td><td><code>Get-FileHash kvo-v0.1.0-rc.17-windows-amd64.zip</code><br><code>Select-String windows-amd64 SHA256SUMS</code></td><td><code>tar -xf kvo-v0.1.0-rc.17-windows-amd64.zip</code></td></tr>
       </table></div>
       <p>macOS and Linux print the file's name and <code>OK</code>. On Windows, the hash from the first line must be the
       one on the <code>kvo-…</code> line of the second: the same letters and digits, in another case.</p>
@@ -124,10 +124,10 @@ export const install: Lesson = {
       <h2 id="path"><span class="step">4</span>Put it on your PATH</h2>
       <div class="table"><table>
         <tr><th>System</th><th>Lines</th></tr>
-        <tr><td>macOS</td><td><code>sudo mkdir -p /usr/local/bin</code><br><code>sudo install -m 0755 kvo-v0.1.0-rc.15-darwin-arm64/kvo /usr/local/bin/kvo</code></td></tr>
-        <tr><td>Linux</td><td><code>sudo install -m 0755 kvo-v0.1.0-rc.15-linux-amd64/kvo /usr/local/bin/kvo</code></td></tr>
+        <tr><td>macOS</td><td><code>sudo mkdir -p /usr/local/bin</code><br><code>sudo install -m 0755 kvo-v0.1.0-rc.17-darwin-arm64/kvo /usr/local/bin/kvo</code></td></tr>
+        <tr><td>Linux</td><td><code>sudo install -m 0755 kvo-v0.1.0-rc.17-linux-amd64/kvo /usr/local/bin/kvo</code></td></tr>
         <tr><td>Windows</td><td><code>New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\\Programs\\Kevaso"</code><br>
-          <code>Move-Item kvo-v0.1.0-rc.15-windows-amd64\\kvo.exe "$env:LOCALAPPDATA\\Programs\\Kevaso"</code><br>
+          <code>Move-Item kvo-v0.1.0-rc.17-windows-amd64\\kvo.exe "$env:LOCALAPPDATA\\Programs\\Kevaso"</code><br>
           <code>[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\\Programs\\Kevaso", "User")</code></td></tr>
       </table></div>
       <p>On Windows the folder is in your own profile and goes on your own PATH, so you need no administrator rights.
