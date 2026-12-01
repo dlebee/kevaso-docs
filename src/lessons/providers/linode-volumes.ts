@@ -119,7 +119,14 @@ export const linodeVolumes: Lesson = {
       placed, in that Linode's region, and keeps it with the claim: deleting the silo leaves it. The
       <a href="#/providers/storage-classes">StorageClass</a> <code>linode-block</code> is the one applied when the
       <a href="#/providers/linode-install">provider was installed</a>: provider <code>linode</code>, driver
-      <code>linode-block</code>, no parameters.</p>
+      <code>linode-block</code>, no parameters:</p>
+      <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: StorageClass
+<span class="k">metadata</span>: { name: linode-block }
+<span class="k">spec</span>:
+  provider: linode
+  driver: linode-block
+  <span class="hl">allowVolumeExpansion: true</span>   <span class="cm"># a claim may grow</span></pre>
 
       <h2 id="watch"><span class="step">2</span>Watch it follow the silo</h2>
       ${labHTML('lab-linode-volumes', 'One volume, one region, two workers', svg, beats)}
@@ -132,7 +139,7 @@ export const linodeVolumes: Lesson = {
       <div class="table"><table>
         <tr><th>Rule</th><th>Detail</th></tr>
         <tr><td>Size</td><td>10 GiB at least. That is Linode's minimum.</td></tr>
-        <tr><td>Growing</td><td>Raise the claim's <code>size</code>, on a class that says <code>allowVolumeExpansion: true</code>. Linode resizes the volume, attached or not. The worker it is attached to grows its file system with the silo running, or the next one to mount it does. The claim says <code>Bound, resizing 20Gi→40Gi</code> until both are done. Linode never shrinks a volume.</td></tr>
+        <tr><td>Growing</td><td>Raise the claim's <code>size</code>. The class must say <code>allowVolumeExpansion: true</code>, as <code>linode-block</code> does. Linode resizes the volume, attached or not. The worker it is attached to grows its file system with the silo running, or the next one to mount it does. The claim says <code>Bound, resizing 20Gi→40Gi</code> until both are done. Linode never shrinks a volume.</td></tr>
         <tr><td>Region</td><td>The volume can't leave its region. The silo stays on your Linodes there.</td></tr>
         <tr><td>Format</td><td>Once, and only when the volume is empty.</td></tr>
         <tr><td>Lifetime</td><td>The claim's: kept when the silo restarts, moves or is deleted. Deleting the claim follows the class's <code>reclaimPolicy</code>.</td></tr>

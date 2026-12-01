@@ -117,7 +117,8 @@ make provider.yaml BASE_URL=https://downloads.example.com/juicefs</pre>
   parameters:
     <span class="hl">metadataURL: postgres://juicefs@10.63.0.1:5432/juicefs</span>   <span class="cm"># no password: the secret's meta-password</span>
     <span class="hl">bucket: https://objects.example.com/kevaso-volumes</span>
-  secretRef: { name: juicefs }</pre>
+  secretRef: { name: juicefs }
+  allowVolumeExpansion: true      <span class="cm"># a claim may grow</span></pre>
       <div class="table"><table>
         <tr><th>Parameter</th><th>Means</th><th>Default</th></tr>
         <tr><td><code>metadataURL</code></td><td>The metadata database, without a password. A URL with one is refused</td><td>required</td></tr>

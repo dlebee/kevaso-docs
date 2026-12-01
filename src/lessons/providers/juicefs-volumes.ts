@@ -103,8 +103,7 @@ export const juicefsVolumes: Lesson = {
       <p><code>size</code> is required. It is a quota on the volume's folder, in whole GiB, rounded up. Writes past it
       fail.</p>
       <p>To grow it, raise the claim's <code>size</code> and apply it again. The class must say
-      <code>allowVolumeExpansion: true</code>, which the class <code>make</code> writes doesn't: your administrator adds
-      it. The provider raises the folder's quota at once, on every host, with the silo running. There is nothing to
+      <code>allowVolumeExpansion: true</code>, as the example class does. The provider raises the folder's quota at once, on every host, with the silo running. There is nothing to
       grow on the host: the file system is JuiceFS's. <code>kvo get volumeclaims -n payments</code> says
       <code>Bound, resizing 200Gi→300Gi</code> until the quota is raised, then <code>CAPACITY</code> is
       <code>300Gi</code>.</p>
