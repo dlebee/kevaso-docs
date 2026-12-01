@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A Block Storage volume in one Linode region is attached to the worker that runs the silo. When the silo moves to another worker in the region, the volume is detached and attached there. It is deleted with the silo.">
+const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A Block Storage volume in one Linode region is attached to the worker that runs the silo. When the silo moves to another worker in the region, the volume is detached and attached there. Deleting the silo leaves the volume with its claim.">
   <g class="box" id="region"><rect x="14" y="14" width="692" height="222" rx="16"/></g>
   <text x="30" y="224" class="tiny">region ca-central</text>
   <g class="box" id="hv2"><rect x="30" y="30" width="310" height="110" rx="12"/></g>
@@ -79,7 +79,7 @@ const beats: Beat[] = [
     hold: 2800,
   },
   {
-    say: 'Deleting the silo deletes the volume. Kevaso waits for the unmount, detaches the volume, then deletes it.',
+    say: 'Deleting the silo leaves the volume: it is the claim\'s. Kevaso waits for the unmount and detaches it, and the next silo naming the claim gets it.',
     cmd: 'kvo delete silo db -n shop',
     out: ['silo/db deleted'],
     draw: (s) => {
@@ -87,8 +87,8 @@ const beats: Beat[] = [
       cls(s, '#s2', 'ghost', 'on')
       cls(s, '#s2t', 'hide')
       text(s, '#m2', '')
-      cls(s, '#vol', 'bad', 'on')
-      text(s, '#vs', 'deleted with the silo')
+      cls(s, '#vol', 'ghost', 'on')
+      text(s, '#vs', 'detached, kept with its claim')
     },
     hold: 3000,
   },
@@ -132,9 +132,10 @@ export const linodeVolumes: Lesson = {
       <div class="table"><table>
         <tr><th>Rule</th><th>Detail</th></tr>
         <tr><td>Size</td><td>10 GiB at least. That is Linode's minimum.</td></tr>
+        <tr><td>Growing</td><td>Raise the claim's <code>size</code>, on a class that says <code>allowVolumeExpansion: true</code>. Linode resizes the volume, attached or not. The worker it is attached to grows its file system with the silo running, or the next one to mount it does. The claim says <code>Bound, resizing 20Gi→40Gi</code> until both are done. Linode never shrinks a volume.</td></tr>
         <tr><td>Region</td><td>The volume can't leave its region. The silo stays on your Linodes there.</td></tr>
         <tr><td>Format</td><td>Once, and only when the volume is empty.</td></tr>
-        <tr><td>Lifetime</td><td>Kept when the silo restarts or moves. <strong>Deleted with the silo.</strong></td></tr>
+        <tr><td>Lifetime</td><td>The claim's: kept when the silo restarts, moves or is deleted. Deleting the claim follows the class's <code>reclaimPolicy</code>.</td></tr>
         <tr><td>Mixed classes</td><td>A silo can mix classes. The narrowest one decides where it can go.</td></tr>
       </table></div>
 

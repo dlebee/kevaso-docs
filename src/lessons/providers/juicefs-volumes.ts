@@ -101,8 +101,13 @@ export const juicefsVolumes: Lesson = {
     - { name: data, claim: db-1-data, mountPath: /data }
   availability: { onHostLoss: Recreate }</pre>
       <p><code>size</code> is required. It is a quota on the volume's folder, in whole GiB, rounded up. Writes past it
-      fail. This provider can't grow a volume yet: a raised claim stays resizing, its Volume saying
-      <code>its provider can't grow volumes (no ExpandVolume): it stays at 200Gi</code>. Make another claim for more.</p>
+      fail.</p>
+      <p>To grow it, raise the claim's <code>size</code> and apply it again. The class must say
+      <code>allowVolumeExpansion: true</code>, which the class <code>make</code> writes doesn't: your administrator adds
+      it. The provider raises the folder's quota at once, on every host, with the silo running. There is nothing to
+      grow on the host: the file system is JuiceFS's. <code>kvo get volumeclaims -n payments</code> says
+      <code>Bound, resizing 200Gi→300Gi</code> until the quota is raised, then <code>CAPACITY</code> is
+      <code>300Gi</code>.</p>
 
       <h2 id="move"><span class="step">2</span>Move it, data and all</h2>
       ${labHTML('lab-juicefs-volumes', 'One folder, any worker', svg, beats)}
