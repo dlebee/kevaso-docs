@@ -124,7 +124,7 @@ export const mac: Lesson = {
       <pre>USER ALL=(ALL) NOPASSWD: ALL</pre>
 
       <h2 id="add"><span class="step">2</span>Add it, and run a silo</h2>
-      <p>Take the <code>kevasod</code> for macOS from the release, <code>kevasod-v0.1.0-rc.15-darwin-arm64.zip</code>. Save
+      <p>Take the <code>kevasod</code> for macOS from the release, <code>kevasod-v0.1.0-rc.17-darwin-arm64.zip</code>. Save
       this as <code>mac.yaml</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo

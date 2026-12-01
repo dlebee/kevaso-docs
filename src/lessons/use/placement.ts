@@ -95,9 +95,9 @@ export const placement: Lesson = {
       </table></div>
       <p><code>hostSelector: { kevaso.com/hostname: hv2 }</code> pins a silo to <code>hv2</code>.</p>
 
-      <div class="callout"><strong class="t">Needs the release after v0.1.0-rc.15</strong>
+      <div class="callout"><strong class="t">Needs v0.1.0-rc.16 or later</strong>
       <p>The selector itself works in rc.15. The messages on this page, the selector in <code>MOVABLE</code> and
-      <code>Can move</code>, and the check on label names come with the next release.</p></div>
+      <code>Can move</code>, and the check on label names came in rc.16.</p></div>
 
       <h2 id="fields"><span class="step">3</span>Everything placement takes</h2>
       <div class="table"><table>

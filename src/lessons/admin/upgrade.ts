@@ -12,7 +12,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
   <g class="box" id="h1"><rect x="14" y="92" width="212" height="146" rx="14"/></g>
   <text x="30" y="116" class="label">hv1</text>
   <text x="30" y="134" class="sub">system · linux/x86_64</text>
-  <text x="30" y="154" class="tiny" id="v1">kevasod v0.1.0-rc.14</text>
+  <text x="30" y="154" class="tiny" id="v1">kevasod v0.1.0-rc.16</text>
   <g class="box on" id="cp"><rect x="30" y="176" width="180" height="46" rx="9"/></g>
   <text x="120" y="196" text-anchor="middle" class="label">control plane</text>
   <text x="120" y="212" text-anchor="middle" class="tiny" id="cp-s">API answers</text>
@@ -20,7 +20,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
   <g class="box" id="h2"><rect x="254" y="92" width="212" height="146" rx="14"/></g>
   <text x="270" y="116" class="label">hv2</text>
   <text x="270" y="134" class="sub">worker · linux/x86_64</text>
-  <text x="270" y="154" class="tiny" id="v2">kevasod v0.1.0-rc.14</text>
+  <text x="270" y="154" class="tiny" id="v2">kevasod v0.1.0-rc.16</text>
   <g class="box on" id="s2"><rect x="270" y="176" width="180" height="46" rx="9"/></g>
   <text x="360" y="196" text-anchor="middle" class="label">silo web</text>
   <text x="360" y="212" text-anchor="middle" class="phase">Running</text>
@@ -28,7 +28,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
   <g class="box" id="h3"><rect x="494" y="92" width="212" height="146" rx="14"/></g>
   <text x="510" y="116" class="label">mac1</text>
   <text x="510" y="134" class="sub">worker · darwin/arm64</text>
-  <text x="510" y="154" class="tiny" id="v3">kevasod v0.1.0-rc.14</text>
+  <text x="510" y="154" class="tiny" id="v3">kevasod v0.1.0-rc.16</text>
   <g class="box on" id="s3"><rect x="510" y="176" width="180" height="46" rx="9"/></g>
   <text x="600" y="196" text-anchor="middle" class="label">silo build</text>
   <text x="600" y="212" text-anchor="middle" class="phase">Running</text>
@@ -36,7 +36,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
 
 const done = (s: SVGElement, host: string, version: string) => {
   cls(s, host, 'on', 'warn')
-  text(s, version, 'kevasod v0.1.0-rc.15')
+  text(s, version, 'kevasod v0.1.0-rc.17')
   cls(s, version, 'phase', 'tiny')
 }
 
@@ -46,7 +46,7 @@ const beats: Beat[] = [
     cmd: 'bin/kvoadm upgrade --kevasod bin/kevasod-linux-amd64 --kevasod bin/kevasod-darwin-arm64 --dry-run',
     admin: true,
     out: [
-      'Upgrade to v0.1.0-rc.15:',
+      'Upgrade to v0.1.0-rc.17:',
       '  1. system hv1',
       '  2. worker hv2, mac1',
       'warn:  note: one system node: the API is away while it restarts (silos keep running)',
@@ -71,7 +71,7 @@ const beats: Beat[] = [
   },
   {
     say: 'kvoadm waits until hv1 is Ready and reports the new version. Then it goes on.',
-    out: ['ok:→ system hv1: v0.1.0-rc.15'],
+    out: ['ok:→ system hv1: v0.1.0-rc.17'],
     draw: (s) => {
       done(s, '#h1', '#v1')
       cls(s, '#cp', 'on', 'warn')
@@ -89,7 +89,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Each worker got the build for its own system. The whole cluster is on the new version.',
-    out: ['ok:→ worker hv2, mac1: v0.1.0-rc.15'],
+    out: ['ok:→ worker hv2, mac1: v0.1.0-rc.17'],
     draw: (s) => {
       done(s, '#h2', '#v2')
       done(s, '#h3', '#v3')
