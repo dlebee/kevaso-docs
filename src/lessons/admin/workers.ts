@@ -204,7 +204,10 @@ export const workers: Lesson = {
       disk, or empty this one yourself.</p>
       <p><code>this machine can't run what was asked for, so nothing was changed</code>: a <code>--runtime</code> it can't
       run. The line under it says why.</p>
-      <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p></div>
+      <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p>
+      <p><code>→ waiting for SSH on HOST (ADDRESS): …</code>: the machine's SSH isn't answering yet. <code>kvoadm</code>
+      keeps trying for 60 seconds, or as long as <code>--ssh-wait</code> says. See
+      <a href="#/admin/single-node">Install the control plane</a> for what to check when it gives up.</p></div>
 
       <h2 id="labels"><span class="step">5</span>Label hosts</h2>
       <p>A <strong>label</strong> is a <code>KEY=VALUE</code> on a host, such as <code>gpu=true</code> or

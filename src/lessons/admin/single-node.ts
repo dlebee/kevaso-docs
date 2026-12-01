@@ -171,7 +171,13 @@ kvoadm: 2 hosts (hv1, hv2) can't be a control plane: the store needs a majority 
 
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
       <p>A run that stopped half way: run the same command again. It goes on from what is done, and never installs a
-      finished host twice.</p></div>
+      finished host twice.</p>
+      <p><code>→ waiting for SSH on cp2 (203.0.113.12:22): connection reset</code>: a fresh machine often restarts its
+      SSH server while it boots, so <code>kvoadm</code> keeps trying for 60 seconds, and says so every 15 or so. If it
+      then fails, check that sshd runs and that port 22 (or <code>--ssh-port</code>) is open to you; give a machine still
+      booting longer with <code>--ssh-wait 3m</code>. If one address keeps resetting while others work, the cause is on
+      the network path to it, not the machine: a longer wait won't help, so use another address. A refused login or a
+      host key that isn't the one you trust fails at once, and a <code>--password</code> is asked for only once.</p></div>
 
       <p>This machine runs the control plane only. Next, decide where silos run: on this machine too, or on
       <a href="#/admin/workers">workers you add</a>.</p>`

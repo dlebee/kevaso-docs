@@ -215,6 +215,7 @@ export const reference: Lesson = {
         <tr><td><code>--ssh-key PATH</code></td><td>Every command that logs in</td><td>Another key than the folder's, this once</td></tr>
         <tr><td><code>--ssh-port N</code></td><td>Every command that logs in</td><td>The machine's SSH port</td></tr>
         <tr><td><code>--host-key SHA256:…</code></td><td>Every command that logs in</td><td>The machine's fingerprint. Else the one the folder holds, else you're asked to confirm it</td></tr>
+        <tr><td><code>--ssh-wait D</code></td><td>Every command that logs in, except <code>init --from</code> and <code>admins sync</code> (they wait 60 s)</td><td>How long to keep trying a machine whose SSH doesn't answer yet: <code>90s</code>, <code>2m</code>, or whole seconds. Default 60 s; <code>0</code> tries once. A refused login or a wrong host key is never tried again</td></tr>
         <tr><td><code>--password</code></td><td><code>system install</code>, <code>system add</code>, <code>worker install</code></td><td>Log in with a password once. <code>kvoadm</code> then adds its own key</td></tr>
         <tr><td><code>--dry-run</code></td><td><code>system install</code>, <code>system add</code>, <code>worker install</code>, <code>reset</code>, <code>upgrade</code></td><td>Look, and change nothing</td></tr>
         <tr><td><code>--egress-extra-ca FILE</code></td><td><code>system install</code> (one host), <code>worker install</code></td><td>A PEM file the egress gate also trusts, for a company TLS proxy</td></tr>

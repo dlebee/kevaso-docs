@@ -227,6 +227,7 @@ export const controlPlaneLoss: Lesson = {
         <tr><td><code>HOST</code> or <code>[USER@]ADDRESS</code></td><td>The worker: its name, or its address. The user defaults to <code>root</code>. Your key comes from the cluster folder</td></tr>
         <tr><td><code>--host-key SHA256:…</code></td><td>The machine's host key. Without it, you confirm the fingerprint</td></tr>
         <tr><td><code>--ssh-port N</code></td><td>The machine's SSH port (default 22)</td></tr>
+        <tr><td><code>--ssh-wait D</code></td><td>How long to wait for its SSH to answer (default 60 s)</td></tr>
         <tr><td><code>--data DIR</code></td><td>The worker's data directory (default <code>/var/lib/kevaso</code>)</td></tr>
         <tr><td><code>--yes</code></td><td>Don't ask</td></tr>
       </table></div>
