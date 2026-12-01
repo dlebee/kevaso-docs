@@ -101,7 +101,8 @@ export const juicefsVolumes: Lesson = {
     - { name: data, claim: db-1-data, mountPath: /data }
   availability: { onHostLoss: Recreate }</pre>
       <p><code>size</code> is required. It is a quota on the volume's folder, in whole GiB, rounded up. Writes past it
-      fail. A claim's size doesn't change: make another claim for more.</p>
+      fail. This provider can't grow a volume yet: a raised claim stays resizing, its Volume saying
+      <code>its provider can't grow volumes (no ExpandVolume): it stays at 200Gi</code>. Make another claim for more.</p>
 
       <h2 id="move"><span class="step">2</span>Move it, data and all</h2>
       ${labHTML('lab-juicefs-volumes', 'One folder, any worker', svg, beats)}
@@ -134,7 +135,7 @@ export const juicefsVolumes: Lesson = {
         <tr><td>A silo that doesn't run as root</td><td>Not handled. The volume's folder is owned by root with mode <code>0711</code>, so a program running as another user can't write to it</td></tr>
         <tr><td>One volume shared by several silos</td><td>Not possible. The API has no such field</td></tr>
         <tr><td>A volume with no <code>size</code></td><td>Refused at apply: <code>a volume on a plugin's storage class needs a size (e.g. 10Gi)</code></td></tr>
-        <tr><td>Deleting the class while a silo's volume is on it</td><td>Refused: <code>StorageClass juicefs is in use: the volumes of silo payments/db-1 are on it; delete those silos (or their volumes) first</code>. The Provider can't go while a class names it</td></tr>
+        <tr><td>Deleting the class while a silo's volume is on it</td><td>Refused: <code>StorageClass juicefs is in use: silo payments/db-1, claim payments/db-1-data are on it; delete the silos, then their claims (each claim's Volume follows its reclaimPolicy; its data is deleted through its class)</code>. The Provider can't go while a class names it</td></tr>
       </table></div>
 
       <h2 id="classes"><span class="step">5</span>Which class goes where</h2>

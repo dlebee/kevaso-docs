@@ -59,7 +59,7 @@ const beats: Beat[] = [
   {
     say: 'The class can\'t go while a silo\'s volume is on it. Its volumes would have nothing left to reach them.',
     cmd: 'kvo delete storageclass shared',
-    out: ['err:kvo: InUse (409): StorageClass shared is in use: the volumes of silo demo/notes are on it; delete those silos (or their volumes) first'],
+    out: ['err:kvo: InUse (409): StorageClass shared is in use: silo demo/notes, claim demo/data are on it; delete the silos, then their claims (each claim\'s Volume follows its reclaimPolicy; its data is deleted through its class)'],
     draw: (s) => cls(s, '#cls', 'warn', 'on'),
     hold: 2800,
   },

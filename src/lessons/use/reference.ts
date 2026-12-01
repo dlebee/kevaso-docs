@@ -40,6 +40,7 @@ const silos: Row[] = [
   ['kvo cp SRC DST [--max-size SIZE]', 'Copy a file or folder in or out. One side is <code>silo/NAME:/ABSOLUTE/PATH</code>. Default limit <code>1GiB</code>'],
   ['kvo ui silo NAME [--no-browser]', 'A web page on <code>127.0.0.1</code> with the silo\'s terminal and files. Ctrl-C stops it'],
   ['kvo reset silo NAME', 'Back onto its image: stopped, a fresh disk or container, volumes kept. A set\'s instance goes onto the set\'s current image'],
+  ['kvo restart silo NAME', 'Stopped and started again where it is: the same disk or container, its volumes. Unlike reset, nothing is made afresh. Refused while it moves'],
   ['kvo protect silo NAME [--off]', 'Sets <code>spec.protected</code>: a set\'s scale-in never removes it. <code>--off</code> clears it'],
   ['kvo move silo NAME --to HOST [--recreate] [--confirm-fenced [--insist]] [-n NS]', 'Move it, with its data when its storage allows. A plain move needs <code>create</code> on <code>silos/move</code>. A container\'s own files are never kept: a plain move is refused, and a fresh copy needs <code>onHostLoss: Recreate</code> and <code>--recreate</code>. <code>--confirm-fenced</code>: its host is lost and you know the old copy is off. Without it a move from a lost host is refused. It is also refused while that host claimed a start of this silo less than 30 seconds ago; <code>--insist</code>, with <code>--confirm-fenced</code>, overrides that. Both flags need <code>create</code> on <code>hosts/confirm-off</code>, which only <code>cluster-admin</code> has by default'],
   ['kvo top silos [NAME] [-n NS | -A] [-o json|yaml] [--watch]', 'What they use now: <code>CPU</code> (cores over the last 15 s, of its cap: a container\'s <code>limits.cpu</code>, a VM\'s vCPUs), <code>MEMORY</code> (of its limit, <code>near</code> above 80%), <code>OOM</code> kills'],
@@ -52,6 +53,7 @@ const silos: Row[] = [
 const sets: Row[] = [
   ['kvo scale siloset NAME --instances N', 'Grow or shrink. Shrinking lists the instances it deletes and needs <code>--yes</code>'],
   ['kvo reset siloset NAME --rolling', 'Reset every instance onto the current image, a few at a time'],
+  ['kvo restart siloset NAME --rolling', 'Restart every instance where it is, one at a time (<code>maxUnavailable</code>)'],
   ['kvo scale KIND NAME --replicas N', 'The same for a kind your administrator defined that declares a scale. <code>--replicas</code> and <code>--instances</code> are one flag'],
 ]
 

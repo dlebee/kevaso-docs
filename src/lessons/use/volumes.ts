@@ -159,7 +159,7 @@ export const volumes: Lesson = {
       <div class="table"><table>
         <tr><th>Runtime</th><th>How the volume arrives</th><th><code>size</code></th></tr>
         <tr><td><code>docker</code>, <code>podman</code></td><td>The host mounts it, and the container sees it at <code>mountPath</code></td><td>Not enforced</td></tr>
-        <tr><td><code>cloud-hypervisor</code>, a <code>local</code> volume</td><td>A disk of its own. The guest formats it once with ext4, only when it holds nothing</td><td>Set when the disk is made. When the claim grows, the guest sees it at its next boot</td></tr>
+        <tr><td><code>cloud-hypervisor</code>, a <code>local</code> volume</td><td>A disk of its own. The guest formats it once with ext4, only when it holds nothing</td><td>Set when the disk is made. When the claim grows, the guest sees it at its next start (<code>kvo restart silo</code>)</td></tr>
         <tr><td><code>cloud-hypervisor</code>, any other class</td><td>A folder on the host, shared into the guest</td><td>Not enforced</td></tr>
       </table></div>
       <p>On a microVM, changing the list of volumes restarts it. <code>kvo describe silo db -n demo</code> has a
@@ -191,7 +191,7 @@ export const volumes: Lesson = {
         <tr><th>Class and runtime</th><th>How it grows</th></tr>
         <tr><td>A provider's class</td><td>The provider grows the volume. On a block volume, the host that has it mounted then grows its file system, online, now or at its next mount</td></tr>
         <tr><td><code>local</code>, on <code>docker</code> or <code>podman</code></td><td>At once: the size isn't enforced there</td></tr>
-        <tr><td><code>local</code>, on <code>cloud-hypervisor</code></td><td>The host grows the disk at once. The guest grows its file system at its next boot. Kevaso doesn't restart the silo for it: until you do, the claim says <code>Bound, resizing 50Gi→100Gi, applies on restart</code></td></tr>
+        <tr><td><code>local</code>, on <code>cloud-hypervisor</code></td><td>The host grows the disk at once. The guest grows its file system at its next start. Kevaso doesn't restart the silo for it: the claim says <code>Bound, resizing 50Gi→100Gi, applies on restart</code> until you run <code>kvo restart silo db -n demo</code>. A reboot inside the guest isn't enough: the VM keeps the disk at the size it started with</td></tr>
         <tr><td>A claim no silo has used yet</td><td>Its data is made at the new size</td></tr>
       </table></div>
 
