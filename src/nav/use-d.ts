@@ -1,5 +1,6 @@
 import type { NavSection } from '../lessons/types.ts'
 import { secrets } from '../lessons/use/secrets.ts'
+import { secretHeaders } from '../lessons/use/secret-headers.ts'
 import { secretsApprovals } from '../lessons/use/secrets-approvals.ts'
 import { namespaces } from '../lessons/use/namespaces.ts'
 import { reference } from '../lessons/use/reference.ts'
@@ -12,7 +13,8 @@ export const use_d: NavSection[] = [
   {
     title: 'Secrets and access',
     items: [
-      { title: 'Secrets and grants', lesson: secrets, blurb: 'Store a value, grant it to a silo, watch the silo read it.' },
+      { title: 'Secrets', lesson: secrets, blurb: 'Store a value, name it in a silo, watch the silo read it.' },
+      { title: 'Keys the silo never holds', lesson: secretHeaders, blurb: 'proxy and intercept: the host adds the API key on the way out.' },
       { title: 'Service accounts and pull secrets', lesson: serviceAccounts, blurb: 'Pull from a private registry with a secret on the silo or on its service account.' },
       { title: 'Approvals', lesson: secretsApprovals, blurb: 'A secret that waits for a person to say yes.' },
       { title: 'Namespaces', lesson: namespaces, blurb: 'Set your default, empty one, delete one.' },

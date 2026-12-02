@@ -205,6 +205,8 @@ export const workers: Lesson = {
       <p><code>this machine can't run what was asked for, so nothing was changed</code>: a <code>--runtime</code> it can't
       run. The line under it says why.</p>
       <p>A firewall in front of the control plane must let in UDP 51820, the mesh, from every worker.</p>
+      <p><code>✗ ufw  active</code> or <code>✗ firewalld  active</code>: Kevaso's own firewall would fight it. Turn it
+      off, or keep it with <code>--firewall=off</code>: see <a href="#/admin/host-firewall">The host firewall</a>.</p>
       <p><code>→ waiting for SSH on HOST (ADDRESS): …</code>: the machine's SSH isn't answering yet. <code>kvoadm</code>
       keeps trying for 60 seconds, or as long as <code>--ssh-wait</code> says. See
       <a href="#/admin/single-node">Install the control plane</a> for what to check when it gives up.</p></div>

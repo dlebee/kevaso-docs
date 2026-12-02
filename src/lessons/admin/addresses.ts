@@ -147,7 +147,7 @@ Silo subnets:       10.64.3.0/24 (no IPv6)</pre>
       external IP that is on none of the host's interfaces, such as a 1:1 NAT address, matches nothing yet.</p></div>
 
       <p>Addresses that a provider reserves and bills are in the Providers part. Next:
-      <a href="#/admin/ingress">Ingress controllers</a>, for HTTPS sites behind one address.</p>`
+      <a href="#/admin/host-firewall">The host firewall</a>, which decides what reaches these addresses.</p>`
     return runLab(root, 'lab-addresses', beats)
   },
 }

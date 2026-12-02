@@ -79,7 +79,7 @@ export const namespaces: Lesson = {
       <span class="eyebrow">Use · Secrets and access</span>
       <h1><span class="grad">Namespaces</span></h1>
       <p class="lead">A <strong>namespace</strong> holds a team's things: silos and sets, services, ingresses, IPs,
-      secrets, grants and roles. Names are unique inside one, and roles are given in one.</p>
+      secrets, egress policies and roles. Names are unique inside one, and roles are given in one.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="work"><span class="step">1</span>Work in one</h2>
@@ -108,7 +108,7 @@ export const namespaces: Lesson = {
         <tr><td>2. Remove load balancers</td><td>Services, Ingresses and leases. Their balancers are deleted with them</td></tr>
         <tr><td>3. Release IPs</td><td>IP sets and IPs</td></tr>
         <tr><td>4. Delete the rest</td><td>Every other kind in it, built in or your own</td></tr>
-        <tr><td>5. Delete secrets and access</td><td>Grants, secrets, role bindings, roles, service accounts</td></tr>
+        <tr><td>5. Delete secrets and access</td><td>Egress policies, secrets, role bindings, roles, service accounts</td></tr>
       </table></div>
 
       <div class="callout warn"><strong class="t">When it refuses</strong>

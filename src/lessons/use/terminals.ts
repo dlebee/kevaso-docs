@@ -61,15 +61,15 @@ const inBeats: Beat[] = [
   },
 ]
 
-const outSvg = `<svg class="viz" viewBox="0 0 720 220" role="img" aria-label="The silo builder serves its panes over HTTP. Its host fetches them, the control plane keeps the latest report, and kvo shows it. Nothing goes back to the silo.">
+const outSvg = `<svg class="viz" viewBox="0 0 720 220" role="img" aria-label="The silo builder pushes its panes to its host at a local address. The host checks them and passes them on, the control plane keeps the latest report, and kvo shows it. Nothing goes back to the silo.">
   <g class="box" id="silo"><rect x="14" y="55" width="186" height="110" rx="12"/></g>
   <text x="107" y="91" text-anchor="middle" class="label">silo builder</text>
-  <text x="107" y="113" text-anchor="middle" class="sub">GET /panes on :7070</text>
+  <text x="107" y="113" text-anchor="middle" class="sub">POST /v1/panes</text>
   <text x="107" y="143" text-anchor="middle" class="phase" id="rep"></text>
   <path class="wire" id="w1" d="M200 110 L252 110"/>
   <g class="box" id="host"><rect x="252" y="70" width="140" height="80" rx="12"/></g>
   <text x="322" y="104" text-anchor="middle" class="label">host hv1</text>
-  <text x="322" y="124" text-anchor="middle" class="sub">asks every 5s</text>
+  <text x="322" y="124" text-anchor="middle" class="sub">169.254.42.1</text>
   <path class="wire" id="w2" d="M392 110 L440 110"/>
   <g class="box" id="cp"><rect x="440" y="65" width="150" height="90" rx="12"/></g>
   <text x="515" y="103" text-anchor="middle" class="label">control plane</text>
@@ -83,7 +83,7 @@ const outSvg = `<svg class="viz" viewBox="0 0 720 220" role="img" aria-label="Th
 
 const outBeats: Beat[] = [
   {
-    say: 'The silo’s spec turns panes on. The silo answers GET /panes with its own web server. Nothing of Kevaso’s is installed in it.',
+    say: 'The silo’s spec turns panes on. A program in the silo pushes a report with one HTTP call. Nothing of Kevaso’s is installed in it.',
     draw: (s) => {
       on(s, '#silo')
       text(s, '#rep', 'build · running 40%')
@@ -91,7 +91,7 @@ const outBeats: Beat[] = [
     hold: 2400,
   },
   {
-    say: 'Its host fetches the list every 5 seconds, from the host itself, at the silo’s private address.',
+    say: 'Its host answers at 169.254.42.1, knows the silo by where the call came from, and checks the report before it passes it on.',
     draw: (s) => on(s, '#w1', '#host'),
     hold: 2000,
   },
@@ -161,41 +161,50 @@ export const terminals: Lesson = {
       command line: it is visible inside the silo while the command runs.</p></div>
 
       <h2 id="panes"><span class="step">2</span>Turn panes on</h2>
-      <p>Panes are off unless the silo's spec says where the silo answers:</p>
+      <p>Panes are off unless the silo's spec turns them on:</p>
       <pre><span class="k">spec</span>:
   <span class="hl">panes:
-    http: { port: 7070, path: /panes }</span>
-    every: 5s
     allow: [status]
-    maxPanes: 4</pre>
+    maxPanes: 4</span></pre>
       <div class="table"><table>
         <tr><th>Field</th><th>Meaning</th><th>Default</th></tr>
-        <tr><td><code>http.port</code></td><td>The port the silo answers on. Without <code>http</code>, panes are off</td><td></td></tr>
-        <tr><td><code>http.path</code></td><td>The path of the list</td><td><code>/panes</code></td></tr>
-        <tr><td><code>every</code></td><td>How often the host asks</td><td><code>5s</code>. At least <code>1s</code>, at most <code>5m</code></td></tr>
         <tr><td><code>allow</code></td><td>Which kinds the silo may report: <code>status</code>, <code>html</code></td><td><code>status</code> only</td></tr>
         <tr><td><code>maxPanes</code></td><td>How many panes it may have</td><td>4, at most 16</td></tr>
       </table></div>
-      <p>The silo answers <code>GET /panes</code> with JSON, from any web server:</p>
-      <pre>{"panes": [{"pane": "build", "kind": "status", "title": "Release build", <span class="hl">"state": "running"</span>,
-            <span class="hl">"progress": 0.4</span>, "message": "compiling", "fields": [{"label": "branch", "value": "main"}]}]}</pre>
-      <p><code>state</code> is <code>idle</code>, <code>running</code>, <code>needs-you</code>, <code>done</code> or
-      <code>failed</code>. <code>progress</code> is a number from 0 to 1.</p>
+      <p>A program in the silo pushes its panes to its host, at <code>http://169.254.42.1</code>, with one call. Any HTTP
+      client works:</p>
+      <pre><span class="hl">curl -fsS -H 'Kevaso-Local: 1' -H 'Content-Type: application/json'</span> \
+  --data-binary '{"panes":[{"pane":"build","kind":"status","state":"running","progress":0.4}]}' \
+  http://169.254.42.1/v1/panes</pre>
+      <p>A report has <code>pane</code>, <code>kind</code>, <code>title</code>, <code>state</code>,
+      <code>progress</code>, <code>message</code>, <code>fields</code>, <code>bundle</code>, <code>data</code> and <code>ttl</code>. <code>state</code> is
+      <code>idle</code>, <code>running</code>, <code>needs-you</code>, <code>done</code> or <code>failed</code>.
+      <code>progress</code> is a number from 0 to 1. A report with no <code>ttl</code> goes stale after a minute, so a
+      silo that stops pushing shows it; <code>ttl</code> is at most an hour. An answer of <code>204</code> means it was
+      taken.</p>
+      <p>An <code>html</code> pane names a bundle: a web page, at most 512 KiB. Upload the bundle first, then push the
+      report that names it:</p>
+      <pre>curl -fsS -X PUT -H 'Kevaso-Local: 1' --data-binary @bundle.tar http://169.254.42.1/v1/panes/bundles/sha256:HEX</pre>
+      <p><code>HEX</code> is the bundle's SHA-256, 64 hex digits. This works on <code>cloud-hypervisor</code>,
+      <code>docker</code> and <code>podman</code>. An OpenShell or macOS silo can't reach the address yet: its
+      <code>LocalEndpoint</code> condition says <code>NotSupported</code> or <code>NoAddress</code>.</p>
 
       <h2 id="watch"><span class="step">3</span>Watch a pane</h2>
       ${labHTML('lab-out', 'A pane goes one way: out', outSvg, outBeats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>The silo only answered a request. Its host fetched the report, the control plane kept the latest one, and
-      <code>kvo</code> drew it as plain text. There is no call that takes anything from a pane back into a silo. What a
+      <p>The silo made one call. Its host checked the report and passed it on, the control plane kept the latest one,
+      and <code>kvo</code> drew it as plain text. There is no call that takes anything from a pane back into a silo. What a
       pane says is the silo's own word: every pane is shown the same way, and none is vouched for by Kevaso.
       Reading panes needs <code>get</code>, <code>list</code> and <code>watch</code> on <code>panes</code>, which the
       built-in <code>viewer</code>, <code>editor</code> and <code>admin</code> roles have.</p></div>
 
       <div class="callout warn"><strong class="t">When a pane goes stale</strong>
-      <p>If the silo answers wrongly, too much or too slowly, its host stops asking for a minute, then longer, up to
-      15 minutes. The silo's <code>Panes</code> condition says why: <code>CutOff</code>, or <code>Unreachable</code>
-      while nothing answers.</p>
+      <p>A malformed push, a kind the spec doesn't allow, too much, or too fast cuts the silo off: its pushes answer
+      <code>429</code> for a minute, then twice as long each time, up to 15 minutes, and its panes go stale. A good push
+      after the wait starts it over. The silo's <code>Panes</code> condition says <code>Pushed</code>, or
+      <code>CutOff</code> and why. A control plane that can't be reached answers <code>503</code>, which isn't held
+      against the silo.</p>
       <p>An <code>html</code> pane is a web page. <code>kvo</code> never renders one: it shows a line, and
       <code>kvo pane bundle builder.dash -o dash.bundle -n demo</code> saves the page to a file.</p></div>
 

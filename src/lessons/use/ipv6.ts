@@ -146,12 +146,13 @@ export const ipv6Edge: Lesson = {
 
       <h2 id="out"><span class="step">4</span>Sending to IPv6</h2>
       <p>Outgoing traffic leaves in the destination's family. To an IPv6 destination, a silo sends from its worker's
-      IPv6 address, or from a kept IPv6 IP that <code>egress.source</code> names. As for IPv4, nothing leaves without a
-      Grant, and a Grant takes IPv6 addresses and ranges:</p>
+      IPv6 address, or from a kept IPv6 IP that <code>egress.source</code> names. An
+      <a href="#/use/egress">EgressPolicy</a> takes IPv6 addresses and ranges as it does IPv4 ones:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: Grant
+<span class="k">kind</span>: EgressPolicy
 <span class="k">metadata</span>: { name: partner, namespace: payments }
 <span class="k">spec</span>:
+  siloSelector: { app: api }
   egress:
     - { to: "203.0.113.0/24", ports: ["443"] }
     - { to: <span class="hl">"2001:db8:44::/48"</span>, ports: ["443"] }</pre>

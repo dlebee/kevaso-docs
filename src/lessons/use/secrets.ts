@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="You store the secret db in the control plane and apply a grant. The host of the silo worker then answers the silo's request for the password at a local address.">
+const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="You store the secret db in the control plane and apply a silo that names it in its spec. The host of the silo worker then answers the silo's request for the password at a local address.">
   <g class="box" id="you"><rect x="14" y="85" width="110" height="70" rx="12"/></g>
   <text x="69" y="117" text-anchor="middle" class="label">you</text>
   <text x="69" y="137" text-anchor="middle" class="sub">kvo</text>
@@ -11,9 +11,9 @@ const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="You s
   <g class="box ghost" id="secret"><rect x="190" y="62" width="190" height="62" rx="12"/></g>
   <text x="285" y="89" text-anchor="middle" class="label hide" id="secret-name">secret db</text>
   <text x="285" y="108" text-anchor="middle" class="sub hide" id="secret-keys">username · password</text>
-  <g class="box ghost" id="grant"><rect x="190" y="140" width="190" height="62" rx="12"/></g>
-  <text x="285" y="167" text-anchor="middle" class="label hide" id="grant-name">grant db-access</text>
-  <text x="285" y="186" text-anchor="middle" class="sub hide" id="grant-what">db / password</text>
+  <g class="box ghost" id="spec"><rect x="190" y="140" width="190" height="62" rx="12"/></g>
+  <text x="285" y="167" text-anchor="middle" class="label hide" id="spec-name">silo worker's spec</text>
+  <text x="285" y="186" text-anchor="middle" class="sub hide" id="spec-what">secrets: db / password</text>
   <path class="wire" id="w2" d="M400 120 L450 120"/>
   <g class="box" id="host"><rect x="450" y="20" width="256" height="200" rx="14"/></g>
   <text x="466" y="46" class="sub">host hv1</text>
@@ -38,15 +38,15 @@ const beats: Beat[] = [
     },
   },
   {
-    say: 'The file holds a grant for the password, and a silo that names the grant.',
+    say: 'The silo names the secret in its own spec. Nothing else is needed: a silo may name any secret of its namespace.',
     cmd: 'kvo apply -f worker.yaml',
-    out: ['ok:grant/db-access created', 'ok:silo/worker created'],
+    out: ['ok:silo/worker created'],
     draw: (s) => {
-      cls(s, '#grant', 'on', 'ghost')
-      cls(s, '#grant-name, #grant-what', '', 'hide')
+      cls(s, '#spec', 'on', 'ghost')
+      cls(s, '#spec-name, #spec-what', '', 'hide')
       cls(s, '#silo', 'warn', 'ghost')
       cls(s, '#silo-name', '', 'hide')
-      text(s, '#silo-phase', 'grants: [db-access]')
+      text(s, '#silo-phase', 'Running')
     },
   },
   {
@@ -88,65 +88,74 @@ const beats: Beat[] = [
 
 export const secrets: Lesson = {
   id: 'use/secrets',
-  title: 'Secrets and grants',
+  title: 'Secrets',
   render(root) {
     root.innerHTML = `
       <span class="eyebrow">Use · Secrets and access</span>
-      <h1>Secrets and <span class="grad">grants</span></h1>
+      <h1><span class="grad">Secrets</span></h1>
       <p class="lead">A silo can use a password or an API key while holding as little of it as possible. You store the value
-      in a <strong>Secret</strong>, and a <strong>Grant</strong> says which silo may have it, and how.</p>
+      in a <strong>Secret</strong>, and the silo's own spec says which secrets it uses, and how each reaches it.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="store"><span class="step">1</span>Store a secret</h2>
       <p>A secret holds one or more values. Each value has a name you choose, its <strong>key</strong>, and you always
       name it. The value comes from a file, or from your terminal with <code>KEY=-</code>: paste it, press Enter, then
       Ctrl-D.</p>
-      <pre>kvo create secret api-key -n shop <span class="hl">--from-file token=-</span> --allow inject --write-only</pre>
+      <pre>kvo create secret api-key -n shop <span class="hl">--from-file token=-</span> --write-only</pre>
       <div class="table"><table>
         <tr><th>Flag</th><th>Meaning</th></tr>
         <tr><td><code>--from-file KEY=F</code> (repeatable)</td><td>The key <code>KEY</code>, from a file. <code>KEY=-</code> reads it from stdin, once</td></tr>
         <tr><td><code>--generate KEY</code></td><td>Kevaso makes the value: 32 random bytes, written as hex</td></tr>
         <tr><td><code>--type ed25519</code> / <code>ecdsa-p256</code></td><td>A signing key. Its one key is <code>private-key</code>. It only signs and is never readable</td></tr>
-        <tr><td><code>--allow inject,broker</code></td><td>The only ways a grant may deliver it</td></tr>
-        <tr><td><code>--write-only</code></td><td>Nobody can read it back, admins included</td></tr>
+        <tr><td><code>--allow proxy,broker</code></td><td>The only ways a silo may use it. Without it, every way the type supports</td></tr>
+        <tr><td><code>--write-only</code></td><td>Nobody can read it back, admins included. A silo can still use it</td></tr>
         <tr><td><code>-l sensitivity=critical</code></td><td>A label. Roles can give access by label</td></tr>
       </table></div>
       <p><code>--from-literal KEY=VALUE</code> puts the value on the command line, so it is refused unless you add
       <code>--i-know</code>. <code>kvo describe secret</code> lists the keys' names, never their values.</p>
-      <p>A private registry's password is a secret of its own type, <code>--type registry</code>. A silo pulls with it
-      through <code>container.pull.secrets</code> or its service account: see
-      <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
+      <p>A private registry's password is a secret of its own type, <code>--type registry</code>. Only a host gets it,
+      for a pull, never a silo: see <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
-      <h2 id="grant"><span class="step">2</span>Give it to a silo: a Grant</h2>
-      <p>Each entry of a grant names a secret, a key, and a way to <strong>deliver</strong> it. The silo lists the grant
-      under <code>grants</code>. Save this as <code>worker.yaml</code>:</p>
+      <h2 id="give"><span class="step">2</span>Give it to a silo</h2>
+      <p>The silo's spec names its secrets, as Kubernetes does. Save this as <code>worker.yaml</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: Grant
-<span class="k">metadata</span>: { name: db-access, namespace: shop }
-<span class="k">spec</span>:
-  <span class="hl">secrets:
-    - name: db
-      key: password</span>                <span class="cm"># deliver: broker is the default</span>
----
-<span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Silo
 <span class="k">metadata</span>: { name: worker, namespace: shop }
 <span class="k">spec</span>:
   runtime: cloud-hypervisor
   vm: { image: ubuntu-24.04 }
-  <span class="hl">grants: [db-access]</span></pre>
-      <p>These are the ways to deliver a secret, best first:</p>
+  resources: { requests: { cpu: 1, memory: 1Gi } }
+  <span class="hl">secrets:
+    - { name: db, key: password }</span>        <span class="cm"># deliver: broker is the default</span></pre>
+      <p>Three fields take secrets:</p>
+      <div class="table"><table>
+        <tr><th>Field</th><th>Gives</th><th>Example</th></tr>
+        <tr><td><code>env</code></td><td>One variable from one key</td><td><code>- { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: db, key: password } } }</code></td></tr>
+        <tr><td><code>envFrom</code></td><td>One variable per key: the prefix, then the key upper-cased, with <code>-</code> and <code>.</code> as <code>_</code></td><td><code>- { secretRef: { name: db }, prefix: DB_ }</code> gives <code>DB_PASSWORD</code> and <code>DB_USERNAME</code></td></tr>
+        <tr><td><code>secrets</code></td><td>Any other way, in <code>deliver</code>. With <code>key</code>, that key; without, every key</td><td><code>- { name: db, deliver: file }</code></td></tr>
+      </table></div>
+      <p>These are the ways a <code>secrets</code> entry delivers, best first:</p>
       <div class="table"><table>
         <tr><th><code>deliver</code></th><th>The silo gets</th><th>Use it for</th></tr>
-        <tr><td><code>inject</code></td><td>Nothing. The key is added to its requests to one host (<code>to.host</code>), outside the silo</td><td>Calls to an HTTP API with a key</td></tr>
-        <tr><td><code>broker</code> (default)</td><td>The value, when it asks, from a local address only it can reach</td><td>Passwords, anything that can't be injected</td></tr>
-        <tr><td><code>file</code></td><td>A file in memory under <code>/run</code> (default <code>/run/secrets/NAME/KEY</code>), rewritten on rotation</td><td>Apps that read a key file</td></tr>
-        <tr><td><code>env</code></td><td>A variable such as <code>DB_PASSWORD</code>. It leaks into child processes and logs</td><td>Last resort</td></tr>
+        <tr><td><code>proxy</code>, <code>intercept</code></td><td>Nothing. The key is added as a header to its requests to one host, outside the silo: <a href="#/use/secret-headers">Keys the silo never holds</a></td><td>Calls to an HTTP API with a key</td></tr>
+        <tr><td><code>sign</code></td><td>Signatures from a signing key, which stays in Kevaso</td><td>Signing keys. Leave <code>key</code> out</td></tr>
+        <tr><td><code>broker</code> (default)</td><td>The value, when it asks, from a local address only it can reach</td><td>Passwords, anything a header can't carry</td></tr>
+        <tr><td><code>once</code></td><td>A file in memory that gives its value to its first reader, then is gone</td><td>A value read once at start</td></tr>
+        <tr><td><code>file</code></td><td>A file in memory (default <code>/run/secrets/NAME/KEY</code>; without a key, a folder with a file per key), rewritten on rotation</td><td>Apps that read a key file</td></tr>
+        <tr><td><code>env</code> (through <code>env</code> and <code>envFrom</code>)</td><td>A variable. It leaks into child processes and logs</td><td>Last resort</td></tr>
       </table></div>
-      <p><code>key: "*"</code> means every key of the secret. It works for <code>broker</code>, <code>file</code> and
-      <code>env</code>, and is refused for <code>inject</code>, which adds one value. A grant can also let a silo
-      <strong>sign</strong> with a signing key (<code>operations.sign</code>): the silo gets signatures, and the key stays
-      in Kevaso.</p>
+      <p>A file's <code>path</code> must be under <code>/run/</code>, and on a container in a folder under it
+      (<code>/run/secrets/db</code>, not <code>/run</code> itself). The host writes it, in memory only; nothing of Kevaso's
+      is installed in the silo.</p>
+
+      <h2 id="runtimes"><span class="step">3</span>What each runtime takes</h2>
+      <div class="table"><table>
+        <tr><th>Runtime</th><th>Takes</th><th>Differs</th></tr>
+        <tr><td><code>cloud-hypervisor</code></td><td>Every way</td><td>Variables are read by login shells (<code>sh -l</code>), not by processes already running</td></tr>
+        <tr><td><code>docker</code>, <code>podman</code></td><td>Every way</td><td>Variables are the command's own environment, not a <code>kvo exec</code>'s; a changed one takes effect at the next start. A new file folder waits for the next start. Where the engine can't keep variables out of its own config (podman, rootless Docker, Docker before 24), apply warns that <code>inspect</code> shows them</td></tr>
+        <tr><td><code>openshell</code>, <code>openshell-container</code></td><td>All but <code>intercept</code></td><td>Files are under <code>/dev/shm/</code>. Variables are set when the sandbox is made: a change waits for <code>kvo reset silo</code>, which wipes the sandbox. <code>broker</code>, <code>sign</code> and <code>proxy</code> are at <code>https://10.66.0.1:15443</code>, with the header <code>Kevaso-Token: $KEVASO_TOKEN</code> as well</td></tr>
+        <tr><td><code>tart</code> (macOS)</td><td>Every way</td><td>Files are on a RAM disk at <code>/Volumes/kevaso/</code>. Variables are read by login shells</td></tr>
+      </table></div>
 
       <h2 id="read"><span class="step">3</span>Watch the silo read it</h2>
       ${labHTML('lab-secrets', 'From a stored secret to a silo that reads it', svg, beats)}
@@ -155,12 +164,14 @@ export const secrets: Lesson = {
       <p>The value never went into the silo's spec or its image. The silo asked its own host at
       <code>http://169.254.42.1/v1/secrets/NAME/KEY</code>, with the header <code>Kevaso-Local: 1</code>. The host knows
       which silo asks from where the request arrived, so a silo can't pose as another.
-      <code>/v1/secrets/NAME/*</code> answers every key the grant gives, as JSON with each value in base64.</p></div>
+      <code>/v1/secrets/NAME/*</code> answers every key the silo's entry gives, as JSON with each value in base64.</p></div>
 
       <div class="callout warn"><strong class="t">When it is refused</strong>
-      <p>A grant that names a key the secret doesn't have is refused when you apply it:
-      <code>secret db has no key "passwd" (its keys: password, username)</code>. In the silo, a secret it has no grant
-      for answers <code>404</code>, the same as a name that doesn't exist. <code>/v1/secrets/NAME</code> with no key
+      <p>A silo that names a key the secret doesn't have is refused when you apply it:
+      <code>silo worker: secret db has no key "passwd" (its keys: password, username)</code>. So is a way the secret
+      doesn't allow: <code>silo worker: secret db doesn't allow delivery env (it allows [broker])</code>. In the silo, a
+      secret that isn't one of its <code>broker</code> entries answers <code>404</code>, the same as a name that doesn't
+      exist. <code>/v1/secrets/NAME</code> with no key
       answers <code>400</code>. A write-only secret is never revealed.</p></div>
 
       <h2 id="rotate"><span class="step">4</span>Change a value</h2>
@@ -169,20 +180,20 @@ export const secrets: Lesson = {
       <pre>kvo secret set db -n shop --from-file password=db-password.txt</pre>
 
       <h2 id="who"><span class="step">5</span>Who can do what</h2>
-      <p>Secrets have their own verbs in a role. Each is a separate power:</p>
+      <p>A silo names any secret of its namespace: whoever may write the silo may give it a secret, as in Kubernetes.
+      The namespace is the boundary. The verbs on secrets are for the people who maintain them, each a separate
+      power:</p>
       <div class="table"><table>
         <tr><th>Verb</th><th>Allows</th></tr>
         <tr><td><code>list</code></td><td>See that a secret exists (name, labels, version), never its value</td></tr>
-        <tr><td><code>use</code></td><td>Name it in a Grant, which lets a silo receive it</td></tr>
         <tr><td><code>read-value</code></td><td>Read the value as a person (<code>--reveal</code>)</td></tr>
         <tr><td><code>write</code></td><td>Create, change, rotate, delete</td></tr>
         <tr><td><code>approve</code></td><td>Answer a silo's request to use it</td></tr>
       </table></div>
-      <p>Writing a grant needs <code>use</code> on every secret it names, and so does giving a silo that grant. Being able
-      to create silos doesn't give you the namespace's secrets.</p>
+      <p>Keep a secret no silo of a namespace should have in another namespace. With <code>--allow</code>, a secret
+      limits the ways any silo may use it, whatever the silo asks.</p>
 
-      <p>Some keys are too powerful to use without a person saying yes. That is the next lesson:
-      <a href="#/use/secrets-approvals">Approvals</a>.</p>`
+      <p>The best key is one the silo never holds. Next: <a href="#/use/secret-headers">Keys the silo never holds</a>.</p>`
     return runLab(root, 'lab-secrets', beats)
   },
 }

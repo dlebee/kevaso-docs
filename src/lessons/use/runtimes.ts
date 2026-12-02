@@ -48,7 +48,7 @@ const beats: Beat[] = [
     },
   },
   {
-    say: 'openshell is a sandbox with no network card at all. Nothing connects in. Programs inside reach only what a grant or an OpenShell policy allows.',
+    say: 'openshell is a sandbox with no network card at all. Nothing connects in. Programs inside reach only what an EgressPolicy or an OpenShell policy allows.',
     cmd: 'kvo apply -f worker.yaml',
     out: ['ok:silo/worker created'],
     draw: (s) => {
@@ -93,7 +93,7 @@ export const runtimes: Lesson = {
 
       <div class="callout ok"><strong class="t">What just happened</strong>
       <p>You changed one field and got a different kind of isolation. The microVM and the container share the silo
-      bridge, so ports, services and grants work the same on both. The sandbox has no network card, so it can only
+      bridge, so ports, services, secrets and egress policies work the same on both. The sandbox has no network card, so it can only
       call out, and only where you allowed.</p></div>
 
       <h2 id="glance"><span class="step">2</span>At a glance</h2>
@@ -108,7 +108,8 @@ export const runtimes: Lesson = {
         <tr><td>Good for</td><td>Dev boxes, servers, Docker inside</td><td>Untrusted code</td><td>The same, on hosts without KVM</td><td>Apps packaged as images</td></tr>
       </table></div>
       <p>A Mac worker has one more, <code>tart</code>: a macOS VM. At most two run per Mac. It has no silo IP, and
-      <code>ports</code>, <code>services</code>, <code>grants</code> and volumes are refused on it.</p>
+      <code>ports</code>, <code>services</code> and volumes are refused on it. Secrets and egress policies work, through
+      the Mac's own packet filter.</p>
 
       <h2 id="from"><span class="step">3</span>What each one starts from</h2>
       <p><code>cloud-hypervisor</code> boots a disk image, named in a <code>vm:</code> block. Every other runtime starts
@@ -131,9 +132,9 @@ export const runtimes: Lesson = {
       <code>openshell-container</code>: see <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
       <h2 id="policy"><span class="step">4</span>What a sandbox may reach</h2>
-      <p>A grant opens a host and a port. An <strong>OpenShellPolicy</strong> is finer: a path, read-only or read-write
-      access, REST, and which programs may use the rule. The silo lists policies by name in
-      <code>openshellPolicies</code>, beside <code>grants</code>.</p>
+      <p>An <a href="#/use/egress">EgressPolicy</a> opens a host and a port. An <strong>OpenShellPolicy</strong> is finer:
+      a path, read-only or read-write access, REST, and which programs may use the rule. The silo lists policies by name
+      in <code>openshellPolicies</code>.</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: OpenShellPolicy
 <span class="k">metadata</span>: { name: example, namespace: dev }
@@ -154,8 +155,8 @@ export const runtimes: Lesson = {
   runtime: openshell
   container: { image: ubuntu-24.04 }
   <span class="hl">openshellPolicies: [example]</span></pre>
-      <p>Change the policy and apply: Kevaso pushes it to the running sandbox. A silo that lists no grant and no policy
-      reaches nothing outside. On a host without KVM, set <code>runtime: openshell-container</code>.</p>
+      <p>Change the policy and apply: Kevaso pushes it to the running sandbox. A sandbox no EgressPolicy selects and that
+      lists no policy reaches nothing outside: unlike the other runtimes, OpenShell starts closed. On a host without KVM, set <code>runtime: openshell-container</code>.</p>
 
       <div class="callout warn"><strong class="t">What is refused, and what waits</strong>
       <p>Only the OpenShell runtimes take policies. On another runtime, apply says

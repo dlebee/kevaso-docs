@@ -104,7 +104,7 @@ export const threeWaysIn: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Use · Networking</span>
       <h1>Three ways <span class="grad">in</span></h1>
-      <p class="lead">Kevaso owns the firewall on its hosts, and starts from deny. A silo declares its ports, and a
+      <p class="lead">Kevaso owns the firewall on its hosts, and nothing gets in by default. A silo declares its ports, and a
       <strong>service</strong> opens some of them, in one of three ways.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
@@ -113,7 +113,7 @@ export const threeWaysIn: Lesson = {
         <tr><th>From → to</th><th>Default</th><th>Opened by</th></tr>
         <tr><td>A silo → another silo</td><td>Denied</td><td>The receiving port's <code>allowFrom</code></td></tr>
         <tr><td>Outside → a silo</td><td>Denied</td><td>A service of type <code>HostPort</code> or <code>LoadBalancer</code></td></tr>
-        <tr><td>A silo → outside</td><td>Denied</td><td>A <code>Grant</code> naming the destination</td></tr>
+        <tr><td>A silo → outside</td><td>Allowed, but never the cluster's own ranges or its host's addresses</td><td>Narrowed by an <a href="#/use/egress">EgressPolicy</a> that selects the silo</td></tr>
         <tr><td>A silo → names in the cluster</td><td>Allowed</td><td><code>.kevaso</code> names and short service names</td></tr>
       </table></div>
 
@@ -170,20 +170,11 @@ export const threeWaysIn: Lesson = {
       <code>service api: hostPort takes exactly one of worker, ip and own (two ways in inside one service): make a service for each</code>.
       A silo also may not take a port the platform listens on, such as 22, 53 or 6443. Ports 80 and 443 are free.</p></div>
 
-      <h2 id="out"><span class="step">5</span>Going out is a Grant</h2>
-      <p>A way in opens nothing on the way out. A silo reaches nothing outside the cluster until a <strong>Grant</strong>
-      names the destination, and the silo lists that Grant:</p>
-      <pre><span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: Grant
-<span class="k">metadata</span>: { name: build-tools, namespace: demo }
-<span class="k">spec</span>:
-  <span class="k">egress</span>:
-    - { to: api.example.com }                      <span class="cm"># a name: TLS on 443</span>
-    - { to: "203.0.113.0/24", ports: ["5432"] }    <span class="cm"># an address range, one port</span></pre>
-      <p>The silo uses it with <code>grants: [build-tools]</code> in its spec.</p>
+      <h2 id="out"><span class="step">5</span>Going out</h2>
+      <p>A way in opens nothing on the way out, and the way out is separate. A silo reaches anything outside the
+      cluster until an <strong>EgressPolicy</strong> selects it, and then only what the policy lists.</p>
 
-      <p>You used an internal IP, an external IP and a silo IP here. The next lesson says exactly what each one is, and
-      what a <code>.kevaso</code> name answers.</p>`
+      <p>Next: <a href="#/use/egress">Where a silo can go out</a>.</p>`
     return runLab(root, 'lab-ways', beats)
   },
 }

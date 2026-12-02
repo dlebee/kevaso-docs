@@ -160,7 +160,7 @@ export const probes: Lesson = {
       ${labHTML('lab-probes', 'Startup, readiness, liveness', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>The host checked the silo from next to it, on the silo's own IP. That needs no <code>allowFrom</code>, no grant
+      <p>The host checked the silo from next to it, on the silo's own IP. That needs no <code>allowFrom</code>
       and no open port. Traffic stayed away until the app said it was ready. Held never cuts a connection that is
       already open.</p></div>
 

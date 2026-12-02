@@ -170,6 +170,8 @@ kvoadm: 2 hosts (hv1, hv2) can't be a control plane: the store needs a majority 
       you as a user, so <code>kvo get hosts</code> answers <code>no role lets NAME list hosts</code>.</p></div>
 
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
+      <p><code>✗ ufw  active</code> or <code>✗ firewalld  active</code>: Kevaso's own firewall would fight it. Turn it
+      off, or keep it with <code>--firewall=off</code>: see <a href="#/admin/host-firewall">The host firewall</a>.</p>
       <p>A run that stopped half way: run the same command again. It goes on from what is done, and never installs a
       finished host twice.</p>
       <p><code>→ waiting for SSH on cp2 (203.0.113.12:22): connection reset</code>: a fresh machine often restarts its

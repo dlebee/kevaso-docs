@@ -23,7 +23,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A sil
 
 const beats: Beat[] = [
   {
-    say: 'A silo reports a pane. Its host fetches it and the control plane keeps the latest report.',
+    say: 'A silo pushes a pane to its host, and the control plane keeps the latest report.',
     cmd: 'kvo get panes -n demo',
     draw: (s) => on(s, '#silo', '#w1', '#cp'),
   },

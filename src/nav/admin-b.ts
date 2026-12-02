@@ -1,6 +1,7 @@
 import type { NavSection } from '../lessons/types.ts'
 import { access } from '../lessons/admin/access.ts'
 import { addresses } from '../lessons/admin/addresses.ts'
+import { hostFirewall } from '../lessons/admin/host-firewall.ts'
 import { ingressControllers } from '../lessons/admin/ingress.ts'
 import { certificates } from '../lessons/admin/certificates.ts'
 import { plugins } from '../lessons/admin/plugins.ts'
@@ -20,6 +21,7 @@ export const admin_b: NavSection[] = [
     title: 'Traffic',
     items: [
       { title: 'Host addresses', lesson: addresses, blurb: 'Internal, external and named extra addresses, and IPv6.' },
+      { title: 'The host firewall', lesson: hostFirewall, blurb: 'On by default: nftables drops what Kevaso didn\'t open. Off with --firewall=off.' },
       { title: 'Ingress controllers', lesson: ingressControllers, blurb: 'A stock proxy in a silo, and which namespace may publish which name.' },
       { title: 'Certificates', lesson: certificates, blurb: "Issuers: Let's Encrypt, the internal CA, and which names are allowed." },
     ],
