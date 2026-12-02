@@ -186,8 +186,8 @@ export const terminals: Lesson = {
       report that names it:</p>
       <pre>curl -fsS -X PUT -H 'Kevaso-Local: 1' --data-binary @bundle.tar http://169.254.42.1/v1/panes/bundles/sha256:HEX</pre>
       <p><code>HEX</code> is the bundle's SHA-256, 64 hex digits. This works on <code>cloud-hypervisor</code>,
-      <code>docker</code> and <code>podman</code>. An OpenShell or macOS silo can't reach the address yet: its
-      <code>LocalEndpoint</code> condition says <code>NotSupported</code> or <code>NoAddress</code>.</p>
+      <code>docker</code>, <code>podman</code> and <code>tart</code>, at the same address. An OpenShell silo can't push
+      panes yet: its host's sandbox endpoint answers <code>404</code>, <code>this host takes no panes</code>.</p>
 
       <h2 id="watch"><span class="step">3</span>Watch a pane</h2>
       ${labHTML('lab-out', 'A pane goes one way: out', outSvg, outBeats)}
