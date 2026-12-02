@@ -132,7 +132,7 @@ export const serviceAccounts: Lesson = {
       <p>The secrets are tried in this order: the silo's own <code>container.pull.secrets</code>, then its account's
       <code>imagePullSecrets</code>, each as written. The first one for the image's registry is used. If none is for it,
       the image is pulled without credentials. Only <code>docker</code> and <code>podman</code> silos pull with a secret.</p>
-      <p>Naming a pull secret needs <code>use</code> on it, as in a grant. Naming a service account needs nothing more.</p>
+      <p>Naming a pull secret or a service account needs no verb on it: a silo names any of its namespace's.</p>
 
       <h2 id="watch"><span class="step">3</span>Watch a pull</h2>
       ${labHTML('lab-pull', 'From a registry secret to a pulled image', svg, beats)}

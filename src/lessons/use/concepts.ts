@@ -90,11 +90,11 @@ export const concepts: Lesson = {
         <tr><td><strong>Host</strong></td><td>A machine Kevaso manages. It runs the control plane, a worker, or both</td></tr>
         <tr><td><strong>Silo</strong></td><td>One isolated machine: a microVM, a container, an OpenShell sandbox or a macOS VM, with its own disk or volumes and its own address, the <strong>silo IP</strong></td></tr>
         <tr><td><strong>Runtime</strong></td><td>What a silo is made of: <code>cloud-hypervisor</code>, <code>docker</code>, <code>podman</code>, <code>openshell</code>, <code>openshell-container</code>, <code>tart</code></td></tr>
-        <tr><td><strong>Namespace</strong></td><td>A folder for silos and the things they use: secrets, grants, roles. Access is given per namespace</td></tr>
+        <tr><td><strong>Namespace</strong></td><td>A folder for silos and the things they use: secrets, egress policies, roles. Access is given per namespace</td></tr>
         <tr><td><strong>Port</strong></td><td>A silo declares the ports it has in <code>spec.ports</code>. Nothing can reach one that isn't declared</td></tr>
         <tr><td><strong>Service</strong></td><td>One named way in to some of a silo's declared ports: <code>Internal</code> (the default), <code>HostPort</code> or <code>LoadBalancer</code></td></tr>
-        <tr><td><strong>Grant</strong></td><td>What a silo may reach outside the cluster, and which secrets it gets. Nothing outside is reachable without one</td></tr>
-        <tr><td><strong>Secret</strong></td><td>A value kept encrypted, such as an API key. A silo gets it only through a grant</td></tr>
+        <tr><td><strong>Secret</strong></td><td>A value kept encrypted, such as an API key. A silo names the secrets it uses in its own spec, and how each reaches it</td></tr>
+        <tr><td><strong>EgressPolicy</strong></td><td>Where the silos it selects may go outside the cluster. A silo no policy selects goes anywhere outside</td></tr>
         <tr><td><strong>Probe</strong></td><td>A check Kevaso runs against a silo to know it started, is ready and is still alive</td></tr>
         <tr><td><strong>Context</strong></td><td>In <code>kvo</code>, a saved cluster, identity and default namespace</td></tr>
       </table></div>
@@ -110,9 +110,10 @@ export const concepts: Lesson = {
       </div>
       <p><code>kvo watch silos</code> shows these steps as they happen.</p>
 
-      <div class="callout warn"><strong class="t">Default deny</strong>
-      <p>A new silo reaches nothing outside the cluster, and no other silo reaches it. A grant opens what it reaches.
-      <code>allowFrom</code> on a service port says who reaches it. If a silo "can't connect", look there first.</p></div>
+      <div class="callout warn"><strong class="t">Nothing gets in by default</strong>
+      <p>No other silo reaches a new silo, and nothing outside does: <code>allowFrom</code> on a service port says who
+      reaches it. Going out, a silo reaches anything outside the cluster until an EgressPolicy selects it. If a silo
+      "can't connect", look at those two first.</p></div>
 
       <h2 id="two"><span class="step">4</span>Two tools</h2>
       <div class="table"><table>

@@ -79,7 +79,7 @@ export const backup: Lesson = {
       <h2 id="holds"><span class="step">2</span>What a backup holds</h2>
       <div class="table"><table>
         <tr><th>In it</th><th>Not in it</th></tr>
-        <tr><td>Every object: namespaces, silos, grants, ingresses, roles, users</td><td>What's inside silos: their disks and volumes</td></tr>
+        <tr><td>Every object: namespaces, silos, secrets, egress policies, ingresses, roles, users</td><td>What's inside silos: their disks and volumes</td></tr>
         <tr><td>Secrets, still sealed</td><td>The master key file (rebuilt from the recovery key)</td></tr>
         <tr><td>The cluster CA, so certificates and <code>kvo</code> contexts keep working</td><td>Workers' own state (they rebuild it)</td></tr>
         <tr><td>The audit log</td><td></td></tr>

@@ -83,20 +83,26 @@ export const secretsApprovals: Lesson = {
       signing key. An <strong>approval</strong> makes every use of that secret wait for your answer.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
-      <h2 id="require"><span class="step">1</span>Require it in the grant</h2>
-      <p>Approval is optional, and you set it per secret in a grant:</p>
+      <h2 id="require"><span class="step">1</span>Require it in the silo's spec</h2>
+      <p>Approval is optional, and you set it per entry of the silo's <code>secrets</code>:</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
-<span class="k">kind</span>: Grant
-<span class="k">metadata</span>: { name: deploy-access, namespace: ops }
+<span class="k">kind</span>: Silo
+<span class="k">metadata</span>: { name: deployer, namespace: ops }
 <span class="k">spec</span>:
+  runtime: cloud-hypervisor
+  vm: { image: ubuntu-24.04 }
+  resources: { requests: { cpu: 1, memory: 1Gi } }
   secrets:
     - name: admin-token
       key: token
       <span class="hl">approval: { required: true }</span>
-  operations:
-    sign: { keyRef: deploy-key, <span class="hl">approval: { required: true }</span> }</pre>
-      <p>It works for <code>broker</code>, <code>inject</code> and <code>sign</code>. It is refused for <code>file</code>
-      and <code>env</code>: once the value sits in the silo, nothing can ask again.</p>
+    - name: deploy-key
+      deliver: sign
+      <span class="hl">approval: { required: true }</span></pre>
+      <p>It works for <code>broker</code>, <code>sign</code>, <code>proxy</code> and <code>intercept</code>: each use
+      waits for a yes. For <code>proxy</code> and <code>intercept</code> the request says where the call goes. It is
+      refused for <code>file</code> and <code>once</code>, which the host writes without asking, and isn't possible for
+      <code>env</code>: once the value sits in the silo, nothing can ask again.</p>
 
       <h2 id="answer"><span class="step">2</span>The silo asks, you answer</h2>
       ${labHTML('lab-approvals', 'A request that waits for your yes', svg, beats)}
@@ -131,7 +137,7 @@ export const secretsApprovals: Lesson = {
       <code>--request</code> shorter than 32 hex digits is refused as too short. Off a terminal, <code>kvo approve</code>
       without <code>--request</code> is refused. Every request expires: if nobody answers, the silo's call fails.</p></div>
 
-      <p>Secrets, grants and everything else you make live in a namespace. That is the next lesson:
+      <p>Secrets, silos and everything else you make live in a namespace. That is the next lesson:
       <a href="#/use/namespaces">Namespaces</a>.</p>`
     return runLab(root, 'lab-approvals', beats)
   },

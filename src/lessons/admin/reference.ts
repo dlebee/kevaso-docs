@@ -37,7 +37,7 @@ const folder: Row[] = [
 
 const system: Row[] = [
   [
-    'kvoadm system install --host HOST [--host HOST]… --kevasod PATH [--api-server URL] [--cluster-dns NAME] [--user NAME] [--dry-run]',
+    'kvoadm system install --host HOST [--host HOST]… --kevasod PATH [--api-server URL] [--cluster-dns NAME] [--user NAME] [--firewall=off] [--dry-run]',
     `The cluster's control plane, on 1 host or on 3 or more. 2 are refused. It looks at every machine first: a ${c('✗')} on any stops everything, and nothing changes. Then it installs the first host, joins the others to the store with no vote, and promotes them one after the other. Run it again after a failure: it goes on from what's done. It writes your kvo context and prints the recovery key. <a href="#/admin/single-node">One machine</a>, <a href="#/admin/ha">three</a>`,
   ],
   [
@@ -45,7 +45,7 @@ const system: Row[] = [
     `What one host alone also takes. ${c('--store etcd')}: start on etcd, ready for more system nodes. ${c('--worker')}: the host runs silos too. A second install keeps the installed name, addresses, etcd peer listen and join flags, and refuses a different value unless ${c('--replace-unit')}`,
   ],
   [
-    'kvoadm system add --host HOST [--host HOST]… --kevasod PATH [--cluster-dns NAME] [--dry-run]',
+    'kvoadm system add --host HOST [--host HOST]… --kevasod PATH [--cluster-dns NAME] [--firewall=off] [--dry-run]',
     'More system nodes for the cluster. Never from 1 voter to 2',
   ],
   ['kvoadm system add --host WORKER[,full|db-only][,api=URL] [--host …]…', 'A worker the cluster already has becomes a system node too'],
@@ -75,7 +75,7 @@ const hostSyntax: Row[] = [
 
 const workers: Row[] = [
   [
-    'kvoadm worker install --host [NAME=][USER@]ADDRESS[:PORT] --kevasod PATH [--runtime NAME]… [--storage-device /dev/DISK | --loop-storage SIZE] [--region R] [--zone Z] [--label KEY=VALUE]… [--behind-nat] [--server URL] [--internal-ip IP] [--external-ip IP] [--host-key SHA256:…] [--dry-run]',
+    'kvoadm worker install --host [NAME=][USER@]ADDRESS[:PORT] --kevasod PATH [--runtime NAME]… [--storage-device /dev/DISK | --loop-storage SIZE] [--region R] [--zone Z] [--label KEY=VALUE]… [--behind-nat] [--firewall=off] [--server URL] [--internal-ip IP] [--external-ip IP] [--host-key SHA256:…] [--dry-run]',
     `A machine that runs silos. It looks at the machine and proposes the runtimes it can run and where silo disks go. In a terminal it asks for what the flags leave out. Without one it never asks and takes what it proposes. It prints the full command that asks nothing. One ${c('--host')} at a time. ${c('--runtime none')}: no runtime yet. A ${c('kevaso.com/')} label is refused. <a href="#/admin/workers">Workers</a>`,
   ],
   [
@@ -216,6 +216,7 @@ export const reference: Lesson = {
         <tr><td><code>--ssh-port N</code></td><td>Every command that logs in</td><td>The machine's SSH port</td></tr>
         <tr><td><code>--host-key SHA256:…</code></td><td>Every command that logs in</td><td>The machine's fingerprint. Else the one the folder holds, else you're asked to confirm it</td></tr>
         <tr><td><code>--ssh-wait D</code></td><td>Every command that logs in, except <code>init --from</code> and <code>admins sync</code> (they wait 60 s)</td><td>How long to keep trying a machine whose SSH doesn't answer yet: <code>90s</code>, <code>2m</code>, or whole seconds. Default 60 s; <code>0</code> tries once. A refused login or a wrong host key is never tried again</td></tr>
+        <tr><td><code>--firewall=off</code>, <code>--firewall=on</code></td><td><code>system install</code>, <code>system add</code>, <code>worker install</code></td><td>Kevaso's <a href="#/admin/host-firewall">host firewall</a> off for these hosts, or back on: the Host's <code>spec.firewall</code>. On by default. Off, an active ufw or firewalld is warned about rather than refused</td></tr>
         <tr><td><code>--password</code></td><td><code>system install</code>, <code>system add</code>, <code>worker install</code></td><td>Log in with a password once. <code>kvoadm</code> then adds its own key</td></tr>
         <tr><td><code>--dry-run</code></td><td><code>system install</code>, <code>system add</code>, <code>worker install</code>, <code>reset</code>, <code>upgrade</code></td><td>Look, and change nothing</td></tr>
         <tr><td><code>--egress-extra-ca FILE</code></td><td><code>system install</code> (one host), <code>worker install</code></td><td>A PEM file the egress gate also trusts, for a company TLS proxy</td></tr>

@@ -66,7 +66,7 @@ const panes: Row[] = [
 const secretRows: Row[] = [
   ['kvo create secret NAME --from-file KEY=F [--from-file KEY=F]…', 'Store keys, one per flag, each named. <code>KEY=-</code> reads one from stdin. A <code>--from-file</code> without a key is refused. <code>--from-literal KEY=VALUE</code> is refused unless you add <code>--i-know</code>: the value is on the command line'],
   ['kvo create secret NAME --generate KEY [--type ed25519|ecdsa-p256]', 'Let Kevaso make the key <code>KEY</code>. A signing key\'s is <code>private-key</code>'],
-  ['… --allow MODES, --write-only, -l KEY=VALUE', 'Restrict delivery (<code>broker</code>, <code>inject</code>, <code>file</code>, <code>env</code>, comma-separated), make write-only, label'],
+  ['… --allow MODES, --write-only, -l KEY=VALUE', 'Restrict how silos may use it (<code>env</code>, <code>file</code>, <code>once</code>, <code>broker</code>, <code>sign</code>, <code>proxy</code>, <code>intercept</code>, comma-separated), make write-only, label'],
   ['kvo create secret NAME --type registry --server HOST --username U --from-file password=-', 'A private registry\'s credential: write-only, the password (its key <code>password</code>) on stdin. On this command <code>--server</code> is the registry (<code>--registry</code> says the same). A silo pulls with it through <code>container.pull.secrets</code> or its service account\'s <code>imagePullSecrets</code>'],
   ['kvo secret set NAME --from-file KEY=F…', 'Change these keys, keep the others. Every silo using the secret follows. <code>KEY=-</code> reads one from stdin'],
   ['kvo secret set NAME --remove-key KEY…', 'Remove keys, alone or with <code>--from-file KEY=F</code> in the same write'],
@@ -152,7 +152,7 @@ const env: Row[] = [
 ]
 
 const kinds = [
-  'namespaces (ns)', 'hosts', 'silos', 'silosets (ss)', 'services (svc)', 'vmimages (vmi)', 'secrets', 'grants',
+  'namespaces (ns)', 'hosts', 'silos', 'silosets (ss)', 'services (svc)', 'vmimages (vmi)', 'secrets', 'egresspolicies',
   'openshellpolicies', 'ips', 'ipsets', 'ingresses (ing)', 'ingressclasses', 'certificates (cert)', 'issuers', 'roles',
   'rolebindings', 'clusterroles', 'clusterrolebindings', 'serviceaccounts (sa)', 'approvals', 'panes',
   'kinddefinitions (kd)', 'validationpolicies', 'mutationpolicies', 'leases', 'providers', 'hostdaemons (hd)', 'storageclasses (sc)',
@@ -194,7 +194,7 @@ export const reference: Lesson = {
 
       <h2 id="secrets">Secrets and approvals</h2>
       ${table(secretRows)}
-      <p>See <a href="#/use/secrets">Secrets and grants</a> and <a href="#/use/secrets-approvals">Approvals</a>.</p>
+      <p>See <a href="#/use/secrets">Secrets</a>, <a href="#/use/secret-headers">Keys the silo never holds</a> and <a href="#/use/secrets-approvals">Approvals</a>.</p>
 
       <p>Registry secrets and service accounts: <a href="#/use/service-accounts">Service accounts and pull secrets</a>.</p>
 
