@@ -31,7 +31,7 @@ const beats: Beat[] = [
     admin: true,
     out: [
       "What's on this machine:",
-      "err:  ✗ ufw  active  Kevaso's host firewall (nftables) would fight its rules: turn ufw off (ufw disable; systemctl disable --now firewalld) first, or keep it and pass --firewall=off",
+      "err:  ✗ ufw  active  Kevaso's host firewall (nftables) would fight its rules: turn ufw off (ufw disable; systemctl disable --now firewalld) first, and put what it let in on the Host's spec.firewall.allow (--firewall=off keeps ufw instead: possible, never recommended)",
       'err:kvoadm: fix the ✗ lines first: nothing was changed',
     ],
     draw: (s) => {
@@ -113,23 +113,51 @@ export const hostFirewall: Lesson = {
         <tr><td>ufw</td><td><code>ufw disable</code></td></tr>
         <tr><td>firewalld</td><td><code>systemctl disable --now firewalld</code></td></tr>
       </table></div>
+      <p>Then put what it let in on the Host's <code>spec.firewall.allow</code>, next.</p>
 
-      <h2 id="off"><span class="step">4</span>Off for one host</h2>
-      <p>To keep a firewall of your own on a host, turn Kevaso's off for it with <code>--firewall=off</code> on
-      <code>system install</code>, <code>system add</code> or <code>worker install</code>. Running
-      <code>worker install</code> again with the flag changes an existing worker, and <code>--firewall=on</code> turns it
-      back on. It sets <code>firewall: off</code> in the Host's spec, which you can also set yourself:</p>
+      <h2 id="allow"><span class="step">4</span>Let in more</h2>
+      <p>A host can need more than Kevaso opens: a metrics port for your monitoring, or a tunnel of your own. Say so
+      on the Host's <code>spec.firewall</code>:</p>
       <pre><span class="k">kind</span>: Host
 <span class="k">metadata</span>: { name: hv2 }
 <span class="k">spec</span>:
-  <span class="hl">firewall: off</span>                  <span class="cm"># on when absent</span></pre>
-      <p>The agent then removes its rules, and the Host says <code>Off</code>. Your firewall must then let in SSH, UDP
-      51820 from the cluster's hosts and, on a system node, 6443: <code>kvoadm</code> warns about that when it finds
-      ufw or firewalld active on such a host.</p>
+  <span class="k">firewall</span>:
+    <span class="hl">allow</span>:
+      - <span class="k">port</span>: 9100              <span class="cm"># or a range: "8000-8100"</span>
+        <span class="k">protocol</span>: tcp           <span class="cm"># tcp or udp</span>
+        <span class="k">from</span>: [10.0.0.0/8]      <span class="cm"># CIDRs or addresses</span>
+    <span class="hl">trust</span>: [eth1]               <span class="cm"># interfaces let in like the mesh</span></pre>
+      <p>An <strong>allow</strong> entry lets in one port or range, over one protocol, from its sources only. Both
+      <code>protocol</code> and <code>from</code> are required: an entry with no source is refused, since it would open
+      nothing. Anyone is written out, per IP version: <code>0.0.0.0/0</code> lets in anyone over IPv4 only, and IPv6 needs
+      <code>::/0</code> too.</p>
+      <p>A <strong>trust</strong> entry is an interface whose traffic is let in like the mesh's, for a private network or
+      tunnel of your own: a name, or a prefix ending in <code>*</code> (<code>vxlan*</code>). It adds to the inside
+      interfaces, never in their place.</p>
+      <p>From your computer, get the Host, add the <code>firewall</code> lines to its spec, and apply it:</p>
+      <pre>bin/kvoadm kvo get host hv2 -o yaml &gt; hv2.yaml
+bin/kvoadm kvo apply -f hv2.yaml</pre>
+      <p>The agent applies it as soon as the Host changes, and the <code>Firewall:</code> line of <code>kvo describe host hv2</code>
+      ends with what it lets in: <code>; allows 9100/tcp from 10.0.0.0/8; trusts eth1</code>. Remove an entry and the
+      port closes again.</p>
+
+      <h2 id="off"><span class="step">5</span>Off: possible, never recommended</h2>
+      <p>You can turn Kevaso's firewall off for a host, with <code>--firewall=off</code> on <code>system install</code>,
+      <code>system add</code> or <code>worker install</code>, or <code>mode: off</code> in its spec. It is never
+      recommended, not even on a private network: a host can be attacked from its own LAN, and
+      <code>allow</code> and <code>trust</code> let in anything a host needs.</p>
+      <p>Off, the agent removes its rules and the <code>Firewall:</code> line says so. Your own firewall must then let in
+      SSH, UDP 51820 from the cluster's hosts and, on a system node, 6443. <code>--firewall=on</code> turns it back
+      on.</p>
+      <p>Off and an allow list don't go together. <code>mode: off</code> with <code>allow</code> or <code>trust</code> is
+      refused, and so is <code>--firewall=off</code> on a Host that has them: remove them first, as the refusal
+      says.</p>
 
       <div class="callout warn"><strong class="t">When it goes wrong</strong>
       <p><code>on, not applied: Conflict: …</code> on the <code>Firewall:</code> line: ufw or firewalld became active on
-      the host. Turn it off, or set <code>firewall: off</code> for that host.</p>
+      the host. Turn it off.</p>
+      <p><code>spec.firewall.allow[0]: port 9100/tcp: from is required</code>: an allow entry has no source. Add
+      <code>from</code>.</p>
       <p><code>on, not applied: Failed: …</code>: nftables refused the rules. The message says why.</p>
       <p>A Mac worker's firewall is the Mac's own packet filter, not this. <code>kvoadm reset</code> removes this table
       with Kevaso's others.</p></div>

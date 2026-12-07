@@ -21,7 +21,7 @@ export const admin_b: NavSection[] = [
     title: 'Traffic',
     items: [
       { title: 'Host addresses', lesson: addresses, blurb: 'Internal, external and named extra addresses, and IPv6.' },
-      { title: 'The host firewall', lesson: hostFirewall, blurb: 'On by default: nftables drops what Kevaso didn\'t open. Off with --firewall=off.' },
+      { title: 'The host firewall', lesson: hostFirewall, blurb: 'On by default: nftables drops what Kevaso didn\'t open. Let in more with spec.firewall.allow and trust.' },
       { title: 'Ingress controllers', lesson: ingressControllers, blurb: 'A stock proxy in a silo, and which namespace may publish which name.' },
       { title: 'Certificates', lesson: certificates, blurb: "Issuers: Let's Encrypt, the internal CA, and which names are allowed." },
     ],
