@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An IngressClass names linode as its DNS provider. When an Ingress of that class lists a host name, the linode provider writes an A record and an owner TXT record in Linode DNS. Deleting the Ingress removes them.">
+const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An IngressClass names linode as its DNS provider. When an Ingress of that class lists a host name, it gets a DNSRecord, and the linode provider writes an A record and an owner TXT record in Linode DNS. Deleting the Ingress removes them.">
   <g class="box" id="cls"><rect x="14" y="14" width="200" height="76" rx="12"/></g>
   <text x="28" y="36" class="sub">IngressClass</text>
   <text x="28" y="58" class="label">public</text>
@@ -23,7 +23,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 240" role="img" aria-label="An In
   <text x="498" y="104" class="tiny hide" id="r1b">198.51.100.40 · ttl 300</text>
   <g class="box ghost" id="r2"><rect x="484" y="140" width="208" height="70" rx="9"/></g>
   <text x="498" y="168" class="sub hide" id="r2a">TXT  _kevaso-owner.api</text>
-  <text x="498" y="190" class="tiny hide" id="r2b">says this Ingress owns it</text>
+  <text x="498" y="190" class="tiny hide" id="r2b">marks the name as payments'</text>
 </svg>`
 
 const beats: Beat[] = [
@@ -37,7 +37,7 @@ const beats: Beat[] = [
     },
   },
   {
-    say: 'A user adds an Ingress with a host name. The provider writes an A record to the controller\'s address, and a TXT record beside it that says who owns it.',
+    say: 'A user adds an Ingress with a host name. It gets a DNSRecord, and the provider writes an A record to the controller\'s address, with a TXT record beside it that marks the name as the namespace\'s.',
     cmd: 'kvo apply -f api.yaml',
     out: ['ok:ingress/api created'],
     draw: (s) => {
@@ -100,7 +100,8 @@ export const linodeDns: Lesson = {
       ${labHTML('lab-linode-dns', 'An Ingress, and its record', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
-      <p>Kevaso asked the provider's controller side for one record per host name, pointing at the Ingress's address. The Ingress now has
+      <p>The Ingress made one <a href="#/use/dns-records">DNSRecord</a> per host name, pointing at its address, and owns
+      them: <code>kvo get dnsrecords -n payments</code> lists them. The provider wrote each one. The Ingress now has
       a <code>DNS</code> condition with the reason <code>Published</code>, and its message names what was written:
       <code>api.example.com → 198.51.100.40 (linode)</code>.</p></div>
 
@@ -108,11 +109,24 @@ export const linodeDns: Lesson = {
       <div class="table"><table>
         <tr><th>Record</th><th>Value</th></tr>
         <tr><td><code>A</code> for each host name (<code>AAAA</code> when the address is IPv6)</td><td>The controller's address: its load balancer's, else its host's external IP</td></tr>
-        <tr><td><code>TXT</code> named <code>_kevaso-owner.NAME</code></td><td>The owner of the record set next to it</td></tr>
+        <tr><td><code>TXT</code> named <code>_kevaso-owner.NAME</code></td><td>The namespace whose records are at that name</td></tr>
         <tr><td>Time to live</td><td>300 seconds. Set <code>ttl</code> beside <code>provider</code> to change it</td></tr>
       </table></div>
 
-      <h2 id="acme"><span class="step">4</span>Wildcard certificates</h2>
+      <h2 id="byhand"><span class="step">4</span>Records by hand</h2>
+      <p>A <a href="#/use/dns-records">DNSRecord</a> you write names <code>linode</code> the same way. Linode takes
+      <code>A</code>, <code>AAAA</code>, <code>TXT</code> and <code>CNAME</code>. A TXT at the Ingress's name sits beside
+      its A record, as both are your namespace's.</p>
+      <pre><span class="k">apiVersion</span>: kevaso/v1
+<span class="k">kind</span>: DNSRecord
+<span class="k">metadata</span>: { name: verify, namespace: payments }
+<span class="k">spec</span>:
+  <span class="hl">provider: linode</span>
+  name: api.example.com
+  type: TXT
+  values: ["site-verification=abc123"]</pre>
+
+      <h2 id="acme"><span class="step">5</span>Wildcard certificates</h2>
       <p>The same provider answers DNS-01 challenges, which a wildcard certificate needs.</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: Issuer
@@ -126,8 +140,8 @@ export const linodeDns: Lesson = {
 
       <div class="callout warn"><strong class="t">A record you made by hand stays yours</strong>
       <p>Kevaso only changes a record set that carries its own <code>_kevaso-owner</code> record. If the name already
-      has a record you created, the Ingress's <code>DNS</code> condition is <code>False</code> with the reason
-      <code>Failed</code>, and the record is left alone. Without the Domains scope, the condition shows Linode's
+      has a record you created, or another namespace's, the DNSRecord's <code>DNS</code> condition is <code>False</code>
+      with the reason <code>OwnedElsewhere</code>, the Ingress's says the same, and the record is left alone. Without the Domains scope, the condition shows Linode's
       <code>401</code>.</p></div>
 
       <p>That is all of Linode. Next: <a href="#/providers/juicefs-install">install JuiceFS</a>, for volumes that
