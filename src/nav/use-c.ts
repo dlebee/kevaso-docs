@@ -6,6 +6,7 @@ import { keptIps } from '../lessons/use/ips.ts'
 import { leasedPorts } from '../lessons/use/leases.ts'
 import { ipv6Edge } from '../lessons/use/ipv6.ts'
 import { ingressSites } from '../lessons/use/ingress.ts'
+import { dnsRecords } from '../lessons/use/dns-records.ts'
 
 /** Part: use. An item without `lesson` shows as planned. */
 export const use_c: NavSection[] = [
@@ -19,6 +20,7 @@ export const use_c: NavSection[] = [
       { title: 'Leased ports', lesson: leasedPorts, blurb: 'A port that opens for an hour, then closes by itself.' },
       { title: 'IPv6', lesson: ipv6Edge, blurb: 'The same port on IPv4 and IPv6, where the worker has both.' },
       { title: 'Ingress', lesson: ingressSites, blurb: 'A host name, a certificate and a private silo behind them.' },
+      { title: 'DNS records', lesson: dnsRecords, blurb: 'A record by hand, or one per host name of an Ingress.' },
     ],
   },
 ]

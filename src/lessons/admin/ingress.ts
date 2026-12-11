@@ -146,7 +146,8 @@ export const ingressControllers: Lesson = {
       <p>It is <code>create</code> on <code>ingresses/publish-public</code> in the namespace. Namespace
       <code>admin</code>s have it and <code>editor</code>s don't, so nobody puts something on the internet by accident.
       Also: <code>install</code> on a class that already exists leaves it as it is. Add the host with
-      <code>kvo ingress assign</code>.</p></div>
+      <code>kvo ingress assign</code>. The same host list decides which names a namespace may give its
+      <a href="#/use/dns-records">DNS records</a>.</p></div>
 
       <p>The site still needs a certificate. Next: <a href="#/admin/certificates">Certificates</a>.</p>`
     return runLab(root, 'lab-ingress', beats)
