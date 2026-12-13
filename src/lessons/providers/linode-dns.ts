@@ -113,15 +113,21 @@ export const linodeDns: Lesson = {
         <tr><td>Time to live</td><td>300 seconds. Set <code>ttl</code> beside <code>provider</code> to change it</td></tr>
       </table></div>
 
-      <h2 id="byhand"><span class="step">4</span>Records by hand</h2>
-      <p>A <a href="#/use/dns-records">DNSRecord</a> you write names <code>linode</code> the same way. Linode takes
-      <code>A</code>, <code>AAAA</code>, <code>TXT</code> and <code>CNAME</code>. A TXT at the Ingress's name sits beside
-      its A record, as both are your namespace's.</p>
+      <h2 id="byhand"><span class="step">4</span>Records of your own</h2>
+      <p>A <a href="#/use/dns-records">DNSRecord</a> you write names <code>linode</code> the same way. Point it at a
+      service, and Linode gets the service's outside address: a NodeBalancer's IPv4 as <code>A</code> and its IPv6 as
+      <code>AAAA</code>, or the public IP of the Linode a <code>HostPort</code> service runs on.</p>
       <pre><span class="k">apiVersion</span>: kevaso/v1
 <span class="k">kind</span>: DNSRecord
-<span class="k">metadata</span>: { name: verify, namespace: payments }
+<span class="k">metadata</span>: { name: game, namespace: payments }
 <span class="k">spec</span>:
   <span class="hl">provider: linode</span>
+  name: play.example.com
+  <span class="hl">target: { service: game }</span></pre>
+      <p>For a name that points outside Kevaso, give a <code>TXT</code> or <code>CNAME</code> with its values. A TXT at
+      the Ingress's name sits beside its A record, as both are your namespace's.</p>
+      <pre><span class="k">spec</span>:
+  provider: linode
   name: api.example.com
   type: TXT
   values: ["site-verification=abc123"]</pre>
