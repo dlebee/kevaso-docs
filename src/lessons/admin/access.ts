@@ -120,9 +120,9 @@ export const access: Lesson = {
       <p>The built-in roles are ClusterRoles:</p>
       <div class="table"><table>
         <tr><th>Role</th><th>Can</th></tr>
-        <tr><td><code>viewer</code></td><td>Read silos, silo sets, services, ingresses and certificates. See that secrets exist, never their values</td></tr>
+        <tr><td><code>viewer</code></td><td>Read silos, silo sets, services, ingresses, certificates and DNS records. See that secrets exist, never their values</td></tr>
         <tr><td><code>editor</code></td><td>Everything <code>viewer</code> can, plus create and change those objects, <code>exec</code>, terminals, files and plain moves. Create and use secrets, never read a value back</td></tr>
-        <tr><td><code>admin</code></td><td>Everything <code>editor</code> can, plus roles and bindings in the namespace, service-account tokens, <code>HostPort</code> and <code>LoadBalancer</code> services, publishing on a public ingress class, reading secret values and answering approvals</td></tr>
+        <tr><td><code>admin</code></td><td>Everything <code>editor</code> can, plus roles and bindings in the namespace, service-account tokens, <code>HostPort</code> and <code>LoadBalancer</code> services, publishing on a public ingress class, publishing DNS records, reading secret values and answering approvals</td></tr>
         <tr><td><code>cluster-admin</code></td><td>Everything, everywhere. It is what <code>kvoadm system install</code> gives you</td></tr>
       </table></div>
 

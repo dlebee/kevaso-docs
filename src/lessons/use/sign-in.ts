@@ -118,9 +118,9 @@ export const signIn: Lesson = {
       bound later. You see no other namespace. With no role you can sign in and do nothing yet.</p>
       <div class="table"><table>
         <tr><th>Role</th><th>Can</th></tr>
-        <tr><td><code>viewer</code></td><td>Read silos, sets, services, images, ingresses, certificates and egress policies. See that secrets exist</td></tr>
+        <tr><td><code>viewer</code></td><td>Read silos, sets, services, images, ingresses, certificates, DNS records and egress policies. See that secrets exist</td></tr>
         <tr><td><code>editor</code></td><td>All of that, plus create and change them (egress policies excepted), <code>exec</code>, terminals and files, plain moves, opening leased ports. Create and change secrets, never read a value back</td></tr>
-        <tr><td><code>admin</code></td><td>All of that, plus roles and bindings, service-account tokens, opening ports to the outside, keeping IPs, reading secret values, answering approvals. Egress policies stay a cluster admin's</td></tr>
+        <tr><td><code>admin</code></td><td>All of that, plus roles and bindings, service-account tokens, opening ports to the outside, publishing DNS records, keeping IPs, reading secret values, answering approvals. Egress policies stay a cluster admin's</td></tr>
       </table></div>
       <p>A refusal names what is missing, such as <code>no role lets bob get namespaces/demo</code>. Ask an admin for
       that permission, or to do that step for you.</p>
