@@ -165,7 +165,12 @@ export const addressModel: Lesson = {
       <p>Each service opened its ports on one address: the silo IP, the host's external IP or its internal IP.
       <code>kvo describe silo</code> shows a <strong>Services</strong> table with one line per service, and a
       <strong>Ports</strong> table that says where each declared port is reachable. A declared port that no service
-      opens says <code>not opened: reachable nowhere</code>.</p></div>
+      opens says <code>not opened: reachable nowhere</code>.</p>
+      <p>Each service is also an object of its own, a <strong>Service</strong> named as the service and owned by the
+      silo, the way a set's claim templates become claims. <code>kvo get services</code> lists them, with the silo in
+      the <code>SILO</code> column, and you can watch them, describe them and grant access to them like any object.
+      They follow the silo: change a service in the silo's spec and its Service changes, delete the silo and they go.
+      Editing or deleting one on its own is refused.</p></div>
 
       <h2 id="names"><span class="step">4</span>Names</h2>
       <p>A name belongs to a service or to a host. Nothing else has one. <code>NETWORK</code> is <code>mesh</code>,
