@@ -1,7 +1,7 @@
 import type { Lesson } from '../types.ts'
 import { labHTML, runLab, on, off, cls, text, type Beat } from '../../ui/lab.ts'
 
-const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A silo reports a pane to its host. The control plane keeps the latest report. The panes app on your Mac shows it as a small floating window, drawn with a rim the app controls.">
+const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A silo reports a pane to its host. The control plane keeps the latest report. The panes app on your Mac shows it docked in its window, drawn with a rim the app controls, and floats it only when you drag it out.">
   <g class="box" id="silo"><rect x="14" y="80" width="150" height="90" rx="12"/></g>
   <text x="89" y="112" text-anchor="middle" class="label">silo builder</text>
   <text x="89" y="132" text-anchor="middle" class="sub">serves /panes</text>
@@ -12,13 +12,17 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="A sil
   <path class="wire" id="w2" d="M396 125 L452 125"/>
   <text x="424" y="114" text-anchor="middle" class="tiny">one way</text>
   <g class="box" id="mac"><rect x="452" y="14" width="254" height="222" rx="14"/></g>
-  <text x="468" y="40" class="sub">your Mac · panes app</text>
-  <g class="box ghost" id="list"><rect x="470" y="54" width="218" height="46" rx="9"/></g>
-  <text x="579" y="82" text-anchor="middle" class="sub hide" id="list-t">demo/builder · dash</text>
-  <g class="box ghost" id="float"><rect x="494" y="116" width="170" height="100" rx="10"/></g>
-  <text x="579" y="140" text-anchor="middle" class="tiny hide" id="rim">builder · demo · hv1</text>
-  <text x="579" y="172" text-anchor="middle" class="label hide" id="pane-t">build 40%</text>
-  <text x="579" y="198" text-anchor="middle" class="phase hide" id="pane-s"></text>
+  <text x="468" y="38" class="sub">your Mac · panes app</text>
+  <g class="box ghost" id="list"><rect x="466" y="50" width="62" height="174" rx="8"/></g>
+  <text x="497" y="74" text-anchor="middle" class="tiny hide" id="list-t">builder</text>
+  <text x="497" y="92" text-anchor="middle" class="tiny hide" id="list-u">dash</text>
+  <g class="box ghost" id="dock"><rect x="536" y="50" width="156" height="174" rx="9"/></g>
+  <text x="614" y="74" text-anchor="middle" class="tiny hide" id="rim">builder · demo · hv1</text>
+  <text x="614" y="126" text-anchor="middle" class="label hide" id="pane-t">build 40%</text>
+  <text x="614" y="156" text-anchor="middle" class="phase hide" id="pane-s"></text>
+  <g class="box ghost" id="out"><rect x="560" y="150" width="150" height="84" rx="10"/></g>
+  <text x="635" y="172" text-anchor="middle" class="tiny hide" id="out-r">builder · demo · hv1</text>
+  <text x="635" y="204" text-anchor="middle" class="label hide" id="out-t">approve the deploy?</text>
 </svg>`
 
 const beats: Beat[] = [
@@ -28,19 +32,19 @@ const beats: Beat[] = [
     draw: (s) => on(s, '#silo', '#w1', '#cp'),
   },
   {
-    say: 'kvo panes starts the app in your current context. It asks kvo for short-lived tokens and keeps none.',
+    say: 'kvo panes starts the app in your current context. It asks kvo for short-lived tokens and keeps none. The sidebar lists your silos and their panes.',
     cmd: 'kvo panes',
     draw: (s) => {
       off(s, '#w1')
       on(s, '#w2', '#mac')
       cls(s, '#list', 'on', 'ghost')
-      cls(s, '#list-t', '', 'hide')
+      cls(s, '#list-t, #list-u', '', 'hide')
     },
   },
   {
-    say: 'Turn a pane on and it floats over your work. It never takes the keyboard.',
+    say: 'Turn a pane on and it docks in the app\'s window, as a tab you can arrange in layouts. Nothing pops up by itself.',
     draw: (s) => {
-      cls(s, '#float', 'on', 'ghost')
+      cls(s, '#dock', 'on', 'ghost')
       cls(s, '#rim, #pane-t', '', 'hide')
     },
     hold: 2400,
@@ -48,10 +52,20 @@ const beats: Beat[] = [
   {
     say: 'The rim and header are drawn by the app, never by the silo. When a pane changes to needs-you, its rim glows.',
     draw: (s) => {
-      cls(s, '#float', 'warn', 'on')
+      cls(s, '#dock', 'warn', 'on')
       text(s, '#pane-t', 'approve the deploy?')
       cls(s, '#pane-s', 'warn', 'hide')
       text(s, '#pane-s', 'needs you')
+    },
+    hold: 2800,
+  },
+  {
+    say: 'Drag its tab out of the window and it floats over your work as a small window. It never takes the keyboard.',
+    draw: (s) => {
+      cls(s, '#dock', 'ghost', 'warn')
+      cls(s, '#rim, #pane-t, #pane-s', 'hide', '')
+      cls(s, '#out', 'on warn', 'ghost')
+      cls(s, '#out-r, #out-t', '', 'hide')
     },
     hold: 3200,
   },
@@ -65,7 +79,8 @@ export const panesApp: Lesson = {
       <span class="eyebrow">Use · kvo plugins</span>
       <h1>The <span class="grad">panes</span> app</h1>
       <p class="lead">The panes app is Kevaso's own <code>kvo</code> plugin: a small macOS app that shows your silos'
-      <strong>panes</strong> and lets any of them float over your work as a little window.</p>
+      <strong>panes</strong> in one window, in tabs and layouts you arrange, and lets any of them float over your work
+      when you drag it out.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo panes</code></span> <span class="chip ok">official plugin</span></p>
 
       <div class="cards">
@@ -74,7 +89,7 @@ export const panesApp: Lesson = {
         <div class="card"><h4>One way only</h4><p>Panes go from the silo to you. Nothing you do to a pane reaches back into the silo.</p></div>
       </div>
 
-      ${labHTML('lab-panes-app', 'From a silo to a window on your desk', svg, beats)}
+      ${labHTML('lab-panes-app', 'From a silo to your panes app', svg, beats)}
 
       <h2 id="install"><span class="step">1</span>Install it</h2>
       <p>It needs macOS 14 or later, and no admin rights. Other systems have no client yet.</p>
@@ -102,11 +117,21 @@ export const panesApp: Lesson = {
       fingerprint, as for <code>kvo login</code>. It trusts only that cluster's CA, and keeps its own session in the macOS
       keychain as <code>com.kevaso.panes</code>, apart from <code>kvo</code>'s.</p>
 
-      <h2 id="floating"><span class="step">3</span>Floating panes</h2>
+      <h2 id="workspace"><span class="step">3</span>Docked and floating panes</h2>
+      <p>The app is one window. The sidebar lists the namespace's silos and their panes; the toolbar picks the cluster and
+      namespace, lays the panes out, and counts the ones that need you.</p>
       <ul>
-        <li>The header drags the window, its edges resize it, and the × turns the pane off.</li>
-        <li><strong>A pane can't move, resize, focus or close its window.</strong> What its page asks for is ignored.</li>
-        <li>The rim shows the silo's name, namespace and host, and marks for <em>stale</em> and <em>needs you</em>. A pane can't pose as another silo.</li>
+        <li><strong>Click a pane</strong> in the sidebar and it docks in the window as a tab. Nothing pops up by itself.</li>
+        <li><strong>Drag a tab</strong> (or a sidebar row) onto the edge of another pane to split, or onto its middle to add a tab.
+        Drag the lines between panes to resize them, or pick a layout in the toolbar: one pane, two columns, a grid, or one
+        big pane and a stack.</li>
+        <li><strong>Drag a tab out of the window</strong>, or press its float button, and the pane floats over your work as a
+        small window. Its header drags it, its edges resize it, and its dock button puts it back where it was.</li>
+        <li>The layout is kept for each cluster and namespace. Switching namespace brings back that namespace's layout.</li>
+        <li><strong>A pane can't move, resize, focus or close any window</strong>, and gets no keystrokes, docked or floating.
+        What its page asks for is ignored.</li>
+        <li>The rim and tab show the silo's name, namespace and host, and marks for <em>stale</em> and <em>needs you</em>,
+        all drawn by the app. A pane can't pose as another silo.</li>
         <li>With "Notify me when a pane needs me" ticked, a notification says <code>SILO needs you · PANE · NAMESPACE</code>, at most once a minute for a pane.</li>
         <li>Every pane is drawn the same way. What a silo sends is its own word, never vouched for, so the app treats all of it as untrusted.</li>
       </ul>
