@@ -150,8 +150,9 @@ export const linodeDns: Lesson = {
       with the reason <code>OwnedElsewhere</code>, the Ingress's says the same, and the record is left alone. Without the Domains scope, the condition shows Linode's
       <code>401</code>.</p></div>
 
-      <p>That is all of Linode. Next: <a href="#/providers/juicefs-install">install JuiceFS</a>, for volumes that
-      follow a silo anywhere.</p>`
+      <p>That is all of Linode. Next: <a href="#/providers/cloudflare-dns">Cloudflare DNS</a>, the same records in a
+      Cloudflare zone, or <a href="#/providers/juicefs-install">install JuiceFS</a>, for volumes that follow a silo
+      anywhere.</p>`
     return runLab(root, 'lab-linode-dns', beats)
   },
 }

@@ -5,6 +5,7 @@ import { linodeVolumes } from '../lessons/providers/linode-volumes.ts'
 import { linodeNodebalancers } from '../lessons/providers/linode-nodebalancers.ts'
 import { linodeIp } from '../lessons/providers/linode-ip.ts'
 import { linodeDns } from '../lessons/providers/linode-dns.ts'
+import { cloudflareDns } from '../lessons/providers/cloudflare-dns.ts'
 import { juicefsInstall } from '../lessons/providers/juicefs-install.ts'
 import { juicefsVolumes } from '../lessons/providers/juicefs-volumes.ts'
 import { providersInterfaces } from '../lessons/providers/interfaces.ts'
@@ -28,6 +29,12 @@ export const providers: NavSection[] = [
       { title: 'NodeBalancers', lesson: linodeNodebalancers, blurb: 'A load balancer with its own IPv4 and IPv6 address.' },
       { title: 'An IP that follows the silo', lesson: linodeIp, blurb: 'A reserved IPv4 that moves with the silo.' },
       { title: 'DNS', lesson: linodeDns, blurb: 'Records in Linode DNS for your Ingresses.' },
+    ],
+  },
+  {
+    title: 'Cloudflare',
+    items: [
+      { title: 'DNS', lesson: cloudflareDns, blurb: 'A token, then DNS-only records in your Cloudflare zones.' },
     ],
   },
   {
