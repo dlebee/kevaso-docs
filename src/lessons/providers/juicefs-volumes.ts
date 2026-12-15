@@ -80,8 +80,10 @@ export const juicefsVolumes: Lesson = {
     root.innerHTML = `
       <span class="eyebrow">Providers · JuiceFS</span>
       <h1>Volumes that <span class="grad">follow</span> a silo</h1>
-      <p class="lead">A volume on a JuiceFS <a href="#/providers/storage-classes">StorageClass</a> is a folder in that class's file system. Any worker that runs the node
-      side can mount it, in any region, so the silo can move to any of them with its data.</p>
+      <p class="lead">A volume on a JuiceFS <a href="#/providers/storage-classes">StorageClass</a> with its metadata in
+      Postgres is a folder in that class's file system; with replicated metadata, a file system of its own. Either way
+      any worker that runs the node side can mount it, in any region, so the silo can move to any of them with its
+      data. This page follows a Postgres class; a replicated one is used the same way.</p>
       <p><span class="who">runs as <b>you</b> · <code>kvo</code></span></p>
 
       <h2 id="ask"><span class="step">1</span>Ask for one</h2>
@@ -147,12 +149,12 @@ export const juicefsVolumes: Lesson = {
         <tr><th>Class</th><th>Where it lives</th><th>Can the silo move?</th></tr>
         <tr><td><code>local</code></td><td>On the host its first silo ran on</td><td>No: pinned to that host</td></tr>
         <tr><td><code>linode-block</code></td><td>A volume in one region</td><td>Another host in the same region</td></tr>
-        <tr><td><code>juicefs</code>, or the name you gave it</td><td>A bucket and a metadata database</td><td>Any host that runs the node side</td></tr>
-        <tr><td>On <code>juicefs-replicated</code></td><td>A bucket only: see <a href="#/providers/juicefs-replicated">volumes with no metadata server</a></td><td>Any host that runs the node side; a dead host loses about its last second of writes</td></tr>
+        <tr><td>JuiceFS, metadata in Postgres</td><td>A bucket and a Postgres database</td><td>Any host that runs the node side</td></tr>
+        <tr><td>JuiceFS, metadata replicated</td><td>A bucket only: see <a href="#/providers/juicefs-install">the provider and its classes</a></td><td>Any host that runs the node side; a dead host loses about its last second of writes</td></tr>
       </table></div>
       <p>A silo can mix classes. The narrowest one decides where it can go.</p>
 
-      <div class="callout warn"><strong class="t">When the metadata database is down</strong>
+      <div class="callout warn"><strong class="t">When the Postgres database is down</strong>
       <p>Reads and writes on the volume wait, then fail with an I/O error once JuiceFS gives up. The silo isn't marked
       failed, so a program that doesn't expect a stalled disk can look frozen. Check the silo's
       <code>VolumesResponding</code> condition: <code>NotAnswering</code> or <code>Failing</code>.</p></div>
