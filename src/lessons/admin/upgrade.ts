@@ -36,7 +36,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="kvoad
 
 const done = (s: SVGElement, host: string, version: string) => {
   cls(s, host, 'on', 'warn')
-  text(s, version, 'kevasod v0.1.0-rc.25')
+  text(s, version, 'kevasod v0.1.0-rc.26')
   cls(s, version, 'phase', 'tiny')
 }
 
@@ -46,7 +46,7 @@ const beats: Beat[] = [
     cmd: 'bin/kvoadm upgrade --kevasod bin/kevasod-linux-amd64 --kevasod bin/kevasod-darwin-arm64 --dry-run',
     admin: true,
     out: [
-      'Upgrade to v0.1.0-rc.25:',
+      'Upgrade to v0.1.0-rc.26:',
       '  1. system hv1',
       '  2. worker hv2, mac1',
       'warn:  note: one system node: the API is away while it restarts (silos keep running)',
@@ -71,7 +71,7 @@ const beats: Beat[] = [
   },
   {
     say: 'kvoadm waits until hv1 is Ready and reports the new version. Then it goes on.',
-    out: ['ok:→ system hv1: v0.1.0-rc.25'],
+    out: ['ok:→ system hv1: v0.1.0-rc.26'],
     draw: (s) => {
       done(s, '#h1', '#v1')
       cls(s, '#cp', 'on', 'warn')
@@ -89,7 +89,7 @@ const beats: Beat[] = [
   },
   {
     say: 'Each worker got the build for its own system. The whole cluster is on the new version.',
-    out: ['ok:→ worker hv2, mac1: v0.1.0-rc.25'],
+    out: ['ok:→ worker hv2, mac1: v0.1.0-rc.26'],
     draw: (s) => {
       done(s, '#h2', '#v2')
       done(s, '#h3', '#v3')
