@@ -27,7 +27,7 @@ const svg = `<svg class="viz" viewBox="0 0 720 250" role="img" aria-label="The S
 
 const beats: Beat[] = [
   {
-    say: 'A cluster admin applies the class. It names the juicefs Provider, its driver, the file system\'s parameters and a secret.',
+    say: 'A cluster admin applies the class. It names the juicefs Provider, its driver, and the driver\'s parameters, secrets only as references.',
     cmd: 'kvo apply -f shared.yaml',
     out: ['ok:storageclass/shared created'],
     draw: (s) => {
@@ -94,15 +94,17 @@ export const storageClasses: Lesson = {
 <span class="k">spec</span>:
   <span class="hl">provider: juicefs</span>                <span class="cm"># a Provider's name</span>
   <span class="hl">driver: juicefs</span>                  <span class="cm"># a storage driver that Provider serves</span>
-  parameters:
-    metadataURL: postgres://juicefs@10.63.0.1:5432/juicefs
-    bucket: https://objects.example.com/kevaso-volumes
-  secretRef: { name: juicefs }     <span class="cm"># a Secret in kevaso-system</span></pre>
+  parameters:                       <span class="cm"># the driver's own shape</span>
+    data:
+      bucket: https://objects.example.com/kevaso-volumes
+      <span class="hl">accessKey: { secretRef: { name: s3, key: access-key } }</span>   <span class="cm"># a key of a Secret in kevaso-system</span>
+      <span class="hl">secretKey: { secretRef: { name: s3, key: secret-key } }</span>
+    metadata:
+      replicated: { trashDays: 1 }</pre>
       <div class="table"><table>
         <tr><th>Field</th><th>Means</th></tr>
         <tr><td><code>provider</code>, <code>driver</code></td><td>Who makes the volumes. Fixed once set: make a new class to change them</td></tr>
-        <tr><td><code>parameters</code></td><td>Strings handed to the driver with every call, on both sides. Their names are the driver's own</td></tr>
-        <tr><td><code>secretRef</code></td><td>A Secret in <code>kevaso-system</code>, handed to the driver with every call, on both sides. Its keys are the driver's own</td></tr>
+        <tr><td><code>parameters</code></td><td>What the driver needs, in the shape it defines: values, lists and nested objects. Handed to the driver with every call, on both sides. A secret is never written here, only referenced: see the next section</td></tr>
         <tr><td><code>reclaimPolicy</code></td><td>What happens to a Volume's data when its claim is deleted (set on each Volume when it is made). <code>Retain</code>, the default, keeps it where it lives, <code>Released</code>: at the provider, or on its host's disk. <code>Delete</code> removes it. Deleting a silo never deletes its claims' data; a silo's own disk is never kept</td></tr>
         <tr><td><code>allowVolumeExpansion</code></td><td><code>true</code> lets a claim of the class grow when its <code>size</code> is raised. Default <code>false</code>. A claim never shrinks. <a href="#/use/volumes">Volumes</a> says how each class grows</td></tr>
       </table></div>
@@ -114,7 +116,22 @@ export const storageClasses: Lesson = {
 <span class="k">metadata</span>: { name: local }
 <span class="k">spec</span>: { <span class="hl">reclaimPolicy: Delete, allowVolumeExpansion: true</span> }</pre>
 
-      <h2 id="use"><span class="step">2</span>A claim names it</h2>
+      <h2 id="secrets"><span class="step">2</span>Secrets in parameters</h2>
+      <p>Wherever a driver wants a secret value, write a <strong>secretRef</strong> in its place: the name of a Secret
+      in <code>kevaso-system</code> and one of its keys.</p>
+      <pre>accessKey: <span class="hl">{ secretRef: { name: s3, key: access-key } }</span></pre>
+      <div class="table"><table>
+        <tr><th>Rule</th><th></th></tr>
+        <tr><td>Where</td><td>Anywhere in <code>parameters</code>, at any depth, in place of a value. It stands alone: <code>{ secretRef: … }</code> with nothing beside it</td></tr>
+        <tr><td><code>name</code>, <code>key</code></td><td>A Secret in <code>kevaso-system</code>, and one of its keys. Both required. A Secret in any other namespace is refused when the class is applied</td></tr>
+        <tr><td>What the driver gets</td><td>The key's value, in place of the reference, read again on every call: a rotated Secret reaches the next call. The driver never sees a reference, and the value never appears in the class</td></tr>
+        <tr><td>Who sees what</td><td>Reading the class (<code>kvo get storageclass NAME -o yaml</code>) shows only the references. Workers may read the Secrets a class references, because their node sides need them to mount</td></tr>
+        <tr><td>Missing</td><td>A call whose Secret or key isn't there fails and says which: <code>parameters.data.accessKey: secret s3 has no key access-key</code></td></tr>
+      </table></div>
+      <p>Make the Secret before a silo uses the class:</p>
+      <pre>kvo create secret s3 -n kevaso-system --from-file access-key=access-key.txt --from-file secret-key=secret-key.txt</pre>
+
+      <h2 id="use"><span class="step">3</span>A claim names it</h2>
       <pre><span class="k">kind</span>: VolumeClaim
 <span class="k">metadata</span>: { name: data, namespace: demo }
 <span class="k">spec</span>: { <span class="hl">class: shared</span>, size: 10Gi }
@@ -128,7 +145,7 @@ export const storageClasses: Lesson = {
       driver says what the size does. A microVM's own disk names the class directly: it is the silo's, and goes with
       it.</p>
 
-      <h2 id="watch"><span class="step">3</span>Where its silos go</h2>
+      <h2 id="watch"><span class="step">4</span>Where its silos go</h2>
       ${labHTML('lab-classes', 'A class, the hosts that mount it, and what it holds', svg, beats)}
 
       <div class="callout ok"><strong class="t">What just happened</strong>
@@ -136,18 +153,19 @@ export const storageClasses: Lesson = {
       drivers in <code>status.mountDrivers</code> as <code>PROVIDER/DRIVER</code>, and the scheduler reads it. When no
       host has one, the silo waits, and says <code>class shared needs the juicefs provider's node side on the host</code>.</p></div>
 
-      <h2 id="kinds"><span class="step">4</span>Classes you can make</h2>
+      <h2 id="kinds"><span class="step">5</span>Classes you can make</h2>
       <div class="table"><table>
         <tr><th>Class</th><th>Driver</th><th>A silo can move</th></tr>
         <tr><td><code>local</code></td><td>Built in</td><td>No: its Volume's data stays on its host, and its silos run there</td></tr>
         <tr><td><a href="#/providers/linode-volumes"><code>linode-block</code></a></td><td>Linode Block Storage</td><td>Within the volume's region</td></tr>
-        <tr><td><a href="#/providers/juicefs-volumes">One per JuiceFS file system</a></td><td>JuiceFS</td><td>To any host that runs the node side</td></tr>
+        <tr><td><a href="#/providers/juicefs-install">JuiceFS, metadata in Postgres</a></td><td>JuiceFS</td><td>To any host that runs the node side</td></tr>
+        <tr><td><a href="#/providers/juicefs-install">JuiceFS, metadata replicated</a></td><td>JuiceFS</td><td>To any host that runs the node side; a dead host loses about its last second of writes</td></tr>
       </table></div>
       <p>A silo can mix classes. The narrowest one decides where it can go.</p>
 
-      <div class="callout warn"><strong class="t">A class's secret reaches its hosts</strong>
-      <p>The node side needs the secret to mount, so any worker may read the Secret a StorageClass names. Give
-      tenants that must not share data classes of their own, each with its own secret.</p></div>
+      <div class="callout warn"><strong class="t">A class's secrets reach its hosts</strong>
+      <p>The node side needs the secrets to mount, so any worker may read the Secrets a StorageClass references. Give
+      tenants that must not share data classes of their own, each referencing its own Secrets.</p></div>
 
       <p>Next: <a href="#/providers/linode-install">install the Linode provider</a>, or
       <a href="#/providers/juicefs-install">install JuiceFS</a>.</p>`

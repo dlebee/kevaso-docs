@@ -40,7 +40,7 @@ export const providers: NavSection[] = [
   {
     title: 'JuiceFS',
     items: [
-      { title: 'Install the provider', lesson: juicefsInstall, blurb: 'A bucket, a metadata database, and a StorageClass per file system.' },
+      { title: 'The provider and its classes', lesson: juicefsInstall, blurb: 'A bucket, and the metadata in Postgres or replicated to the bucket.' },
       { title: 'Volumes that follow a silo', lesson: juicefsVolumes, blurb: 'A folder any worker can mount, so the silo moves anywhere.' },
     ],
   },
