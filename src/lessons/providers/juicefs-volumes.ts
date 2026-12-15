@@ -148,6 +148,7 @@ export const juicefsVolumes: Lesson = {
         <tr><td><code>local</code></td><td>On the host its first silo ran on</td><td>No: pinned to that host</td></tr>
         <tr><td><code>linode-block</code></td><td>A volume in one region</td><td>Another host in the same region</td></tr>
         <tr><td><code>juicefs</code>, or the name you gave it</td><td>A bucket and a metadata database</td><td>Any host that runs the node side</td></tr>
+        <tr><td>On <code>juicefs-replicated</code></td><td>A bucket only: see <a href="#/providers/juicefs-replicated">volumes with no metadata server</a></td><td>Any host that runs the node side; a dead host loses about its last second of writes</td></tr>
       </table></div>
       <p>A silo can mix classes. The narrowest one decides where it can go.</p>
 

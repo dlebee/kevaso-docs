@@ -8,6 +8,7 @@ import { linodeDns } from '../lessons/providers/linode-dns.ts'
 import { cloudflareDns } from '../lessons/providers/cloudflare-dns.ts'
 import { juicefsInstall } from '../lessons/providers/juicefs-install.ts'
 import { juicefsVolumes } from '../lessons/providers/juicefs-volumes.ts'
+import { juicefsReplicated } from '../lessons/providers/juicefs-replicated.ts'
 import { providersInterfaces } from '../lessons/providers/interfaces.ts'
 import { storageClasses } from '../lessons/providers/storage-classes.ts'
 
@@ -42,6 +43,7 @@ export const providers: NavSection[] = [
     items: [
       { title: 'Install the provider', lesson: juicefsInstall, blurb: 'A bucket, a metadata database, and a StorageClass per file system.' },
       { title: 'Volumes that follow a silo', lesson: juicefsVolumes, blurb: 'A folder any worker can mount, so the silo moves anywhere.' },
+      { title: 'Volumes with no metadata server', lesson: juicefsReplicated, blurb: 'Only a bucket: metadata copied out every second, one writer at a time.' },
     ],
   },
 ]
