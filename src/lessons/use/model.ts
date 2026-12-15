@@ -170,7 +170,8 @@ export const addressModel: Lesson = {
       silo, the way a set's claim templates become claims. <code>kvo get services</code> lists them, with the silo in
       the <code>SILO</code> column, and you can watch them, describe them and grant access to them like any object.
       They follow the silo: change a service in the silo's spec and its Service changes, delete the silo and they go.
-      Editing or deleting one on its own is refused.</p></div>
+      Editing or deleting one on its own is refused. They show once every host in the cluster runs a kevasod at least
+      as new as the control plane's, so during an upgrade they come after the last host is done.</p></div>
 
       <h2 id="names"><span class="step">4</span>Names</h2>
       <p>A name belongs to a service or to a host. Nothing else has one. <code>NETWORK</code> is <code>mesh</code>,
